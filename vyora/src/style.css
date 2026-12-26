@@ -17,13 +17,13 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke
 #carga{position:fixed;inset:0;display:grid;place-items:center;font:700 20px Unbounded,sans-serif;padding:24px;text-align:center}
 /* menú */
 #menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;gap:24px;padding:24px clamp(20px,6vw,88px);pointer-events:none}
-#menu h1{font-size:clamp(52px,11vw,124px);letter-spacing:-.05em;color:var(--paper);text-shadow:0 4px 0 #b32a72,0 14px 40px #1b0b4099}
+#menu h1{font-size:clamp(48px,8.4vw,104px);letter-spacing:-.05em;color:var(--paper);text-shadow:0 4px 0 #b32a72,0 14px 40px #1b0b4099}
 #menu #pct{font-size:clamp(17px,2vw,22px);margin-top:12px;text-shadow:0 1px 10px #1b1140}
 #menu nav{pointer-events:auto;display:grid;grid-template-columns:repeat(2,minmax(0,170px));gap:10px;max-width:100%}
 #menu nav .main{grid-column:1/-1;font:700 19px Unbounded,sans-serif;min-height:60px}
 #menu nav button{text-align:left}
-@media(orientation:portrait){#menu{justify-content:space-between;padding-block:64px 32px}#menu nav{grid-template-columns:repeat(2,minmax(0,1fr))}#menu h1{font-size:19vw}}
-@media(max-height:480px){#menu{gap:12px;padding-block:12px}#menu h1{font-size:52px}#menu nav{grid-template-columns:repeat(3,minmax(0,150px));gap:8px}#menu nav button{padding:8px 14px;min-height:44px}#menu nav .main{min-height:46px}#menu #pct{margin-top:4px}}
+@media(orientation:portrait){#menu{justify-content:space-between;padding-block:64px 32px}#menu nav{grid-template-columns:repeat(2,minmax(0,1fr))}#menu h1{font-size:17.5vw}}
+@media(max-height:480px){#menu{gap:12px;padding-block:12px}#menu h1{font-size:34px}#menu h1 br{display:none}#menu h1{word-spacing:.12em}#menu nav{grid-template-columns:repeat(3,minmax(0,150px));gap:8px}#menu nav button{padding:8px 14px;min-height:44px}#menu nav .main{min-height:46px}#menu #pct{margin-top:4px}}
 /* hud */
 #hud>*{position:fixed}
 #goal{left:16px;top:16px;display:flex;align-items:center;gap:10px;background:#120c2bd9;border-radius:16px;padding:10px 16px 10px 12px;max-width:calc(100vw - 150px)}

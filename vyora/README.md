@@ -1,4 +1,4 @@
-# VYORA — Un universo por descubrir
+# SAMSY WORLD — Un universo por descubrir
 
 Videojuego 3D de exploración en español. Esta versión (0.1) contiene un mundo jugable, **Lumia**. La propuesta completa está en [docs/DISENO.md](docs/DISENO.md) (contiene secretos de la historia).
 

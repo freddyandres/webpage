@@ -17,7 +17,7 @@ const lamp = new THREE.PointLight('#ffdf8a', 0, 16, 1.4); scene.add(lamp);
 const W = buildWorld(scene), avatar = new Avatar(S.look); scene.add(avatar.root);
 const P = new THREE.Vector3(S.pos[0], 0, S.pos[1]); P.y = height(P.x, P.z);
 const pl = { vx: 0, vz: 0, vy: 0, ground: true, a: Math.PI, jumpBuf: 0, coyote: 0, steps: 0 }, look = { yaw: 0, pitch: .3, dist: 8.5 };
-const game = { scene, W, mode: 'menu', act: null, room: false, busy: false };
+const game = { scene, W, cam_: cam, mode: 'menu', act: null, room: false, busy: false };
 const ui = game.ui = new UI(game), jardin = new Jardin(game), cuarto = new Cuarto(game), taller = new Taller(game);
 let T = 0, compa = null, pct = S.percent, drain = 0, whale = null, whaleWait = 14, beat = 0, beats = [], saveT = 0, sinkT = 0, panel = null, camInit = false;
 audio.onStep = (s, t) => { jardin.step(s, t); if (s % 2 === 0) beats.push(t); };
@@ -41,7 +41,7 @@ game.startFresh = () => { wipe(); jardin.clear(); jardin.check(true); game.newCo
 game.resume = () => { begin(); ui.toast('Tu mundo te estaba esperando.'); };
 async function intro() {
   S.started = true; P.set(0, height(0, 24), 24); pl.a = Math.PI; begin(); game.busy = true; paint(0, 24, 6); game.persist();
-  await ui.say('', ['VYORA era una canción cantada por cinco mundos.', 'Una noche se detuvo a mitad de un compás. Desde entonces todo espera, sin color.', 'Tú acabas de llegar. No recuerdas de dónde. Pero mira el suelo que pisas.']);
+  await ui.say('', ['SAMSY WORLD era una canción cantada por cinco mundos.', 'Una noche se detuvo a mitad de un compás. Desde entonces todo espera, sin color.', 'Tú acabas de llegar. No recuerdas de dónde. Pero mira el suelo que pisas.']);
   game.busy = false; ui.toast(matchMedia('(pointer:coarse)').matches ? 'Mueve con el pulgar izquierdo. Gira la cámara con el derecho.' : 'WASD para moverte, espacio para saltar, E para actuar. Arrastra para girar.');
 }
 game.panelOpen = k => { panel = k; if (k === 'personaje') { ui.menuHidden = document.querySelector('#menu').hidden; document.querySelector('#menu').hidden = true; } };
@@ -86,7 +86,7 @@ async function finale() {
   await ui.say('', c ? ['Callas. Y en el hueco que dejas, alguien canta una nota que no es de Lumia.', 'No viene de Aquora. Viene de más atrás: de Obsyra, el mundo oscuro. Y pronuncia algo parecido a tu nombre.'] : ['Tu melodía sale disparada. Un segundo después regresa, cambiada: alguien le añadió una nota.', 'La nota nueva encaja a la perfección. Como si quien la añadió te conociera desde siempre.']);
   game.badge('portal'); game.busy = false; game.persist();
 }
-async function portal() { game.busy = true; await ui.say('Portal de Aquora', ['Metes la mano. El agua está tibia y al otro lado hay luces de una ciudad.', 'Hasta aquí llega esta versión de VYORA: Aquora todavía está en construcción. Lumia sigue abierta, con sus secretos.']); if (S.quest < 4) S.quest = 4; game.busy = false; game.persist(); }
+async function portal() { game.busy = true; await ui.say('Portal de Aquora', ['Metes la mano. El agua está tibia y al otro lado hay luces de una ciudad.', 'Hasta aquí llega esta versión de SAMSY WORLD: Aquora todavía está en construcción. Lumia sigue abierta, con sus secretos.']); if (S.quest < 4) S.quest = 4; game.busy = false; game.persist(); }
 function aurora() { W.aur.value = S.choice ? 1 : .15; W.aurora.value.set(S.choice === 'escuchar' ? '#38c8ff' : '#ff5fa8'); }
 
 /* ---------- Voces ---------- */
@@ -210,4 +210,4 @@ addEventListener('pagehide', () => { if (S.started && game.mode === 'juego') gam
 aurora(); game.newCompa(); if (S.seen.losa) W.plate.position.y -= .42, W.plateCol.top -= .42; if (S.seen.sombra) W.shadow.scale.setScalar(.001);
 game.quality(); ui.menu(true); { const a = .55; cp.set(Math.sin(a) * 40, 14, Math.cos(a) * 40); ct.set(0, 7.5, 0); }
 document.querySelector('#carga').remove(); ren.setAnimationLoop(loop);
-if (location.hash === '#prueba') game.cam_ = cam; window.vyora = { game, S, P, pl, look, W, ui, jardin, cuarto, taller, act: () => act(), label: () => current?.label, sim: s => { for (; s > 0; s -= .03) step(.03); }, keys, jump, cfg, info: () => ren.info.render };
+if (location.hash === '#prueba') window.vyora = { game, S, P, pl, look, W, ui, jardin, cuarto, taller, act: () => act(), label: () => current?.label, sim: s => { for (; s > 0; s -= .03) step(.03); }, keys, jump, cfg, info: () => ren.info.render };

@@ -1,4 +1,4 @@
-# VYORA — Un universo por descubrir
+# SAMSY WORLD — Un universo por descubrir
 Propuesta de diseño · versión 0.1
 
 ## 1. La firma: el mundo te escucha
@@ -15,7 +15,7 @@ Todo lo que haces despierta el mundo. Lumia empieza dormida, casi sin color. Por
 | Duerme | se queda quieto | caminas adormilado |
 
 ## 2. Historia (con secretos)
-VYORA no es un lugar: es una canción que cantan cinco Voces, una por mundo. Una noche la canción se detuvo a mitad de un compás. Le dicen **la Pausa**. Nadie sufrió daño; todo quedó esperando. Llegas tú, sin recordar de dónde, y lo que tocas despierta.
+SAMSY WORLD no es un lugar: es una canción que cantan cinco Voces, una por mundo. Una noche la canción se detuvo a mitad de un compás. Le dicen **la Pausa**. Nadie sufrió daño; todo quedó esperando. Llegas tú, sin recordar de dónde, y lo que tocas despierta.
 
 - **Lo que todos creen:** alguien rompió la canción.
 - **Lo que se descubre poco a poco:** los silencios también están escritos en la partitura.
@@ -31,7 +31,7 @@ VYORA no es un lugar: es una canción que cantan cinco Voces, una por mundo. Una
 | **Lumia** | Intercambiar Voces | Jardín que Canta, Habitación Imposible, Taller de Ovo | Inicio |
 | **Aquora** | La marea es tuya: subes y bajas el nivel del agua y la ciudad cambia de forma | Orquesta de corrientes, correo de medusas, rescate de una plaza hundida | Las tres voces de Lumia y tu decisión |
 | **Nexora** | Dibujas reglas («lo rojo atrae») y el mundo las obedece | Tribunal de reglas, máquinas que aprenden, museo de errores | Una regla hallada bajo el agua |
-| **Solara** | El ritmo es energía: el compás mueve la arquitectura | Desfile que diriges, duelos de compases, VYORA FEST | Encender tres plazas con música de tres mundos |
+| **Solara** | El ritmo es energía: el compás mueve la arquitectura | Desfile que diriges, duelos de compases, SAMSY FEST | Encender tres plazas con música de tres mundos |
 | **Obsyra** | Se juega con la ausencia: guardas silencios y los colocas | Bibliotecas de ecos, retratos incompletos | Las cuatro voces y sus secretos |
 
 ## 4. Las tres actividades de la primera versión

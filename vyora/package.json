@@ -1,7 +1,7 @@
 {
-  "name": "vyora",
+  "name": "samsy-world",
   "version": "0.1.0",
-  "description": "VYORA — Un universo por descubrir. Prototipo jugable de Lumia.",
+  "description": "SAMSY WORLD — Un universo por descubrir. Prototipo jugable de Lumia.",
   "scripts": {
     "build": "node build.js",
     "test": "node --test test/*.test.js"
