@@ -2,7 +2,7 @@
 export const NOTES = [261.63, 293.66, 329.63, 392, 440];
 export const STEP = .3;
 /** Duración de cada paso (corchea) según el momento. */
-export const PASO = { copa: .22, taller: .25, ruta: .19 };
+export const PASO = { copa: .22, taller: .25, ruta: .19, aquora: .34, nexora: .26, solara: .27, obsyra: .42, isla: .32, cancion: .28 };
 const f = m => 440 * 2 ** ((m - 69) / 12);
 /** Grado pentatónico: 0 = do central, 5 = do de la octava siguiente. */
 const g = k => NOTES[((k % 5) + 5) % 5] * 2 ** Math.floor(k / 5);
@@ -18,13 +18,45 @@ export const TEMA = [
 ];
 const HIMNO = [[[0, 5, 1], [1, 5, 1], [2, 5, 2], [4, 7, 4]], [[0, 6, 2], [2, 8, 2], [4, 6, 4]], [[0, 5, 1], [1, 5, 1], [2, 7, 2], [4, 9, 4]], [[0, 8, 3], [3, 7, 1], [4, 5, 4]], [[0, 9, 2], [2, 8, 2], [4, 7, 2], [6, 5, 2]], [[0, 6, 3], [3, 7, 1], [4, 8, 4]], [[0, 10, 6], [6, 8, 2]], [[0, 7, 2], [2, 8, 2], [4, 10, 4]]];
 /* Cada lugar de Lumia tiene su color: quién canta y qué textura lo acompaña. */
+/* Los otros mundos: cada uno canta el mismo tema con su propio acento. fuerza = cuánto se ha hecho allí. */
+const VUELTAS = { aquora: ['F9', 'C9', 'Dm', 'Am', 'F9', 'C9', 'Gs', 'G'], nexora: ['Am', 'Em', 'F', 'G', 'Dm', 'Em', 'F9', 'Gs'], solara: ['C', 'F', 'C', 'G', 'Am', 'F', 'G', 'C'], obsyra: ['Am', 'Am', 'F9', 'F9', 'Dm', 'Dm', 'Em', 'Em'], isla: ['C9', 'F9', 'C9', 'Gs', 'Am', 'F9', 'Dm', 'G'] };
+const OTROS = {
+  aquora(x) { // las corrientes suben y bajan como una ola de seis notas
+    const { st, bar, ac, n, son, fuerza, colchon, cantar } = x; colchon(.085); if (st === 0) son('bajo', f(ac[0]), .15, 0, 1.6); const ola = [1, 2, 3, 4, 3, 2][n % 6]; if (bar % 2 === 0 || fuerza > .3) son('campana', f(ac[ola]), .034, Math.sin(n * .7) * .6);
+    if (fuerza > .3 && st === 4) son('bajo', f(ac[0] + 7), .09, 0, .9); if (fuerza > .6 && st % 2) son('semilla', 0, .025, .5); if (bar % 4 < 2 || fuerza > .9) cantar(TEMA, 'flauta', .105, 1, -.2);
+  },
+  nexora(x) { // dos relojes que no coinciden: uno cuenta de cinco en cinco y otro de tres en tres
+    const { st, ac, n, bar, son, fuerza, colchon, cantar } = x; colchon(.05); if (n % 5 === 0) son('marimba', f(ac[1 + (n / 5 | 0) % 4] + 12), .085, -.45); if (n % 3 === 0) son('cuerda', f(ac[1 + (n / 3 | 0) % 4] + 12), .05, .45);
+    if (st === 0 || st === 3) son('bajo', f(ac[0] + (st ? 12 : 0)), .15, 0, .5); son('tictac', n % 5 ? 1200 : 1800, .022, n % 2 ? .5 : -.5); if (fuerza > .3 && st % 4 === 2) son('caja', 0, .05); if (fuerza > .6 && st % 4 === 0) son('bombo', 0, .15); if (bar >= 4 || fuerza > .9) cantar(TEMA, 'marimba', .11, 1, .1);
+  },
+  solara(x) { // un desfile: cada músico invitado entra con lo suyo
+    const { st, bar, ac, n, son, fuerza, colchon, cantar, capas } = x; colchon(.045); son('bajo', f(ac[0] + [0, 12, 0, 12, 0, 12, 7, 12][st]), st % 2 ? .08 : .16, 0, .24); if (st % 4 === 0) son('bombo', 0, .22); if (st === 2 || st === 6) son('palma', 0, .06); son('semilla', 0, st % 2 ? .06 : .03, .35);
+    if (capas.tambor || fuerza > .6) { if ([0, 3, 6].includes(st)) son('caja', 0, .075); } if (capas.cuerda || fuerza > .3) son('cuerda', f(ac[[1, 3, 2, 4, 1, 3, 2, 4][st]] + 12), .055, -.4);
+    cantar(HIMNO, bar % 8 < 4 ? 'metal' : 'marimba', bar % 8 < 4 ? .055 : .1, .5, 0); if (capas.flauta || fuerza > .9) cantar(HIMNO, 'flauta', .085, .5, .3); if (capas.campana || fuerza > .9) cantar(HIMNO, 'campana', .045, .5, -.3);
+  },
+  obsyra(x) { // casi todo es silencio; las notas del tema llegan de una en una
+    const { st, bar, ac, son, fuerza, colchon } = x; if (bar % 2 === 0) colchon(.075); if (st === 0 && bar % 2 === 0) son('bajo', f(ac[0]), .16, 0, 2.6); const l = TEMA[bar][0]; if (l && l[0] === st) son(bar % 2 ? 'campana' : 'flauta', g(l[1]), .085, bar % 2 ? .5 : -.5, 1.4);
+    if (fuerza > .3 && st === 4 && bar % 2) son('campana', f(ac[4] + 12), .035, .6); if (fuerza > .6 && (st === 0 || st === 1) && bar % 2 === 0) son('bombo', 0, .1);
+  },
+  isla(x) { // una caja de música, para decorar sin prisa
+    const { st, bar, ac, son, colchon, cantar } = x; colchon(.05); if (st === 0) son('bajo', f(ac[0]), .13, 0, 1.4); if (st % 2 === 0) son('cuerda', f(ac[1 + (st / 2)] + 12), .04, st % 4 ? .4 : -.4); cantar(TEMA, bar < 4 ? 'campana' : 'flauta', bar < 4 ? .075 : .09, 1, .1);
+  },
+};
+/** La canción completa del final: siete vueltas que suman a cada mundo, y al final la nota de quien juega. */
+export const LARGO_CANCION = 7 * 64;
+function cancion(n, x, nota = 0) {
+  const { st, bar, ac, son, colchon, cantar } = x, v = n / 64 | 0; if (v > 6) return; colchon(.05 + Math.min(v, 5) * .006); if (st === 0) son('bajo', f(ac[0]), .17, 0, 1); cantar(TEMA, v === 0 ? 'campana' : 'flauta', .1, 1, 0);
+  if (v >= 1) son('campana', f(ac[[1, 2, 3, 4, 3, 2, 3, 4][st]]), .028, st % 2 ? .5 : -.5); if (v >= 2 && st % 2 === 0) son('marimba', f(ac[1 + st / 2] + 12), .055, -.35);
+  if (v >= 3) { if (st % 4 === 0) son('bombo', 0, .2); if (st === 2 || st === 6) son('caja', 0, .07); son('semilla', 0, st % 2 ? .05 : .025, .3); } if (v === 4 && st > 3) return; // la Pausa: medio compás de aire
+  if (v >= 5) { cantar(TEMA, 'metal', .045, .5, -.2); if (st === 0 || st === 5) son('metal', g(nota + 5), .075, .25, 1); if (st === 3) son('campana', g(nota + 5), .06, -.25); } if (v === 6 && bar === 7 && st === 6) [0, 2, 4, nota].forEach(k => son('campana', g(k + 5), .1, k * .2 - .4));
+}
 const ZONAS = {
   plaza: { canta: 'campana', arpa: 'marimba', dibujo: [1, 3, 2, 4, 3, 2, 4, 3] }, jardin: { canta: 'flauta', arpa: 'cuerda', dibujo: [1, 0, 3, 0, 4, 0, 3, 0] },
   taller: { canta: 'marimba', arpa: 'marimba', dibujo: [1, 0, 4, 1, 0, 4, 1, 3], tic: 1 }, casa: { canta: 'campana', arpa: 'campana', dibujo: [4, 0, 0, 3, 0, 0, 2, 0] },
   faro: { canta: 'flauta', arpa: 'cuerda', dibujo: [1, 2, 3, 4, 0, 4, 3, 2] }, laguna: { canta: 'flauta', arpa: 'campana', dibujo: [0, 4, 0, 3, 0, 4, 0, 2] }, campo: { canta: 'cuerda', arpa: 'cuerda', dibujo: [1, 0, 2, 0, 3, 0, 4, 0] },
 };
 /** Devuelve [instrumento, frecuencia, volumen, paneo, retraso en pasos, duración en segundos]. */
-export function compas(modo, n, { S = { done: {}, melody: [] }, zona = 'campo', fuerza = 0, grid } = {}) {
+export function compas(modo, n, { S = { done: {}, melody: [] }, zona = 'campo', fuerza = 0, grid, capas = {}, nota = 0 } = {}) {
   const st = n % 8, bar = (n / 8 | 0) % 8, frase = (n / 64 | 0), r = [], p = PASO[modo] || STEP, swing = st % 2 ? .12 : 0;
   const sueno = (i, fr, v, pan = 0, d, s = swing) => r.push([i, fr, v, pan, s, d]);
   const colchon = (ac, v) => { if (st === 0) ac.slice(1).forEach((m, i) => sueno('colchon', f(m), v, i * .4 - .6, p * 8.6, 0)); };
@@ -48,6 +80,7 @@ export function compas(modo, n, { S = { done: {}, melody: [] }, zona = 'campo', 
     if (fuerza > .49) cantar(TEMA, 'flauta', .1, 1, .1); if (fuerza > .74) { if (st === 3 || st === 7) sueno('palma', 0, .07); cantar(TEMA, 'metal', .045, 1, -.25); } return r;
   }
 
+  if (OTROS[modo] || modo === 'cancion') { const ac = A[(VUELTAS[modo] || VUELTA)[bar]], x = { st, bar, ac, n, fuerza, capas, son: (i, fr, v, pan = 0, d) => sueno(i, fr, v, pan, d), colchon: v => colchon(ac, v), cantar }; modo === 'cancion' ? cancion(n, x, nota) : OTROS[modo](x); return r; }
   const ac = A[VUELTA[bar]];
   if (modo === 'cuarto') { // la casa toca el tema de atrás hacia adelante
     colchon(ac, .045); TEMA[7 - bar].forEach(([s, k]) => { if (7 - s === st) sueno('campana', g(k), .07, s % 2 ? .5 : -.5); }); if (st === 0) sueno('bajo', f(ac[0]), .1, 0, 1.4, 0); if (st === 5) sueno('tictac', 900, .035, .5); return r;

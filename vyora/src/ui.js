@@ -1,10 +1,13 @@
 import { S, cfg, saveCfg, awakeAt, clamp } from './core.js';
 import { volumes, fx } from './audio.js';
 import { OPC } from './avatar.js';
-import { VOCES, ECOS, INSIGNIAS, MUNDOS, PIEZAS, totalInventos } from './story.js';
+import { VOCES, ECOS, INSIGNIAS, PIEZAS, totalInventos } from './story.js';
 import { PATHS, ECO_POS, height } from './world.js';
 
 import { panelCampeonatos, panelResultado } from './copa.js';
+import { panelDesafios, panelReto, pararMesa } from './desafios.js';
+import { SUJETOS, VERBOS } from './mundos.js';
+import { ECOS_DE, VIAJES, abiertoMundo, hecho } from './cuentos.js';
 import { cuenta, panelPerfil, panelConflicto, panelPrivacidad } from './cuenta.js';
 
 const $ = s => document.querySelector(s);
@@ -16,19 +19,20 @@ export class UI {
   constructor(game) {
     this.g = game; this.talk = null;
     $('#dlg').addEventListener('click', e => { if (!e.target.closest('.choices')) this.next(); });
-    document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; fx.ui(); const k = b.dataset.go; if (k === 'cerrar') this.close(); else if (k === 'jugar') game.newGame(); else if (k === 'continuar') game.resume(); else if (k === 'menu') game.toMenu(); else this.panel(k); });
+    document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; fx.ui(); const k = b.dataset.go; if (k === 'cerrar') this.close(); else if (k === 'jugar') game.newGame(); else if (k === 'continuar') game.resume(); else if (k === 'menu') game.toMenu(); else if (k === 'espacio' && S.started) game.irIsla(); else this.panel(k); });
     addEventListener('keydown', e => { if (this.talk && ['Space', 'Enter', 'KeyE'].includes(e.code) && !e.target.closest('.choices')) { e.preventDefault(); this.next(); } else if (e.code === 'Escape') { if ($('#panel').open) this.close(); else if (game.act) game.act.exit(); else if (game.mode === 'juego') this.panel('pausa'); } });
     $('#panel').addEventListener('cancel', e => { e.preventDefault(); this.close(); });
   }
   /* ---- Menú ---- */
-  menu(on) { $('#menu').hidden = !on; $('#hud').hidden = on; $('#continuar').hidden = !S.started; $('#jugar').textContent = S.started ? 'Empezar de nuevo' : 'Jugar'; $('#jugar').className = S.started ? '' : 'main'; $('#pct').textContent = S.started ? `Lumia está despierta al ${S.percent} %` : 'Un universo por descubrir'; this.perfilBoton(); }
+  menu(on) { $('#menu').hidden = !on; $('#hud').hidden = on; $('#continuar').hidden = !S.started; $('#jugar').textContent = S.started ? 'Empezar de nuevo' : 'Jugar'; $('#jugar').className = S.started ? '' : 'main'; $('#pct').textContent = S.started ? (S.fin ? 'La canción está completa' : `Lumia está despierta al ${S.percent} %`) : 'Un universo por descubrir'; this.perfilBoton(); }
   perfilBoton() { $('#perfil').textContent = cuenta.yo ? `Perfil: ${cuenta.yo.apodo}` : 'Crear perfil o entrar'; }
   /* ---- HUD ---- */
   goal(t) { if (this.gt !== t) { this.gt = t; $('#goal span').textContent = t; } }
   compass(a, d) { const e = $('#goal svg'); e.style.display = a === null ? 'none' : ''; if (a !== null) e.style.transform = `rotate(${a}rad)`; $('#goal small').textContent = a === null ? '' : `${Math.round(d)} m`; }
   action(l) { if (this.al === l) return; this.al = l; const b = $('#act'); b.hidden = !l; b.querySelector('span').textContent = l || ''; }
-  pocket() { const v = VOCES[S.pocket], b = $('#voz'); b.hidden = !v; if (v) { b.style.setProperty('--c', v.c); b.querySelector('b').textContent = v.n; b.querySelector('small').textContent = v.d; } }
-  stat(p) { $('#stat').textContent = `${p} % despierta · ${S.ecos.length}/10 ecos`; }
+  pocket() { const v = VOCES[S.pocket], b = $('#voz'); b.hidden = !v || !!this.g.sitio; if (v) { b.style.setProperty('--c', v.c); b.querySelector('b').textContent = v.n; b.querySelector('small').textContent = v.d; } }
+  stat(p, s) { $('#stat').textContent = s?.id === 'isla' ? '' : `${p} % ${s ? 'despierto' : 'despierta'} · ${s ? `${s.m.ecos.length}/5` : `${S.ecos.length}/10`} ecos`; }
+  util(u) { const k = u ? u.t + u.d + u.c : ''; if (k === this.uk) return; this.uk = k; const b = $('#util'); b.hidden = !u; if (u) { b.style.setProperty('--c', u.c); b.querySelector('b').textContent = u.t; b.querySelector('small').textContent = u.d; } }
   toast(t, title) { const d = document.createElement('div'); if (title) { const b = document.createElement('b'); b.textContent = title; d.append(b); } d.append(t); $('#toasts').append(d); while ($('#toasts').children.length > 3) $('#toasts').firstChild.remove(); setTimeout(() => d.classList.add('out'), 4600); setTimeout(() => d.remove(), 5100); }
   /* ---- Diálogo ---- */
   say(name, lines, choices) {
@@ -39,18 +43,24 @@ export class UI {
   next() { const t = this.talk; if (!t) return; if (t.i < t.full.length) t.fin(); else if (t.lines.length) this.line(); else if (!t.choices) this.end(); }
   end(i) { const t = this.talk; this.talk = null; clearInterval(this.ty); $('#dlg').hidden = true; document.body.classList.remove('talking'); t.res(i); }
   /* ---- Paneles ---- */
-  close() { if (this.fijo) return; const p = $('#panel'); if (p.open) p.close(); this.kind = null; this.g.panelClosed(); }
+  close() { if (this.fijo) return; const p = $('#panel'); if (p.open) p.close(); this.kind = null; pararMesa(); this.g.panelClosed(); }
   panel(k) {
-    const p = $('#panel'), T = { mapa: 'Mapa', personaje: 'Personaje', colecciones: 'Colecciones', ajustes: 'Configuración', campeonatos: 'Copa de Lumia', resultado: 'Resultado', espacio: 'Espacio personal', pausa: 'Pausa', nuevo: '¿Empezar de nuevo?', perfil: 'Perfil', conflicto: '¿Con cuál sigues?', privacidad: 'Privacidad' };
-    this.kind = k; p.className = k; p.innerHTML = `<header><h2>${T[k]}</h2><button class="round" data-go="cerrar" aria-label="Cerrar">${icon('x')}</button></header><div class="body"></div>`; this[k](p.querySelector('.body')); if (!p.open) p.showModal(); this.g.panelOpen(k);
+    const p = $('#panel'), T = { mapa: 'Mapa', personaje: 'Personaje', colecciones: 'Colecciones', ajustes: 'Configuración', campeonatos: 'Copa de Lumia', resultado: 'Resultado', espacio: 'Espacio personal', desafios: 'Los 365 desafíos', reto: this.mesa ? (this.mesa.historia ? this.mesa.q.f.n : `${this.mesa.q.n} · ${this.mesa.q.f.n}`) : '', regla: 'Escribe una regla', viajar: '¿A dónde vamos?', pausa: 'Pausa', nuevo: '¿Empezar de nuevo?', perfil: 'Perfil', conflicto: '¿Con cuál sigues?', privacidad: 'Privacidad' };
+    pararMesa(); this.kind = k; p.className = k; p.innerHTML = `<header><h2>${T[k]}</h2><button class="round" data-go="cerrar" aria-label="Cerrar">${icon('x')}</button></header><div class="body"></div>`; this[k](p.querySelector('.body')); if (!p.open) p.showModal(); this.g.panelOpen(k);
   }
   perfil(b) { panelPerfil(b, this); }
   conflicto(b) { panelConflicto(b, this); }
   privacidad(b) { panelPrivacidad(b, this); }
-  pausa(b) { b.innerHTML = '<nav class="list"><button class="main" data-go="cerrar">Seguir jugando</button><button data-go="mapa">Mapa</button><button data-go="personaje">Personaje</button><button data-go="colecciones">Colecciones</button><button data-go="campeonatos">Campeonatos</button><button data-go="perfil">Perfil</button><button data-go="ajustes">Configuración</button><button data-go="menu">Guardar y salir al menú</button></nav>'; }
+  pausa(b) { b.innerHTML = '<nav class="list"><button class="main" data-go="cerrar">Seguir jugando</button><button data-go="mapa">Mapa</button><button data-go="personaje">Personaje</button><button data-go="colecciones">Colecciones</button><button data-go="desafios">Los 365 desafíos</button><button data-go="campeonatos">Campeonatos</button><button data-go="viajar">Viajar a otro mundo</button><button data-go="perfil">Perfil</button><button data-go="ajustes">Configuración</button><button data-go="menu">Guardar y salir al menú</button></nav>'; }
   campeonatos(b) { if (this.g.copa.prueba) { b.innerHTML = '<p>Termina o abandona la prueba en curso para ver la Copa.</p><nav class="list"><button class="main" data-go="cerrar">Seguir</button><button id="dejarla">Abandonar la prueba</button></nav>'; b.querySelector('#dejarla').onclick = () => { this.close(); this.g.copa.salir(); }; return; } panelCampeonatos(b, this.g.copa); }
   resultado(b) { panelResultado(b, this.g.copa); }
-  espacio(b) { b.innerHTML = '<p class="soon">Próximamente</p><p>Tu espacio personal todavía no existe en esta versión. Será un islote propio que podrás decorar con lo que encuentres en cada mundo.</p>'; }
+  espacio(b) { b.innerHTML = '<p>Tienes un islote propio para decorar. Se abre en cuanto empiezas la aventura, y cada mundo y cada tanda de desafíos te da adornos nuevos.</p><nav class="list"><button class="main" data-go="jugar">Empezar la aventura</button></nav>'; }
+  desafios(b) { panelDesafios(b, this); }
+  reto(b) { panelReto(b, this); }
+  regla(b) { const r = this.g.sitio.m.regla || [0, 0], v = [...r]; const pinta = () => { b.innerHTML = `<p>Solo puede haber una regla escrita a la vez.</p><div class="chips">${SUJETOS.map(([n, c], i) => `<button data-s="${i}" aria-pressed="${v[0] === i}" style="border-bottom:5px solid ${c}">${n}</button>`).join('')}</div><div class="chips">${VERBOS.map((n, i) => `<button data-v="${i}" aria-pressed="${v[1] === i}">${n}</button>`).join('')}</div><button class="main" id="escribir">Escribir: «${SUJETOS[v[0]][0]} ${VERBOS[v[1]]}»</button><button id="borrarla">Borrar la regla</button>`; b.querySelectorAll('[data-s]').forEach(x => { x.onclick = () => { v[0] = +x.dataset.s; fx.nota(v[0], 'marimba'); pinta(); }; }); b.querySelectorAll('[data-v]').forEach(x => { x.onclick = () => { v[1] = +x.dataset.v; fx.nota(v[1] + 2, 'marimba'); pinta(); }; }); b.querySelector('#escribir').onclick = () => { this.g.sitio.escribir([...v]); this.close(); }; b.querySelector('#borrarla').onclick = () => { this.g.sitio.escribir(null); this.close(); }; }; pinta(); }
+  mundosLista() { const aqui = this.g.mode === 'menu' ? S.sitio : this.g.sitio?.id || 'lumia'; return `<ul class="worlds">${Object.entries(VIAJES).map(([id, [n, c, d, falta]]) => { const a = S.started && abiertoMundo(S, id); return `<li style="--c:${c}" class="${a ? '' : 'no'}"><i></i><div><b>${n}${hecho(S, id) ? ' ✓' : ''}</b><p>${a || !falta ? d : falta}</p>${id === aqui ? '<small>Estás aquí</small>' : a ? `<button data-w="${id}">Viajar</button>` : ''}</div></li>`; }).join('')}</ul>`; }
+  viajes(b) { b.querySelectorAll('[data-w]').forEach(x => { x.onclick = () => { const g = this.g; if (g.copa.prueba) return this.toast('Termina primero la prueba de la Copa.'); this.close(); if (g.mode === 'menu') { S.sitio = x.dataset.w; g.resume(); } else g.viajar(x.dataset.w); }; }); }
+  viajar(b) { b.innerHTML = this.mundosLista(); this.viajes(b); }
   nuevo(b) { b.innerHTML = '<p>Se borrará lo que despertaste, tu melodía, tus inventos y tus Ecos. Tu personaje se conserva.</p><nav class="list"><button class="main" data-go="cerrar">Conservar mi partida</button><button id="borrar">Borrar y empezar de nuevo</button></nav>'; b.querySelector('#borrar').onclick = () => this.g.startFresh(); }
   ajustes(b) {
     const sl = [['musica', 'Música'], ['efectos', 'Efectos'], ['camara', 'Velocidad de cámara']];
@@ -65,10 +75,10 @@ export class UI {
     b.onclick = e => { const x = e.target.closest('[data-k]'); if (!x) return; L[x.dataset.k] = x.dataset.v; fx.nota(Math.random() * 5 | 0); b.querySelectorAll(`[data-k=${x.dataset.k}]`).forEach(o => o.setAttribute('aria-pressed', o === x)); this.g.relook(x.dataset.k === 'gesto'); };
   }
   colecciones(b) {
-    b.innerHTML = `<h3>Ecos <small>${S.ecos.length} de 10</small></h3><ol class="ecos">${ECOS.map(([n, t], i) => S.ecos.includes(i) ? `<li><b>${n}</b><p>${t}</p></li>` : `<li class="no"><b>Eco sin encontrar</b><p>${i < 5 ? 'Se ve a simple vista, si sabes mirar.' : i === 9 ? 'Cae del cielo, cuando el jardín canta.' : 'Se esconde hasta que lleves la voz justa.'}</p></li>`).join('')}</ol><h3>Inventos que cruzaron la pista <small>${S.inventos.length} de ${totalInventos()}</small></h3><p>${S.inventos.length ? S.inventos.map(k => { const [c, p, z] = k.split('-'); return `${PIEZAS.cuerpo[c][0]} + ${PIEZAS.paso[p][0].toLowerCase()} + ${PIEZAS.corazon[z][0].toLowerCase()}`; }).join(' · ') : 'Todavía ninguno. Ovo te espera en su taller.'}</p><h3>Insignias <small>${S.badges.length} de ${Object.keys(INSIGNIAS).length}</small></h3><ul class="ins">${Object.entries(INSIGNIAS).map(([k, [n, d]]) => `<li class="${S.badges.includes(k) ? '' : 'no'}"><b>${n}</b><p>${d}</p></li>`).join('')}</ul>`;
+    b.innerHTML = `<h3>Ecos <small>${S.ecos.length} de 10</small></h3><ol class="ecos">${ECOS.map(([n, t], i) => S.ecos.includes(i) ? `<li><b>${n}</b><p>${t}</p></li>` : `<li class="no"><b>Eco sin encontrar</b><p>${i < 5 ? 'Se ve a simple vista, si sabes mirar.' : i === 9 ? 'Cae del cielo, cuando el jardín canta.' : 'Se esconde hasta que lleves la voz justa.'}</p></li>`).join('')}</ol>${['aquora', 'nexora', 'solara', 'obsyra'].filter(k => S.mundos[k]).map(k => { const e = S.mundos[k].ecos; return `<h3>Ecos de ${VIAJES[k][0]} <small>${e.length} de 5</small></h3><ol class="ecos">${ECOS_DE[k].map(([n, t], i) => e.includes(i) ? `<li><b>${n}</b><p>${t}</p></li>` : '<li class="no"><b>Eco sin encontrar</b></li>').join('')}</ol>`; }).join('')}<h3>Inventos que cruzaron la pista <small>${S.inventos.length} de ${totalInventos()}</small></h3><p>${S.inventos.length ? S.inventos.map(k => { const [c, p, z] = k.split('-'); return `${PIEZAS.cuerpo[c][0]} + ${PIEZAS.paso[p][0].toLowerCase()} + ${PIEZAS.corazon[z][0].toLowerCase()}`; }).join(' · ') : 'Todavía ninguno. Ovo te espera en su taller.'}</p><h3>Insignias <small>${S.badges.length} de ${Object.keys(INSIGNIAS).length}</small></h3><ul class="ins">${Object.entries(INSIGNIAS).map(([k, [n, d]]) => `<li class="${S.badges.includes(k) ? '' : 'no'}"><b>${n}</b><p>${d}</p></li>`).join('')}</ul>`;
   }
   mapa(b) {
-    b.innerHTML = `<div class="mapw"><canvas width="640" height="640" role="img" aria-label="Mapa de Lumia"></canvas></div><div><h3>Lumia <small>${S.percent} % despierta</small></h3><p>El color muestra lo que ya despertaste.</p><h3>Los otros mundos</h3><ul class="worlds">${MUNDOS.slice(1).map(([n, c, d], i) => `<li style="--c:${c}"><i></i><div><b>${n}</b><p>${d}</p><small>${i === 0 && S.choice ? 'Portal abierto · mundo en construcción' : 'En construcción'}</small></div></li>`).join('')}</ul></div>`;
+    const st = this.g.sitio; b.innerHTML = `<div class="mapw"><canvas width="640" height="640" role="img" aria-label="Mapa de ${st ? VIAJES[st.id][0] : 'Lumia'}"></canvas></div><div><h3>${st ? VIAJES[st.id][0] : 'Lumia'} <small>${st ? '' : `${S.percent} % despierta`}</small></h3><p>El color muestra lo que ya despertaste.</p><h3>Los mundos</h3>${this.mundosLista()}</div>`; this.viajes(b); if (st) return this.mapaDe(b.querySelector('canvas'), st);
     const c = b.querySelector('canvas'), x = c.getContext('2d'), n = 160, im = x.createImageData(n, n), K = 640 / 156, X = v => (v + 78) * K;
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
       const wx = (i / n - .5) * 156, wz = (j / n - .5) * 156, r = Math.hypot(wx, wz), k = (j * n + i) * 4; if (r > 73) { im.data[k + 3] = 0; continue; }
@@ -80,6 +90,14 @@ export class UI {
     x.textAlign = 'center'; x.lineJoin = 'round'; const pin = (px, pz, t, col, dy = -14) => { x.fillStyle = col; x.strokeStyle = '#0d0a1f'; x.lineWidth = 6; x.beginPath(); x.arc(X(px), X(pz), 9, 0, 7); x.stroke(); x.fill(); x.font = '600 21px Figtree, sans-serif'; const w = x.measureText(t).width / 2 + 6, tx = clamp(X(px), w, 640 - w); x.strokeText(t, tx, X(pz) + dy); x.fillStyle = '#fff1f8'; x.fillText(t, tx, X(pz) + dy); };
     pin(0, 0, 'Diapasón', '#ff5fa8'); pin(-42, -4, 'Jardín que Canta', S.done.jardin ? '#ffe27a' : '#fff'); pin(30, -38, 'Habitación Imposible', S.done.casa ? '#ffe27a' : '#fff'); pin(42, 12, 'Taller de Ovo', S.done.taller ? '#ffe27a' : '#fff'); pin(-36, 42, 'Faro de Sereno', '#fff'); pin(-6.5, 13, 'Copa', '#ffd36a', 26); if (S.quest > 0) pin(-26, -26, 'Laguna', '#7fdcff');
     S.ecos.forEach(i => { x.fillStyle = '#ff9ad5'; const [a, , d] = ECO_POS[i]; x.save(); x.translate(X(a), X(d)); x.rotate(.785); x.fillRect(-6, -6, 12, 12); x.restore(); });
+    const P = this.g.mapPos(); x.save(); x.translate(X(P.x), X(P.z)); x.rotate(-P.a); x.fillStyle = '#fff'; x.strokeStyle = '#ff2f8a'; x.lineWidth = 5; x.beginPath(); x.moveTo(0, 17); x.lineTo(12, -11); x.lineTo(0, -5); x.lineTo(-12, -11); x.closePath(); x.stroke(); x.fill(); x.restore();
+  }
+  mapaDe(c, st) {
+    const x = c.getContext('2d'), n = 160, im = x.createImageData(n, n), L = st.R + 4, K = 320 / L, X = v => (v + L) * K, q = document.createElement('canvas'); q.width = q.height = 1; const lee = {}, col = h => { if (!lee[h]) { const v = parseInt(h.slice(1), 16); lee[h] = [v >> 16, v >> 8 & 255, v & 255]; } return lee[h]; };
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const wx = (i / n * 2 - 1) * L, wz = (j / n * 2 - 1) * L, r = Math.hypot(wx, wz), k = (j * n + i) * 4; if (r > st.R) continue; const h = st.y(wx, wz), a = clamp(awakeAt(wx, wz) * 1.3), lit = 1 + (h - st.y(wx - 1.2, wz - 1.2)) * .3; let p = col(st.suelo(wx, wz, r, .5)); if (st.agua !== undefined && h < st.agua) p = p.map((v, m) => v * .45 + [79, 200, 240][m] * .55); const l = (p[0] * .3 + p[1] * .55 + p[2] * .15) * .42; for (let m = 0; m < 3; m++) im.data[k + m] = (l * (m === 2 ? 1.35 : 1) * (1 - a) + p[m] * a) * lit; im.data[k + 3] = 255; }
+    q.width = q.height = n; q.getContext('2d').putImageData(im, 0, 0); x.drawImage(q, 0, 0, 640, 640); x.textAlign = 'center'; x.lineJoin = 'round'; x.font = '600 21px Figtree, sans-serif';
+    const pin = (a, b2, t, f) => { x.fillStyle = f; x.strokeStyle = '#0d0a1f'; x.lineWidth = 6; x.beginPath(); x.arc(X(a), X(b2), 9, 0, 7); x.stroke(); x.fill(); const w = x.measureText(t).width / 2 + 6, tx = clamp(X(a), w, 640 - w); x.strokeText(t, tx, X(b2) - 14); x.fillStyle = '#fff1f8'; x.fillText(t, tx, X(b2) - 14); };
+    for (const k in st.npcs) pin(st.npcs[k].position.x, st.npcs[k].position.z, k, '#ffe27a'); const [t, p] = st.meta(); if (p) pin(p[0], p[1], Object.values(st.npcs).some(g => Math.hypot(g.position.x - p[0], g.position.z - p[1]) < 5) ? '' : 'Aquí', '#ff5fa8'); void t; if (st.id !== 'isla') pin(-14, 39, 'Portal', '#b9a6ff'); st.m.ecos.forEach(i => { const e = st.ecos[i].position; x.fillStyle = '#ff9ad5'; x.fillRect(X(e.x) - 5, X(e.z) - 5, 10, 10); });
     const P = this.g.mapPos(); x.save(); x.translate(X(P.x), X(P.z)); x.rotate(-P.a); x.fillStyle = '#fff'; x.strokeStyle = '#ff2f8a'; x.lineWidth = 5; x.beginPath(); x.moveTo(0, 17); x.lineTo(12, -11); x.lineTo(0, -5); x.lineTo(-12, -11); x.closePath(); x.stroke(); x.fill(); x.restore();
   }
   /* ---- Actividades ---- */

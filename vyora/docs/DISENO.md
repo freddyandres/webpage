@@ -29,10 +29,10 @@ SAMSY WORLD no es un lugar: es una canción que cantan cinco Voces, una por mund
 | Mundo | Lo que solo existe ahí | Actividades | Se abre con |
 |---|---|---|---|
 | **Lumia** | Intercambiar Voces | Jardín que Canta, Habitación Imposible, Taller de Ovo | Inicio |
-| **Aquora** | La marea es tuya: subes y bajas el nivel del agua y la ciudad cambia de forma | Orquesta de corrientes, correo de medusas, rescate de una plaza hundida | Las tres voces de Lumia y tu decisión |
-| **Nexora** | Dibujas reglas («lo rojo atrae») y el mundo las obedece | Tribunal de reglas, máquinas que aprenden, museo de errores | Una regla hallada bajo el agua |
-| **Solara** | El ritmo es energía: el compás mueve la arquitectura | Desfile que diriges, duelos de compases, SAMSY FEST | Encender tres plazas con música de tres mundos |
-| **Obsyra** | Se juega con la ausencia: guardas silencios y los colocas | Bibliotecas de ecos, retratos incompletos | Las cuatro voces y sus secretos |
+| **Aquora** | La marea es tuya: subes y bajas el nivel del agua y la ciudad cambia de forma | Campanas a tres alturas, órgano de mareas, correo de medusas | Las tres voces de Lumia y tu decisión |
+| **Nexora** | Escribes reglas («lo azul sube») y el mundo las obedece | Paso de las Leyes, tribunal de reglas, museo de errores | Las tres actividades de Aquora |
+| **Solara** | El ritmo es energía: el compás mueve la arquitectura | Torre del compás, duelos, desfile y SAMSY FEST | Las tres actividades de Nexora |
+| **Obsyra** | Se juega con la ausencia: guardas silencios y los colocas | Tormentas de ruido, biblioteca de ecos, retratos, la Partitura | Las tres actividades de Solara |
 
 ## 4. Las tres actividades de la primera versión
 1. **El Jardín que Canta** (escuchar y componer). Una campana dormida tararea; la reconstruyes sembrando flores. Después el jardín es tuyo y tu melodía suena en toda Lumia.
@@ -63,10 +63,12 @@ Sin anuncios, compras, cuentas, chat ni fotos. El progreso se guarda solo en el 
 | 2. Prototipo 3D de Lumia | Jugable |
 | 3. Primeras actividades | Tres jugables |
 | 4. Personaje, misiones y colecciones | Primera versión jugable |
-| 5. Aquora, Nexora, Solara y Obsyra | Solo diseño |
+| 5. Aquora, Nexora, Solara y Obsyra | Jugables, con el final de la historia |
+| Colección de 365 desafíos | Jugable: siete familias, una por día |
+| Espacio personal | Jugable: islote con hasta 60 adornos |
 | 6. Campeonatos | Copa de Lumia: tres pruebas semanales, clasificación, equipos por código y trofeos |
-| 6. Multijugador en tiempo real y espacio personal | Solo diseño |
+| 6. Multijugador en tiempo real | Solo diseño |
 | 7. Android y Google Play | Sin empezar |
 
 ## 10. Siguiente paso
-Probar con cinco personas sin explicarles nada y observar: ¿entienden las Voces?, ¿dónde se pierden?, ¿vuelven a entrar? Con eso se decide si primero se mejora Lumia o se empieza Aquora.
+Probar con cinco personas sin explicarles nada y observar: ¿entienden la regla de cada mundo?, ¿dónde se pierden?, ¿vuelven a entrar? Con eso se decide qué mundo pulir antes de pensar en jugar varias personas a la vez.

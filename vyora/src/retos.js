@@ -15,7 +15,7 @@ export function semanaDe(ms) { const d = new Date(ms - HUSO), l = d.getTime() - 
 export const cierreDe = semana => Date.parse(semana + 'T00:00:00Z') + 7 * DIA + HUSO;
 export const semanaAnterior = semana => new Date(Date.parse(semana + 'T00:00:00Z') - 7 * DIA).toISOString().slice(0, 10);
 
-function azar(texto) { let h = 2166136261; for (const c of String(texto)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h = (h + 0x6d2b79f5) | 0; let t = Math.imul(h ^ (h >>> 15), 1 | h); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+export function azar(texto) { let h = 2166136261; for (const c of String(texto)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h = (h + 0x6d2b79f5) | 0; let t = Math.imul(h ^ (h >>> 15), 1 | h); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const elegir = (r, l) => l[r() * l.length | 0];
 const entre = v => Math.min(1, Math.max(0, v));
 
@@ -24,7 +24,9 @@ export const LARGOS = [3, 4, 5, 6, 7];
 /** Cinco melodías cantables: [nota 0-4, duración en pulsos]. Avanzan por grados cercanos y terminan en reposo. */
 export function melodias(semilla) {
   const r = azar('oido' + semilla);
-  return LARGOS.map(n => {
+  return LARGOS.map(n => melodia(r, n));
+}
+export function melodia(r, n) {
     const m = []; let k = elegir(r, [0, 2, 3]);
     for (let i = 0; i < n; i++) {
       m.push([k, i === n - 1 ? 2 : elegir(r, [1, 1, 1, 1.5, .5, 2])]);
@@ -32,7 +34,6 @@ export function melodias(semilla) {
       k += s; if (i === n - 2) k = k <= 2 ? (m[i][0] === 0 ? 2 : 0) : (m[i][0] === 4 ? 2 : 4);
     }
     return m;
-  });
 }
 export function puntuarOido(semilla, { rondas } = {}) {
   if (!Array.isArray(rondas) || rondas.length > 5) return null;
@@ -67,9 +68,9 @@ const MAQUINAS = OPCIONES[0].flatMap(c => OPCIONES[1].flatMap(p => OPCIONES[2].m
 /** Cuántos de los tres obstáculos supera antes de quedarse. */
 export function avance(pista, maquina) { let n = 0; while (n < 3 && OBSTACULOS[pista[n]][2](...maquina)) n++; return n; }
 /** Cinco pistas y las piezas disponibles. Nace de una solución, así que siempre se puede completar. */
-export function pistas(semilla) {
+export function pistas(semilla, cuantas = 5) {
   const r = azar('taller' + semilla), K = Object.keys(OBSTACULOS), sol = [], lista = [], vistas = new Set();
-  while (sol.length < 5) {
+  while (sol.length < cuantas) {
     const m = elegir(r, MAQUINAS), pasa = K.filter(k => OBSTACULOS[k][2](...m)); if (sol.some(s => s.join() === m.join()) || pasa.length < 4) continue;
     let mejor = null, nota = 99;
     for (let i = 0; i < 14; i++) { const p = [...pasa].map(k => [r(), k]).sort((a, b) => a[0] - b[0]).slice(0, 3).map(x => x[1]), n = MAQUINAS.filter(q => avance(p, q) === 3).length + r() * 2; if (n < nota && !vistas.has([...p].sort().join())) { nota = n; mejor = p; } }

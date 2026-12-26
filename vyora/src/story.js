@@ -23,6 +23,12 @@ export const INSIGNIAS = {
   inventor: ['Tres maneras', 'Encontraste tres inventos que funcionan'], gigante: ['Buenos días', 'Despertaste a Bostezo'],
   coro: ['Efecto espejo', 'Los Luminos copiaron tu gesto'], ecos: ['Memoria de Lumia', 'Reuniste los diez Ecos'],
   copa: ['En el podio', 'Ganaste una medalla en la Copa de Lumia'],
+  aquora: ['Bajo el agua', 'Llegaste a Aquora y la marea es tuya'], 'voz-agua': ['Voz de Aquora', 'Devolviste el vaivén a la ciudad'],
+  nexora: ['Con lápiz propio', 'Escribiste tu primera regla en Nexora'], 'voz-regla': ['Voz de Nexora', 'Encontraste lo que no cabía en las reglas'],
+  solara: ['Pie inquieto', 'Llegaste a Solara a mitad de la fiesta'], 'voz-sol': ['Voz de Solara', 'Empezó SAMSY FEST'],
+  obsyra: ['Con los ojos cerrados', 'Entraste en Obsyra'], 'voz-silencio': ['Voz de Obsyra', 'Le hiciste compañía al ruido'],
+  cancion: ['La sexta voz', 'Terminaste la canción con tu nota'], archivo: ['Memoria de los mundos', 'Reuniste los veinte Ecos de Aquora, Nexora, Solara y Obsyra'],
+  isla: ['Hogar', 'Pusiste cinco adornos en tu espacio'], retos10: ['Calentando', 'Resolviste 10 desafíos'], retos100: ['Cien', 'Resolviste 100 desafíos'], retos365: ['Un año entero', 'Resolviste los 365 desafíos'],
   mundo: ['Lumia despierta', 'Despertaste el 60 % del mundo'], portal: ['La decisión', 'Abriste el camino a Aquora'],
 };
 export const MUNDOS = [

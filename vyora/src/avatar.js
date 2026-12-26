@@ -85,7 +85,7 @@ export class Avatar {
 }
 
 /* ---------- Personajes ---------- */
-const eyes = (g, y, z, d = .15, r = .06, c = '#1a1030') => [-1, 1].map(s => mesh(G.sph(r, 10, 8), glowMat(c), [s * d, y, z], g, [1, 1.4, .5]));
+export const eyes = (g, y, z, d = .15, r = .06, c = '#1a1030') => [-1, 1].map(s => mesh(G.sph(r, 10, 8), glowMat(c), [s * d, y, z], g, [1, 1.4, .5]));
 export const NPC = {
   Nim() { // papel doblado con sombrero-mapa
     const g = new THREE.Group(), B = new Builder();

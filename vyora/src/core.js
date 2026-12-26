@@ -14,6 +14,7 @@ export const KEY = 'vyora.save.v1'; const SET = 'vyora.ajustes.v1';
 const fresh = () => ({
   v: 1, started: false, pos: [0, 24], quest: 0, done: {}, ecos: [], badges: [], melody: [], voices: {}, pocket: null,
   inventos: [], compa: null, choice: null, seen: {}, mask: null, percent: 0,
+  sitio: 'lumia', mundos: {}, mapas: {}, retos: '', isla: [], fin: 0,
   look: { piel: '#c98a63', pelo: 'rizos', peloColor: '#2a1740', cara: 'feliz', ropa: 'chaqueta', ropaColor: '#ff5fa8', ropaColor2: '#34207a', zapatos: '#5cc8ff', acc: 'audifonos', gesto: 'saludo' },
 });
 export const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
@@ -24,8 +25,8 @@ export const cfg = { musica: .7, efectos: .8, camara: 1, calidad: 'alta', ...rea
 export const saveCfg = () => write(SET, cfg);
 // La cuenta escucha aquí; «quieto» evita que esta página pise una partida recién descargada.
 export const nube = { cambio() {}, quieto: false };
-export function save() { if (nube.quieto) return true; S.mask = packMask(); S.percent = awakePercent(); const ok = write(KEY, S); nube.cambio(); return ok; }
-export function wipe() { const look = S.look; Object.assign(S, fresh(), { look }); mask.fill(0); maskTex.needsUpdate = true; write(KEY, S); nube.cambio(); }
+export function save() { if (nube.quieto) return true; volcar(); const ok = write(KEY, S); nube.cambio(); return ok; }
+export function wipe() { const look = S.look; Object.assign(S, fresh(), { look }); lugar.id = 'lumia'; mask.fill(0); maskTex.needsUpdate = true; write(KEY, S); nube.cambio(); }
 
 /* ---------- Mapa de despertar: una textura que el juego "pinta" ---------- */
 export const SIZE = 160, N = 128;
@@ -53,6 +54,24 @@ export function awakePercent() {
 }
 function packMask() { let s = ''; for (let i = 0; i < mask.length; i++) s += String.fromCharCode(mask[i]); return btoa(s); }
 if (S.mask) try { const b = atob(S.mask); if (b.length === mask.length) for (let i = 0; i < b.length; i++) mask[i] = b.charCodeAt(i); maskTex.needsUpdate = true; } catch { /* guardado ilegible: el mundo empieza dormido */ }
+
+/* Cada mundo tiene su propio mapa. El de Lumia se guarda entero; los demás, en 64 × 64 puntos de sí o no. */
+export const lugar = { id: 'lumia', pct: 0, R: 50 };
+function volcar() {
+  if (lugar.id === 'lumia') { S.mask = packMask(); S.percent = awakePercent(); return; }
+  let s = '', n = 0, on = 0; for (let j = 0; j < 64; j++) for (let i = 0; i < 64; i += 8) { let b = 0; for (let k = 0; k < 8; k++) { const v = mask[j * 2 * N + (i + k) * 2] > 110; if (v) b |= 1 << k; if (Math.hypot(i + k - 32, j - 32) < lugar.R / SIZE * 64 * .92) { n++; on += v; } } s += String.fromCharCode(b); }
+  S.mapas[lugar.id] = btoa(s); lugar.pct = Math.round(on / n * 100);
+}
+export function cambiarMapa(id, R = 50) {
+  volcar(); lugar.id = id; lugar.R = R; mask.fill(0);
+  try {
+    if (id === 'lumia') { if (S.mask) { const b = atob(S.mask); if (b.length === mask.length) for (let i = 0; i < b.length; i++) mask[i] = b.charCodeAt(i); } }
+    else if (S.mapas[id]) { const b = atob(S.mapas[id]); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (b.charCodeAt((j >> 1) * 8 + (i >> 4)) >> ((i >> 1) & 7) & 1) mask[j * N + i] = 255; }
+  } catch { /* mapa ilegible: ese mundo empieza dormido */ }
+  maskTex.needsUpdate = true; volcar();
+}
+/* Lo que se ha hecho en cada mundo. */
+export const estado = id => (S.mundos[id] ||= { hecho: {}, ecos: [], visto: {} });
 
 /* ---------- Material que recupera su color donde el mundo despierta ---------- */
 export function wakeable(mat, vertexExtra = '') {

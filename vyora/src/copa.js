@@ -37,7 +37,7 @@ export class Copa {
 
   /* ---------- Empezar y terminar ---------- */
   async jugar(prueba) {
-    if (this.cargando) return; this.cargando = true; const g = this.g; if (g.room) g.leaveRoom(true); const err = $('#panel .err');
+    if (this.cargando) return; this.cargando = true; const g = this.g; if (g.room) g.leaveRoom(true); g.viajar('lumia', true); S.sitio = 'lumia'; const err = $('#panel .err');
     let int = null, semilla = prueba === 'oido' ? String(Math.random()) : semanaDe(Date.now());
     try { if (cuenta.yo) { const r = await pedir('empezar', { prueba }); int = r.intento; semilla = r.semilla; } } catch (e) { this.cargando = false; if (err) { err.textContent = e.message; err.scrollIntoView({ block: 'nearest' }); } return; }
     this.cargando = false; g.ui.close(); this.desde ??= g.mode; this.prueba = prueba; this.intento = int; this.semilla = semilla; this.t0 = performance.now(); this.enviado = false; document.body.classList.add('compite');

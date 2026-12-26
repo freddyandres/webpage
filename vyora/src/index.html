@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>SAMSY WORLD</title>
-<meta name="claude:search" content="SAMSY WORLD es un videojuego 3D de aventura y exploración en español, para celular y computador. Se camina por Lumia, un mundo dormido que recupera el color al recorrerlo, y se resuelven acertijos con voces intercambiables, se compone música en un jardín y se arman inventos. Cada semana hay una copa con pruebas de oído, ingenio y exploración. Praderas azules y violetas bajo un cielo de atardecer rosado.">
+<meta name="claude:search" content="SAMSY WORLD es un videojuego 3D de aventura y exploración en español, para celular y computador. Se recorren cinco mundos dormidos que recuperan el color al caminar: en Lumia las cosas intercambian voces, en Aquora se maneja la marea, en Nexora se escriben reglas, en Solara los edificios siguen el compás y en Obsyra se colocan silencios. Tiene 365 desafíos de lógica y música, un islote para decorar y una copa semanal. Praderas azules y violetas bajo un cielo de atardecer rosado.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#1b1140">
 <style>/*CSS*/</style>
@@ -18,7 +18,7 @@
     <button id="continuar" class="main" data-go="continuar">Continuar aventura</button>
     <button id="jugar" data-go="jugar">Jugar</button>
     <button data-go="mapa">Mapa</button><button data-go="personaje">Personaje</button><button data-go="colecciones">Colecciones</button>
-    <button data-go="campeonatos">Campeonatos</button><button data-go="espacio">Espacio personal</button><button data-go="ajustes">Configuración</button>
+    <button data-go="desafios">365 desafíos</button><button data-go="campeonatos">Campeonatos</button><button data-go="espacio">Espacio personal</button><button data-go="ajustes">Configuración</button>
   </nav>
 </main>
 <div id="hud" hidden>
@@ -27,10 +27,13 @@
   <div id="top"><button class="round" data-go="mapa" data-ic="map" aria-label="Mapa"></button><button class="round" data-go="pausa" data-ic="pausa" aria-label="Pausa"></button></div>
   <div id="joy"><i></i></div>
   <button id="voz" hidden title="Devolver las voces a su lugar"><i></i><b></b><small></small></button>
+  <button id="util" hidden><b></b><small></small></button>
   <button id="act" hidden><kbd>E</kbd><span></span></button>
   <div id="right"><button id="gest" class="round" data-ic="gesto" aria-label="Hacer un gesto"></button><button id="jump" class="round" data-ic="salto" aria-label="Saltar"></button></div>
 </div>
+<div id="velo"></div>
 <section id="activity" hidden></section>
+<section id="obra" hidden></section>
 <div id="marcador" hidden><b></b><span></span><button>Terminar</button></div>
 <div id="cuenta" hidden aria-live="assertive"></div>
 <div id="toasts" role="status"></div>

@@ -4,7 +4,7 @@ import { compas, PASO, STEP, NOTES } from './musica.js';
 export { NOTES, STEP };
 let ctx, master, mus, sfx, rev, eco, ruido, next = 0, n = 0, viejo = '', bajo = 1, fuera = false;
 /** mode: menu, mundo, cuarto, jardin, silencio, copa, taller, ruta. zona: lugar de Lumia. fuerza: 0 a 1, cuánto crece el tema. */
-export const audio = { mode: 'menu', zona: 'campo', fuerza: 0, grid: null, onStep: null };
+export const audio = { capas: {}, nota: 0, paso: 0, mode: 'menu', zona: 'campo', fuerza: 0, grid: null, onStep: null };
 const vivo = () => ctx && (ctx.state === 'running' || fuera);
 export const now = () => ctx && ctx.state === 'running' ? ctx.currentTime : performance.now() / 1000;
 
@@ -83,14 +83,14 @@ export const fx = {
 };
 /* La música se arma con lo que la persona ha hecho en el mundo. */
 export function tickAudio() {
-  const t0 = now(); if (audio.mode !== viejo) { viejo = audio.mode; n = Math.ceil(n / 8) * 8; next = Math.max(next, t0 + .06); }
+  const t0 = now(); if (audio.mode !== viejo) { viejo = audio.mode; n = viejo === 'cancion' ? 0 : Math.ceil(n / 8) * 8; next = Math.max(next, t0 + .06); }
   if (Math.abs(next - t0) > 1) next = t0 + .05;
   while (next < t0 + .16) paso(next);
 }
 function paso(t) {
   const m = audio.mode, st = n % 8, dur = PASO[m] || STEP;
-  if (vivo()) for (const [inst, f, v, pan = 0, tarde = 0, d] of compas(m, n, { S, zona: audio.zona, fuerza: audio.fuerza, grid: audio.grid })) play(inst, f, t + tarde * dur, v * (.92 + Math.random() * .16), mus, pan, d);
-  audio.onStep?.(st, t); next = t + dur; n++;
+  if (vivo()) for (const [inst, f, v, pan = 0, tarde = 0, d] of compas(m, n, { S, zona: audio.zona, fuerza: audio.fuerza, grid: audio.grid, capas: audio.capas, nota: audio.nota })) play(inst, f, t + tarde * dur, v * (.92 + Math.random() * .16), mus, pan, d);
+  audio.onStep?.(st, t); next = t + dur; audio.paso = ++n;
 }
 /** Solo para pruebas: dibuja unos segundos de música sin altavoz y devuelve las muestras. */
 export async function grabar(modo, segundos, ajustes = {}) {
