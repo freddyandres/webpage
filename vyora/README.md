@@ -35,7 +35,7 @@ Con `#prueba` al final de la dirección se expone `window.vyora` para pruebas au
 Exploración con mundo que recupera su color, creador de personaje, cinco voces intercambiables, tres actividades, cuatro personajes con conversación, diez Ecos, insignias, un compañero inventado, mapa, final con decisión y guardado en el dispositivo.
 
 ## Qué no existe todavía
-Aquora, Nexora, Solara y Obsyra · multijugador · campeonatos · espacio personal · avatar con IA · aplicación de Android.
+Aquora, Nexora, Solara y Obsyra · multijugador en tiempo real · espacio personal · avatar con IA · aplicación de Android.
 
 ## Estructura
 ```
@@ -51,3 +51,14 @@ src/main.js        controles, cámara, misiones y bucle
 
 ## Camino a Android (sin probar)
 Empaquetar `dist/` con [Capacitor](https://capacitorjs.com), compilar en Android Studio y probar en celulares reales. Publicar exige una cuenta de Google Play Console, política de privacidad y declarar el público objetivo; si incluye menores, aplican las políticas para familias.
+
+## Copa de Lumia (campeonatos)
+Tres pruebas que cambian cada lunes (medianoche de Colombia): **Oído** (repetir melodías), **Taller** (repartir piezas entre cinco pistas) y **Ruta** (recoger ocho luces eligiendo el camino). Clasificación individual y por equipos de hasta cinco personas, que se forman con un código. Sin chat y sin nombres de equipo escritos a mano.
+
+- `src/retos.js`: reglas y puntos. Las usan el juego y el servidor; cambiarlas a mitad de semana cambia los retos en curso.
+- `server/copa.js`: el navegador manda lo que la persona hizo y el servidor calcula los puntos. Rechaza intentos repetidos, vencidos o más rápidos de lo posible. Un programa que juegue solo todavía podría hacer trampa.
+- `server/schema-copa.sql`: tablas `teams`, `scores` y `attempts`. En producción llevan además permisos y RLS para `samsy_app`.
+- Los apodos solo se publican si la persona lo elige y pasan el filtro `mostrable`.
+
+## Música
+`src/musica.js` es la partitura (pura y con pruebas) y `src/audio.js` los instrumentos. Cada zona de Lumia tiene su arreglo, y la música gana capas con lo que se despierta y con las luces de la Ruta.

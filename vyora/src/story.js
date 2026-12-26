@@ -22,6 +22,7 @@ export const INSIGNIAS = {
   casa: ['Lógica al revés', 'Saliste de la Habitación Imposible'], taller: ['Chispa', 'Tu invento cruzó la pista de Ovo'],
   inventor: ['Tres maneras', 'Encontraste tres inventos que funcionan'], gigante: ['Buenos días', 'Despertaste a Bostezo'],
   coro: ['Efecto espejo', 'Los Luminos copiaron tu gesto'], ecos: ['Memoria de Lumia', 'Reuniste los diez Ecos'],
+  copa: ['En el podio', 'Ganaste una medalla en la Copa de Lumia'],
   mundo: ['Lumia despierta', 'Despertaste el 60 % del mundo'], portal: ['La decisión', 'Abriste el camino a Aquora'],
 };
 export const MUNDOS = [

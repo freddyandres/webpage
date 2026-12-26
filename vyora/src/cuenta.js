@@ -8,7 +8,7 @@ let ui, tag = read(TAG), pendiente = null, ocupado = false, reloj = 0, ultima = 
 const olvidar = k => { try { localStorage.removeItem(k); } catch { /* sin almacenamiento */ } };
 const marcar = t => { tag = t; t ? write(TAG, t) : olvidar(TAG); };
 
-async function pedir(accion, datos = {}, extra = {}) {
+export async function pedir(accion, datos = {}, extra = {}) {
   let r;
   try { r = await fetch('/api/perfil', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion, ...datos }), signal: AbortSignal.timeout(20000), ...extra }); } catch { throw Object.assign(new Error('No hay conexión con los perfiles. Revisa tu internet y prueba otra vez.'), { status: 0 }); }
   let j; try { j = await r.json(); } catch { throw Object.assign(new Error(r.status >= 500 ? 'Los perfiles no responden ahora. Prueba en un momento.' : 'Los perfiles solo funcionan en samsy-world.vercel.app.'), { status: 0 }); }
@@ -136,7 +136,7 @@ function cambiar(b) {
 }
 function borrar(b) {
   titulo('Borrar perfil');
-  formulario(b, `<p>Se borran para siempre tu apodo, tu clave y la partida guardada en línea. La partida de este dispositivo se queda aquí, sin perfil.</p>${ACTUAL}${ERR}<button class="main">Borrar mi perfil</button><button type="button" data-go="perfil">Conservarlo</button>`, async d => { await pedir('borrar', { clave: d.clave }); cuenta.yo = null; pendiente = null; marcar(null); ui.perfilBoton(); ui.close(); ui.toast('Tus datos en línea ya no existen.', 'Perfil borrado'); });
+  formulario(b, `<p>Se borran para siempre tu apodo, tu clave, tus puntos y trofeos de la Copa y la partida guardada en línea. La partida de este dispositivo se queda aquí, sin perfil.</p>${ACTUAL}${ERR}<button class="main">Borrar mi perfil</button><button type="button" data-go="perfil">Conservarlo</button>`, async d => { await pedir('borrar', { clave: d.clave }); cuenta.yo = null; pendiente = null; marcar(null); ui.perfilBoton(); ui.close(); ui.toast('Tus datos en línea ya no existen.', 'Perfil borrado'); });
 }
 export function panelPerfil(b, u) {
   if (!cuenta.yo) return tag ? entrar(b) : crear(b);
@@ -162,5 +162,5 @@ export function panelConflicto(b, u) {
   b.querySelector('#aqui').onclick = async () => { marcar({ id: pendiente.id, rev: pendiente.rev, sucia: true }); pendiente = null; u.close(); if (await subir()) u.toast('Tu perfil ya tiene esta partida.', 'Listo'); };
 }
 export function panelPrivacidad(b) {
-  b.innerHTML = `<p>Puedes jugar sin perfil. En ese caso, nada sale de tu dispositivo.</p><h3>Si creas un perfil, guardamos</h3><p>Tu apodo, tu partida (avance, personaje, melodía e inventos) y una versión cifrada de tu clave y tu código que nadie puede leer.</p><h3>Lo que no pedimos</h3><p>Nombre, edad, correo, teléfono, fotos ni ubicación. No hay anuncios ni rastreadores, y otros jugadores no ven tu perfil.</p><h3>Dónde queda</h3><p>En servidores de Supabase y Vercel, en Estados Unidos. Para frenar a quien prueba claves ajenas, registramos los intentos con la dirección de internet cifrada y descartamos los registros de más de un día. Vercel puede conservar registros técnicos de las visitas por un tiempo corto.</p><h3>Borrarlo</h3><p>En Perfil, «Borrar mi perfil» elimina todo al instante.</p><nav class="list"><button class="main" data-go="${cuenta.yo ? 'perfil' : 'cerrar'}">Entendido</button></nav>`;
+  b.innerHTML = `<p>Puedes jugar sin perfil. En ese caso, nada sale de tu dispositivo.</p><h3>Si creas un perfil, guardamos</h3><p>Tu apodo, tu partida (avance, personaje, melodía e inventos), tus puntos y tu equipo en la Copa, y una versión cifrada de tu clave y tu código que nadie puede leer.</p><h3>Lo que no pedimos</h3><p>Nombre, edad, correo, teléfono, fotos ni ubicación. No hay anuncios ni rastreadores.</p><h3>Qué ven los demás</h3><p>Nada, hasta que juegas en la Copa. Entonces tus puntos aparecen en la clasificación, que cualquiera puede ver. Tu apodo solo sale si lo permites, y puedes cambiar de idea cuando quieras. Si entras a un equipo, sus integrantes ven tu apodo. No hay chat ni mensajes entre jugadores.</p><h3>Dónde queda</h3><p>En servidores de Supabase y Vercel, en Estados Unidos. Para frenar a quien prueba claves ajenas, registramos los intentos con la dirección de internet cifrada y descartamos los registros de más de un día. Vercel puede conservar registros técnicos de las visitas por un tiempo corto.</p><h3>Borrarlo</h3><p>En Perfil, «Borrar mi perfil» elimina todo al instante.</p><nav class="list"><button class="main" data-go="${cuenta.yo ? 'perfil' : 'cerrar'}">Entendido</button></nav>`;
 }

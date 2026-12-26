@@ -64,7 +64,8 @@ Sin anuncios, compras, cuentas, chat ni fotos. El progreso se guarda solo en el 
 | 3. Primeras actividades | Tres jugables |
 | 4. Personaje, misiones y colecciones | Primera versión jugable |
 | 5. Aquora, Nexora, Solara y Obsyra | Solo diseño |
-| 6. Multijugador, campeonatos, espacio personal | Solo diseño; el menú los marca «Próximamente» |
+| 6. Campeonatos | Copa de Lumia: tres pruebas semanales, clasificación, equipos por código y trofeos |
+| 6. Multijugador en tiempo real y espacio personal | Solo diseño |
 | 7. Android y Google Play | Sin empezar |
 
 ## 10. Siguiente paso

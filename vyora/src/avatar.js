@@ -8,7 +8,7 @@ export const OPC = {
   pelo: { rizos: 'Rizos', corto: 'Corto', largo: 'Largo', monos: 'Moños', cresta: 'Cresta', trenza: 'Trenza', nada: 'Sin pelo' },
   cara: { feliz: 'Feliz', serena: 'Serena', picara: 'Pícara', asombrada: 'Asombrada' },
   ropa: { chaqueta: 'Chaqueta', tunica: 'Túnica', overol: 'Overol', capa: 'Capa' },
-  acc: { ninguno: 'Ninguno', audifonos: 'Audífonos', gafas: 'Gafas', bufanda: 'Bufanda', antenas: 'Antenas', corona: 'Corona lunar' },
+  acc: { ninguno: 'Ninguno', audifonos: 'Audífonos', gafas: 'Gafas', bufanda: 'Bufanda', antenas: 'Antenas', corona: 'Corona lunar', laurel: 'Laurel de la Copa' },
   gesto: { saludo: 'Saludo', giro: 'Giro', baile: 'Baile', festejo: 'Festejo' },
 };
 
@@ -60,6 +60,7 @@ export class Avatar {
     if (k === 'gafas') { for (const s of [-1, 1]) mesh(G.tor(.115, .022, 8, 20), lam('#ffd36a'), [s * .16, .02, .41], h); mesh(G.box(.1, .025, .02), lam('#ffd36a'), [0, .03, .42], h); }
     if (k === 'bufanda') { mesh(G.tor(.24, .095, 8, 18), r2, [0, 1.12, 0], b).rotation.x = 1.57; mesh(G.box(.15, .5, .07), r2, [.15, .88, .3], b).rotation.z = .12; }
     if (k === 'antenas') for (const s of [-1, 1]) { mesh(G.cyl(.018, .018, .36, 6), lam('#191430'), [s * .18, .55, 0], h).rotation.z = -s * .3; mesh(G.sph(.07), glowMat('#ff7fc0'), [s * .24, .74, 0], h); }
+    if (k === 'laurel') { for (let i = 0; i < 14; i++) { const s = i % 2 ? 1 : -1, a = .35 + (i >> 1) * .36; const f = mesh(G.oct(.11), lam(i % 4 < 2 ? '#ffd36a' : '#ffe9a0'), [s * Math.sin(a) * .47, .24 + (i >> 1) * .012, Math.cos(a) * .47], h, [.5, 1.5, .8]); f.rotation.set(.5, s * a, s * .7); } mesh(G.sph(.06), glowMat('#ff5fa8'), [0, .26, .47], h); }
     if (k === 'corona') { mesh(G.tor(.33, .035, 8, 24), lam('#ffe9b0'), [0, .36, -.02], h).rotation.x = 1.5; const m = mesh(G.tor(.16, .045, 8, 18, 4.2), glowMat('#fff0c0'), [0, .64, 0], h); m.rotation.z = -.5; const g = halo('#ffe27a', 1.1, .5); g.position.y = .64; h.add(g); }
   }
   gesture(k) { this.emote = k; this.t = 0; }
@@ -112,8 +113,8 @@ export const NPC = {
   },
 };
 const lumMat = wakeable(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
-export function lumino(i) {
-  const g = new THREE.Group(), B = new Builder(), c = ['#ff7fc0', '#5cc8ff', '#a48bff', '#ffd36a'][i % 4], t = ['#8f6bff', '#ff5fa8', '#ffd36a', '#2f6bff'][i % 4];
+export function lumino(i, color) {
+  const g = new THREE.Group(), B = new Builder(), c = color || ['#ff7fc0', '#5cc8ff', '#a48bff', '#ffd36a'][i % 4], t = ['#8f6bff', '#ff5fa8', '#ffd36a', '#2f6bff'][i % 4];
   const f = [() => B.add(G.cyl(.18, .5, 1.1, 7), c, [0, .62, 0]), () => B.add(G.ico(.52, 1), c, [0, .62, 0]), () => B.add(G.box(.75, .95, .6), c, [0, .6, 0], [0, .1, 0])][i % 3]; f();
   B.add(G.cone(.2, .55, 5), t, [0, 1.35, 0], [0, 0, .2]).add(G.ico(.12), '#fff1f8', [-.06, 1.65, 0]); for (const s of [-1, 1]) B.add(G.box(.2, .14, .32), t, [s * .2, .07, .06]);
   const m = B.mesh(lumMat); g.add(m); g.eyes = eyes(g, .78, i % 3 === 1 ? .48 : i % 3 ? .3 : .35, .14, .055); g.arms = [-1, 1].map(s => { const a = new Builder().add(G.cap(.06, .3), t).mesh(lumMat); a.position.set(s * .48, .7, 0); g.add(a); return a; }); return g;

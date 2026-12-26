@@ -4,6 +4,7 @@ import { OPC } from './avatar.js';
 import { VOCES, ECOS, INSIGNIAS, MUNDOS, PIEZAS, totalInventos } from './story.js';
 import { PATHS, ECO_POS, height } from './world.js';
 
+import { panelCampeonatos, panelResultado } from './copa.js';
 import { cuenta, panelPerfil, panelConflicto, panelPrivacidad } from './cuenta.js';
 
 const $ = s => document.querySelector(s);
@@ -40,14 +41,15 @@ export class UI {
   /* ---- Paneles ---- */
   close() { if (this.fijo) return; const p = $('#panel'); if (p.open) p.close(); this.kind = null; this.g.panelClosed(); }
   panel(k) {
-    const p = $('#panel'), T = { mapa: 'Mapa', personaje: 'Personaje', colecciones: 'Colecciones', ajustes: 'Configuración', campeonatos: 'Campeonatos', espacio: 'Espacio personal', pausa: 'Pausa', nuevo: '¿Empezar de nuevo?', perfil: 'Perfil', conflicto: '¿Con cuál sigues?', privacidad: 'Privacidad' };
+    const p = $('#panel'), T = { mapa: 'Mapa', personaje: 'Personaje', colecciones: 'Colecciones', ajustes: 'Configuración', campeonatos: 'Copa de Lumia', resultado: 'Resultado', espacio: 'Espacio personal', pausa: 'Pausa', nuevo: '¿Empezar de nuevo?', perfil: 'Perfil', conflicto: '¿Con cuál sigues?', privacidad: 'Privacidad' };
     this.kind = k; p.className = k; p.innerHTML = `<header><h2>${T[k]}</h2><button class="round" data-go="cerrar" aria-label="Cerrar">${icon('x')}</button></header><div class="body"></div>`; this[k](p.querySelector('.body')); if (!p.open) p.showModal(); this.g.panelOpen(k);
   }
   perfil(b) { panelPerfil(b, this); }
   conflicto(b) { panelConflicto(b, this); }
   privacidad(b) { panelPrivacidad(b, this); }
-  pausa(b) { b.innerHTML = '<nav class="list"><button class="main" data-go="cerrar">Seguir jugando</button><button data-go="mapa">Mapa</button><button data-go="personaje">Personaje</button><button data-go="colecciones">Colecciones</button><button data-go="perfil">Perfil</button><button data-go="ajustes">Configuración</button><button data-go="menu">Guardar y salir al menú</button></nav>'; }
-  campeonatos(b) { b.innerHTML = '<p class="soon">Próximamente</p><p>Los campeonatos todavía no existen en esta versión. Llegarán con el multijugador: salas por invitación, equipos y retos de música, inventos y exploración. Sin chat abierto con desconocidos.</p>'; }
+  pausa(b) { b.innerHTML = '<nav class="list"><button class="main" data-go="cerrar">Seguir jugando</button><button data-go="mapa">Mapa</button><button data-go="personaje">Personaje</button><button data-go="colecciones">Colecciones</button><button data-go="campeonatos">Campeonatos</button><button data-go="perfil">Perfil</button><button data-go="ajustes">Configuración</button><button data-go="menu">Guardar y salir al menú</button></nav>'; }
+  campeonatos(b) { if (this.g.copa.prueba) { b.innerHTML = '<p>Termina o abandona la prueba en curso para ver la Copa.</p><nav class="list"><button class="main" data-go="cerrar">Seguir</button><button id="dejarla">Abandonar la prueba</button></nav>'; b.querySelector('#dejarla').onclick = () => { this.close(); this.g.copa.salir(); }; return; } panelCampeonatos(b, this.g.copa); }
+  resultado(b) { panelResultado(b, this.g.copa); }
   espacio(b) { b.innerHTML = '<p class="soon">Próximamente</p><p>Tu espacio personal todavía no existe en esta versión. Será un islote propio que podrás decorar con lo que encuentres en cada mundo.</p>'; }
   nuevo(b) { b.innerHTML = '<p>Se borrará lo que despertaste, tu melodía, tus inventos y tus Ecos. Tu personaje se conserva.</p><nav class="list"><button class="main" data-go="cerrar">Conservar mi partida</button><button id="borrar">Borrar y empezar de nuevo</button></nav>'; b.querySelector('#borrar').onclick = () => this.g.startFresh(); }
   ajustes(b) {
@@ -58,7 +60,7 @@ export class UI {
   }
   personaje(b) {
     const L = S.look, sw = (k, n, arr) => `<fieldset><legend>${n}</legend><div class="sw">${arr.map(c => `<button style="--c:${c}" data-k="${k}" data-v="${c}" aria-pressed="${L[k] === c}" aria-label="${n} ${c}"></button>`).join('')}</div></fieldset>`;
-    const ch = (k, n) => `<fieldset><legend>${n}</legend><div class="chips">${Object.entries(OPC[k]).map(([v, t]) => { const lock = v === 'corona' && !S.seen.corona; return `<button data-k="${k}" data-v="${v}" aria-pressed="${L[k] === v}" ${lock ? 'disabled' : ''}>${t}${lock ? ' · te la da Sereno' : ''}</button>`; }).join('')}</div></fieldset>`;
+    const ch = (k, n) => `<fieldset><legend>${n}</legend><div class="chips">${Object.entries(OPC[k]).map(([v, t]) => { const lock = (v === 'corona' && !S.seen.corona) || (v === 'laurel' && !S.seen.laurel); return `<button data-k="${k}" data-v="${v}" aria-pressed="${L[k] === v}" ${lock ? 'disabled' : ''}>${t}${lock ? (v === 'corona' ? ' · te la da Sereno' : ' · gana un oro en la Copa') : ''}</button>`; }).join('')}</div></fieldset>`;
     b.innerHTML = sw('piel', 'Piel', OPC.piel) + ch('cara', 'Rostro') + ch('pelo', 'Peinado') + sw('peloColor', 'Color de cabello', OPC.peloColor) + ch('ropa', 'Ropa') + sw('ropaColor', 'Color principal', OPC.color) + sw('ropaColor2', 'Color secundario', OPC.color) + sw('zapatos', 'Calzado', OPC.color) + ch('acc', 'Accesorio') + ch('gesto', 'Gesto') + `<button class="main wide" data-go="cerrar">Listo</button>`;
     b.onclick = e => { const x = e.target.closest('[data-k]'); if (!x) return; L[x.dataset.k] = x.dataset.v; fx.nota(Math.random() * 5 | 0); b.querySelectorAll(`[data-k=${x.dataset.k}]`).forEach(o => o.setAttribute('aria-pressed', o === x)); this.g.relook(x.dataset.k === 'gesto'); };
   }
@@ -76,7 +78,7 @@ export class UI {
     }
     const o = document.createElement('canvas'); o.width = o.height = n; o.getContext('2d').putImageData(im, 0, 0); x.imageSmoothingEnabled = true; x.drawImage(o, 0, 0, 640, 640);
     x.textAlign = 'center'; x.lineJoin = 'round'; const pin = (px, pz, t, col, dy = -14) => { x.fillStyle = col; x.strokeStyle = '#0d0a1f'; x.lineWidth = 6; x.beginPath(); x.arc(X(px), X(pz), 9, 0, 7); x.stroke(); x.fill(); x.font = '600 21px Figtree, sans-serif'; const w = x.measureText(t).width / 2 + 6, tx = clamp(X(px), w, 640 - w); x.strokeText(t, tx, X(pz) + dy); x.fillStyle = '#fff1f8'; x.fillText(t, tx, X(pz) + dy); };
-    pin(0, 0, 'Diapasón', '#ff5fa8'); pin(-42, -4, 'Jardín que Canta', S.done.jardin ? '#ffe27a' : '#fff'); pin(30, -38, 'Habitación Imposible', S.done.casa ? '#ffe27a' : '#fff'); pin(42, 12, 'Taller de Ovo', S.done.taller ? '#ffe27a' : '#fff'); pin(-36, 42, 'Faro de Sereno', '#fff'); if (S.quest > 0) pin(-26, -26, 'Laguna', '#7fdcff');
+    pin(0, 0, 'Diapasón', '#ff5fa8'); pin(-42, -4, 'Jardín que Canta', S.done.jardin ? '#ffe27a' : '#fff'); pin(30, -38, 'Habitación Imposible', S.done.casa ? '#ffe27a' : '#fff'); pin(42, 12, 'Taller de Ovo', S.done.taller ? '#ffe27a' : '#fff'); pin(-36, 42, 'Faro de Sereno', '#fff'); pin(-6.5, 13, 'Copa', '#ffd36a', 26); if (S.quest > 0) pin(-26, -26, 'Laguna', '#7fdcff');
     S.ecos.forEach(i => { x.fillStyle = '#ff9ad5'; const [a, , d] = ECO_POS[i]; x.save(); x.translate(X(a), X(d)); x.rotate(.785); x.fillRect(-6, -6, 12, 12); x.restore(); });
     const P = this.g.mapPos(); x.save(); x.translate(X(P.x), X(P.z)); x.rotate(-P.a); x.fillStyle = '#fff'; x.strokeStyle = '#ff2f8a'; x.lineWidth = 5; x.beginPath(); x.moveTo(0, 17); x.lineTo(12, -11); x.lineTo(0, -5); x.lineTo(-12, -11); x.closePath(); x.stroke(); x.fill(); x.restore();
   }

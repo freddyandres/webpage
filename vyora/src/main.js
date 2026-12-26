@@ -1,11 +1,12 @@
 import { THREE, S, U, cfg, saveCfg, save, wipe, paint, awakeAt, awakePercent, clamp, lerp, damp, halo, mesh, G, glowMat } from './core.js';
-import { audio, initAudio, tickAudio, now, fx } from './audio.js';
+import { audio, initAudio, tickAudio, now, fx, grabar } from './audio.js';
 import { Avatar, invento } from './avatar.js';
 import { buildWorld, updateWorld, height, giantAwake, ECO_POS } from './world.js';
 import { Jardin, Cuarto, Taller } from './activities.js';
 import { VOCES, ECOS, INSIGNIAS } from './story.js';
 import { UI } from './ui.js';
 import { iniciarCuenta } from './cuenta.js';
+import { Copa } from './copa.js';
 
 const canvas = document.querySelector('#c');
 let ren; try { ren = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); } catch { document.querySelector('#carga').textContent = 'Este dispositivo no puede mostrar gráficos 3D (WebGL). Prueba con otro navegador.'; throw new Error('sin WebGL'); }
@@ -19,12 +20,12 @@ const W = buildWorld(scene), avatar = new Avatar(S.look); scene.add(avatar.root)
 const P = new THREE.Vector3(S.pos[0], 0, S.pos[1]); P.y = height(P.x, P.z);
 const pl = { vx: 0, vz: 0, vy: 0, ground: true, a: Math.PI, jumpBuf: 0, coyote: 0, steps: 0 }, look = { yaw: 0, pitch: .3, dist: 8.5 };
 const game = { scene, W, cam_: cam, mode: 'menu', act: null, room: false, busy: false };
-const ui = game.ui = new UI(game), jardin = new Jardin(game), cuarto = new Cuarto(game), taller = new Taller(game);
+const ui = game.ui = new UI(game), jardin = new Jardin(game), cuarto = new Cuarto(game), taller = new Taller(game), copa = game.copa = new Copa(game);
 let T = 0, compa = null, pct = S.percent, drain = 0, whale = null, whaleWait = 14, beat = 0, beats = [], saveT = 0, sinkT = 0, panel = null, camInit = false;
 audio.onStep = (s, t) => { jardin.step(s, t); if (s % 2 === 0) beats.push(t); };
 
 /* ---------- Utilidades de juego ---------- */
-game.persist = () => { if (!game.room) S.pos = [P.x, P.z]; if (!save() && !S.nosave) { S.nosave = 1; ui.toast('Este navegador no permite guardar. Tu avance se perderá al cerrar.'); } pct = S.percent; ui.stat(pct); };
+game.persist = () => { if (!S.started) return; if (!game.room && !copa.carrera) S.pos = [P.x, P.z]; if (!save() && !S.nosave) { S.nosave = 1; ui.toast('Este navegador no permite guardar. Tu avance se perderá al cerrar.'); } pct = S.percent; ui.stat(pct); };
 game.badge = k => { if (S.badges.includes(k)) return; S.badges.push(k); ui.toast(INSIGNIAS[k][1], 'Insignia: ' + INSIGNIAS[k][0]); };
 game.teleport = (x, y, z, a) => { P.set(x, y, z); pl.vx = pl.vz = pl.vy = 0; pl.a = a; look.yaw = a + Math.PI; look.pitch = .3; camInit = false; };
 game.mapPos = () => game.room ? { x: 30, z: -33, a: 0 } : { x: P.x, z: P.z, a: pl.a };
@@ -35,7 +36,18 @@ const burst = []; function sparkle(x, y, z, c, n = 14) { for (let i = 0; i < n; 
 const waves = []; const wake = (x, z, r) => waves.push({ x, z, r, t: 0 });
 
 /* ---------- Entradas al juego ---------- */
-game.toMenu = () => { if (game.act) game.act.exit(); if (game.room) game.leaveRoom(true); game.persist(); if (document.querySelector('#panel').open) document.querySelector('#panel').close(); panel = null; game.mode = 'menu'; audio.mode = 'menu'; drain = 0; U.uAll.value = 1; if (compa) compa.visible = false; ui.menu(true); };
+game.toMenu = () => { if (copa.prueba) copa.exit(); if (game.act) game.act.exit(); if (game.room) game.leaveRoom(true); game.persist(); if (document.querySelector('#panel').open) document.querySelector('#panel').close(); panel = null; game.mode = 'menu'; audio.mode = 'menu'; drain = 0; U.uAll.value = 1; if (compa) compa.visible = false; ui.menu(true); };
+/* ---------- Copa ---------- */
+game.pos = () => P; game.camSalto = () => { camInit = false; const { c, d } = { c: [0, 63, 0], d: [0, .3, 1] }; ct.set(...c); cp.set(c[0], c[1] + 9, c[2] + 26 * d[2]); };
+game.empezarActo = () => { pl.vx = pl.vz = 0; };
+game.despertar = (x, z) => { sparkle(x, height(x, z) + 1.4, z, '#ffe27a', 16); if (S.started) wake(x, z, 9); };
+game.prepararRuta = ([x, z], a) => { const antes = { x: P.x, y: P.y, z: P.z, a: pl.a, voz: S.pocket, menu: game.mode === 'menu' }; if (antes.menu) begin(); S.pocket = null; ui.pocket(); game.teleport(x, height(x, z), z, a); return antes; };
+game.volver = desde => { // de una prueba al lugar donde estaba la persona
+  const v = copa.antes; copa.antes = null; game.busy = false; if (v) { S.pocket = v.voz; ui.pocket(); game.teleport(v.x, v.y, v.z, v.a); }
+  camInit = false; if (desde === 'menu') { game.mode = 'menu'; audio.mode = 'menu'; drain = 0; U.uAll.value = 1; if (compa) compa.visible = false; ui.menu(true); } else { game.mode = 'juego'; audio.mode = 'mundo'; document.querySelector('#hud').hidden = false; } if (S.started) game.persist();
+};
+game.guardarPremio = () => save();
+const zonaDe = () => { const d = (x, z) => Math.hypot(P.x - x, P.z - z); return d(0, 0) < 17 ? 'plaza' : d(-42, -4) < 20 ? 'jardin' : d(42, 14) < 19 ? 'taller' : d(30, -38) < 15 ? 'casa' : d(-36, 42) < 17 ? 'faro' : d(-22, -34) < 14 ? 'laguna' : 'campo'; };
 const begin = () => { game.mode = 'juego'; audio.mode = 'mundo'; drain = 1; look.yaw = pl.a + Math.PI; camInit = false; if (compa) compa.visible = true; ui.menu(false); ui.pocket(); ui.stat(S.percent); };
 game.newGame = () => S.started ? ui.panel('nuevo') : ui.panel('personaje');
 game.startFresh = () => { wipe(); jardin.clear(); jardin.check(true); game.newCompa(); for (const v of W.voc) v.setVoice(v.home); W.ecos.forEach(g => { g.visible = false; }); W.lamp.material.color.set('#4a4170'); whale = null; W.whale.visible = false; whaleWait = 14; P.set(0, height(0, 24), 24); pl.a = Math.PI; pct = 0; ui.panel('personaje'); };
@@ -46,7 +58,7 @@ async function intro() {
   game.busy = false; ui.toast(matchMedia('(pointer:coarse)').matches ? 'Mueve con el pulgar izquierdo. Gira la cámara con el derecho.' : 'WASD para moverte, espacio para saltar, E para actuar. Arrastra para girar.');
 }
 game.panelOpen = k => { panel = k; if (k === 'personaje') { ui.menuHidden = document.querySelector('#menu').hidden; document.querySelector('#menu').hidden = true; } };
-game.panelClosed = () => { const k = panel; panel = null; cam.clearViewOffset(); if (k === 'personaje') { game.persistLook(); if (game.mode === 'menu' && !S.started) return void intro(); if (game.mode === 'menu') ui.menu(true); } };
+game.panelClosed = () => { const k = panel; panel = null; if (audio.mode === 'copa') audio.mode = game.mode === 'menu' ? 'menu' : 'mundo'; cam.clearViewOffset(); if (k === 'personaje') { game.persistLook(); if (game.mode === 'menu' && !S.started) return void intro(); if (game.mode === 'menu') ui.menu(true); } };
 game.persistLook = () => { if (S.started) game.persist(); };
 game.leaveActivity = () => { game.act = null; camInit = false; document.querySelector('#hud').hidden = false; game.persist(); };
 const enterAct = a => { game.act = a; pl.vx = pl.vz = 0; document.querySelector('#hud').hidden = true; a.enter(); };
@@ -99,10 +111,11 @@ function swap(v) {
 }
 document.querySelector('#voz').onclick = () => { if (!S.pocket || game.busy) return; if (game.room) { cuarto.reset(); S.pocket = null; ui.toast('La habitación vuelve a empezar.'); } else { S.pocket = null; S.voices = {}; for (const v of W.voc) v.setVoice(v.home); ui.toast('Cada voz volvió a su lugar.'); game.persist(); } ui.pocket(); };
 function interaction() {
-  if (game.busy || game.act || panel) return null;
+  if (game.busy || game.act || panel || copa.carrera) return null;
   if (game.room) { const v = cuarto.inter(P); return v?.act ? v : v ? vlabel(v) : null; }
   const near = (x, z, r) => Math.hypot(P.x - x, P.z - z) < r;
   for (const n in W.npcs) { const g = W.npcs[n].position; if (near(g.x, g.z, 2.6) && Math.abs(P.y - g.y) < 2.5) return { label: 'Hablar con ' + n, act: () => talk(n) }; }
+  if (near(-6.5, 11.5, 2.8)) return { label: 'Copa de Lumia', act: () => ui.panel('campeonatos') };
   if (near(-42, -4, 11.5) && Math.abs(P.x + 42) < 10.4 && Math.abs(P.z + 4) < 8) return { label: S.done.jardin ? 'Componer' : 'Sembrar melodía', act: () => enterAct(jardin) };
   if (near(30, -35.4, 3)) return { label: 'Entrar a la casa', act: () => { game.persist(); game.room = true; cuarto.enter(); ui.pocket(); if (!S.done.casa) ui.toast('La salida está arriba, tras la reja. Cada objeto tiene una voz: intercámbialas.', 'La Habitación Imposible'); } };
   if (Math.abs(P.x - 42) < 11 && Math.abs(P.z - 20) < 4.5) return { label: 'Inventar', act: () => enterAct(taller) };
@@ -155,7 +168,7 @@ function move(dt) {
     P.y = gy; if (hit?.bounce !== undefined && pl.vy < 1 && !stop) { pl.vy = v === 'pesa' ? 9 : v === 'flota' ? 12 : 16.5; pl.ground = false; pl.coyote = 0; fx.boing(hit.bounce); hit.mesh.scale.y = .45; P.y = hit.top + .05; } else { pl.vy = 0; pl.ground = true; pl.plate = hit === W.plateCol; }
   } else pl.ground = false;
   const sp2 = Math.hypot(pl.vx, pl.vz); avatar.root.position.copy(P); avatar.root.rotation.y = pl.a; avatar.update(dt, { speed: sp2, air: !pl.ground, vy: pl.vy, sleepy: v === 'duerme' });
-  if (!game.room && game.mode === 'juego') { pl.steps += sp2 * dt; if (sp2 > .5 || pl.steps === 0) paint(P.x, P.z, S.compa?.corazon === 'luz' ? 8.5 : 5); }
+  if (!game.room && game.mode === 'juego') { pl.steps += sp2 * dt; if (S.started && (sp2 > .5 || pl.steps === 0)) paint(P.x, P.z, S.compa?.corazon === 'luz' ? 8.5 : 5); }
 }
 
 /* ---------- Mundo vivo ---------- */
@@ -165,7 +178,7 @@ function living(dt) {
   if (!S.seen.sombra && S.pocket === 'brilla' && Math.hypot(P.x - W.shadow.position.x, P.z - W.shadow.position.z) < 5) { S.seen.sombra = 1; wake(58, -24, 14); fx.eco(); ui.toast('La sombra se aparta, casi con timidez.'); }
   W.shadowCol.off = !!S.seen.sombra; W.shadow.scale.setScalar(Math.max(.001, damp(W.shadow.scale.x, S.seen.sombra ? 0 : 1 + Math.sin(T * 2) * .03, 2, dt)));
   if (giantAwake(W)) S.seen.gigante = 1;
-  W.ecos.forEach((g, i) => { g.visible = ecoOn(i); if (g.visible && Math.hypot(g.position.x - P.x, g.position.z - P.z) < 1.7 && Math.abs(g.position.y - P.y - .8) < 2) { S.ecos.push(i); fx.eco(); sparkle(g.position.x, g.position.y, g.position.z, '#ff9ad5', 18); wake(g.position.x, g.position.z, 11); game.busy = true; ui.say('Eco: ' + ECOS[i][0].toLowerCase(), [ECOS[i][1]]).then(() => { game.busy = false; if (S.ecos.length === 5 && !S.seen.corona) ui.toast('Sereno querrá oír esto. Está en el faro.', 'Cinco Ecos'); if (S.ecos.length === 10) game.badge('ecos'); game.persist(); }); } });
+  W.ecos.forEach((g, i) => { g.visible = ecoOn(i); if (g.visible && !copa.carrera && Math.hypot(g.position.x - P.x, g.position.z - P.z) < 1.7 && Math.abs(g.position.y - P.y - .8) < 2) { S.ecos.push(i); fx.eco(); sparkle(g.position.x, g.position.y, g.position.z, '#ff9ad5', 18); wake(g.position.x, g.position.z, 11); game.busy = true; ui.say('Eco: ' + ECOS[i][0].toLowerCase(), [ECOS[i][1]]).then(() => { game.busy = false; if (S.ecos.length === 5 && !S.seen.corona) ui.toast('Sereno querrá oír esto. Está en el faro.', 'Cinco Ecos'); if (S.ecos.length === 10) game.badge('ecos'); game.persist(); }); } });
   // la ballena aparece cuando el jardín canta
   if (S.done.jardin && !whale && !game.busy) { whaleWait -= dt; if (whaleWait < 0) { whale = { t: 0 }; W.whale.visible = true; if (!S.seen.ballena) ui.toast('Mira al cielo: algo enorme viene tarareando tu melodía.'); } }
   if (whale) { whale.t += dt; const u = whale.t / 42, x = -120 + u * 240, z = 34 + Math.sin(u * 5) * 8; W.whale.position.set(x, 27 + Math.sin(T * .8) * 2, z); W.whale.rotation.set(0, Math.sin(u * 5 + 1) * -.15, Math.sin(T * .8) * .07); if (x > 6 && !S.seen.ballena) { S.seen.ballena = 1; ui.toast('La ballena soltó algo al sur de la plaza.'); W.ecos[9].base += 0; sparkle(6, 6, 36, '#ff9ad5', 20); } if (u > 1) { whale = null; W.whale.visible = false; whaleWait = 170; } }
@@ -176,6 +189,7 @@ function living(dt) {
 }
 const GOALS = [['Habla con Nim, en la plaza', [3.2, 15]], null, ['Vuelve al Diapasón', [0, 0]], ['Cruza el portal', [0, -11.5]], ['Explora Lumia a tu manera', null]];
 function goal() {
+  if (copa.carrera) { const c = copa.cerca(P); ui.goal('Luz más cercana'); if (!c) return ui.compass(null); const dx = c[0] - P.x, dz = c[1] - P.z; return ui.compass(Math.atan2(dx * Math.cos(look.yaw) - dz * Math.sin(look.yaw), -(dx * Math.sin(look.yaw) + dz * Math.cos(look.yaw))), Math.hypot(dx, dz)); }
   if (game.room) { ui.goal(S.done.casa ? 'Juega con las voces' : 'Encuentra cómo salir por arriba'); return ui.compass(null); } let g = GOALS[S.quest];
   if (S.quest === 1) g = [['jardin', 'Escucha el jardín de Tula', [-33, 2]], ['taller', 'Visita el Taller de Ovo', [36, 14]], ['casa', 'Entra a la casa que está al revés', [30, -34]]].filter(q => !S.done[q[0]]).map(q => [q[1], q[2], Math.hypot(P.x - q[2][0], P.z - q[2][1])]).sort((a, b) => a[2] - b[2])[0] || GOALS[2];
   ui.goal(g[0]); if (!g[1]) return ui.compass(null); const dx = g[1][0] - P.x, dz = g[1][1] - P.z; ui.compass(Math.atan2(dx * Math.cos(look.yaw) - dz * Math.sin(look.yaw), -(dx * Math.sin(look.yaw) + dz * Math.cos(look.yaw))), Math.hypot(dx, dz));
@@ -186,7 +200,7 @@ const cp = new THREE.Vector3(), ct = new THREE.Vector3(), tp = new THREE.Vector3
 function camera(dt) {
   const as = innerWidth / innerHeight, tv = Math.tan(cam.fov * Math.PI / 360); let k = 9;
   if (panel === 'personaje') { const f = pl.a, land = as > 1; tt.set(P.x, P.y + 1.05, P.z); const d = land ? 4.4 : 5.4; tp.set(P.x + Math.sin(f + .25) * d, P.y + 1.35, P.z + Math.cos(f + .25) * d); const w = innerWidth, h = innerHeight; cam.setViewOffset(w, h, land ? -w * .24 : 0, land ? 0 : h * .25, w, h); k = 6; }
-  else if (game.mode === 'menu') { const a = T * .035 + .55; tp.set(Math.sin(a) * 33, 14, Math.cos(a) * 33); tt.set(0, 7.5, 0); const land = as > 1; cam.setViewOffset(innerWidth, innerHeight, land ? -innerWidth * .16 : 0, land ? 0 : innerHeight * .16, innerWidth, innerHeight); k = 4; }
+  else if (game.mode === 'menu' && !game.act) { const a = T * .035 + .55; tp.set(Math.sin(a) * 33, 14, Math.cos(a) * 33); tt.set(0, 7.5, 0); const land = as > 1; cam.setViewOffset(innerWidth, innerHeight, land ? -innerWidth * .16 : 0, land ? 0 : innerHeight * .16, innerWidth, innerHeight); k = 4; }
   else if (game.act) { const { c, w, h, d } = game.act.cam(), n = new THREE.Vector3(...d).normalize(), ui = document.querySelector('#activity').offsetHeight / innerHeight, fr = Math.max(.35, 1 - ui - .06), z = Math.max(w / 2 / (tv * as), h / 2 / tv / fr); tt.set(...c); tp.copy(tt).addScaledVector(n, z); cam.setViewOffset(innerWidth, innerHeight, 0, innerHeight * ui * .5, innerWidth, innerHeight); k = 4; }
   else { cam.clearViewOffset(); const d = (game.room ? 6.5 : look.dist) * (as < 1 ? 1.12 : 1), cy = Math.cos(look.pitch); tt.set(P.x, P.y + 1.5, P.z); tp.set(P.x + Math.sin(look.yaw) * cy * d, P.y + 1.5 + Math.sin(look.pitch) * d, P.z + Math.cos(look.yaw) * cy * d); if (game.room) { tp.x = clamp(tp.x, 593.1, 606.9); tp.z = clamp(tp.z, 593.2, 606.75); tp.y = clamp(tp.y, .5, 9.5); } else tp.y = Math.max(tp.y, height(tp.x, tp.z) + .5); k = 14; if (!camInit) { cp.copy(tp); ct.copy(tt); } camInit = true; }
   cp.x = damp(cp.x, tp.x, k, dt); cp.y = damp(cp.y, tp.y, k, dt); cp.z = damp(cp.z, tp.z, k, dt); ct.x = damp(ct.x, tt.x, k, dt); ct.y = damp(ct.y, tt.y, k, dt); ct.z = damp(ct.z, tt.z, k, dt); cam.position.copy(cp); cam.lookAt(ct);
@@ -199,10 +213,10 @@ function step(dt) {
   if (drain) { U.uAll.value = Math.max(0, U.uAll.value - dt * .45); if (!U.uAll.value) drain = 0; }
   for (let i = waves.length; i--;) { const w = waves[i]; w.t += dt; paint(w.x, w.z, Math.min(1, w.t / 2.2) * w.r); if (w.t > 2.2) waves.splice(i, 1); }
   for (let i = burst.length; i--;) { const h = burst[i]; h.life -= dt; h.v[1] -= dt * 9; h.position.x += h.v[0] * dt; h.position.y += h.v[1] * dt; h.position.z += h.v[2] * dt; h.material.opacity = h.life / 1.2; if (h.life <= 0) { scene.remove(h); h.material.dispose(); burst.splice(i, 1); } }
-  move(dt); if (game.mode === 'juego' && !panel) { living(dt); goal(); current = interaction(); ui.action(current?.label || null); } else ui.action(null);
-  updateWorld(W, dt, T, beat, P); jardin.update(dt); cuarto.update(dt); taller.update(dt, T); avatar.root.visible = !game.act; if (compa) compa.visible = !game.act && !game.room && game.mode === 'juego'; lamp.position.set(P.x, P.y + 1.8, P.z); lamp.intensity = damp(lamp.intensity, S.pocket === 'brilla' ? 40 : 0, 5, dt);
+  copa.tick(dt, T); move(dt); if (game.mode === 'juego' && !panel) { audio.zona = zonaDe(); living(dt); goal(); current = interaction(); ui.action(current?.label || null); } else ui.action(null);
+  updateWorld(W, dt, T, beat, P); jardin.update(dt); cuarto.update(dt); taller.update(dt, T); avatar.root.visible = !game.act; if (compa) compa.visible = !game.act && !game.room && !copa.carrera && game.mode === 'juego'; lamp.position.set(P.x, P.y + 1.8, P.z); lamp.intensity = damp(lamp.intensity, S.pocket === 'brilla' ? 40 : 0, 5, dt);
   sun.target.position.copy(P); sun.position.set(P.x - 34, P.y + 38, P.z - 6); if (game.mode === 'menu') { sun.target.position.set(0, 0, 0); sun.position.set(-34, 38, -6); }
-  if (game.mode === 'juego') { saveT += dt; if (saveT > 8 && !panel) { saveT = 0; const o = pct; game.persist(); if (pct >= 60 && o < 60) game.badge('mundo'); } }
+  if (game.mode === 'juego') { saveT += dt; if (saveT > 8 && !panel && !copa.carrera) { saveT = 0; const o = pct; game.persist(); if (pct >= 60 && o < 60) game.badge('mundo'); } }
 }
 let last = 0, slow = 0, frames = 0;
 function loop(t) { const raw = (t - last) / 1000 || .016; last = t; let dt = Math.min(raw, .1); tickAudio(); for (; dt > 0; dt -= .034) step(Math.min(dt, .034)); camera(Math.min(raw, .1)); ren.render(scene, cam); if (cfg.calidad === 'alta' && !cfg.auto && raw < 1 && ++frames > 30) { slow = raw > .045 ? slow + 1 : Math.max(0, slow - 1); if (slow > 70) { cfg.calidad = 'baja'; cfg.auto = 1; saveCfg(); game.quality(); } } }
@@ -212,4 +226,4 @@ aurora(); game.newCompa(); if (S.seen.losa) W.plate.position.y -= .42, W.plateCo
 game.quality(); ui.menu(true); { const a = .55; cp.set(Math.sin(a) * 40, 14, Math.cos(a) * 40); ct.set(0, 7.5, 0); }
 document.querySelector('#carga').remove(); ren.setAnimationLoop(loop);
 iniciarCuenta(ui);
-if (location.hash === '#prueba') window.vyora = { game, S, P, pl, look, W, ui, jardin, cuarto, taller, act: () => act(), label: () => current?.label, sim: s => { for (; s > 0; s -= .03) step(.03); }, keys, jump, cfg, info: () => ren.info.render };
+if (location.hash === '#prueba') window.vyora = { game, S, P, pl, look, W, ui, jardin, cuarto, taller, copa, grabar, act: () => act(), label: () => current?.label, sim: s => { for (; s > 0; s -= .03) step(.03); }, keys, jump, cfg, info: () => ren.info.render };

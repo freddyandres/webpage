@@ -7,6 +7,7 @@
 import crypto from 'node:crypto';
 import { promisify } from 'node:util';
 import { validarPartida } from '../src/partida.js';
+import { accionesCopa } from './copa.js';
 
 const scrypt = promisify(crypto.scrypt);
 const DIAS = 30, MAX_CUERPO = 60_000, MAX_PERFILES = 5000;
@@ -47,7 +48,7 @@ function leerClaveNueva(v, apodo) {
 }
 
 /** db = { query(sql, params) → filas }. secreto: valor del servidor para ocultar las direcciones IP. */
-export function crearPerfiles(db, secreto) {
+export function crearPerfiles(db, secreto, reloj) { // «reloj» solo lo usan las pruebas
   const uno = async (q, p) => (await db.query(q, p))[0];
   const huella = v => crypto.createHmac('sha256', secreto).update(v).digest('hex');
 
@@ -86,6 +87,7 @@ export function crearPerfiles(db, secreto) {
   function leerPartida(s) { const r = validarPartida(s); if (!r) throw new Aviso(400, 'La partida no se pudo leer.'); return JSON.stringify(r); }
 
   const acciones = {
+    ...accionesCopa({ db, uno, quien, intento, Aviso }),
     async crear({ apodo, clave, partida }, { ip }) {
       const nick = leerApodo(apodo); leerClaveNueva(clave, nick);
       const save = partida ? leerPartida(partida) : null;
@@ -149,6 +151,7 @@ export function crearPerfiles(db, secreto) {
       const texto = await req.text(); if (texto.length > MAX_CUERPO) throw new Aviso(413, 'La partida es demasiado grande.');
       let datos; try { datos = JSON.parse(texto); } catch { /* se rechaza abajo */ }
       if (!datos || typeof datos !== 'object' || !Object.hasOwn(acciones, datos.accion)) throw new Aviso(400, 'Petición no válida.');
+      if (reloj) datos.ahora = reloj(); else delete datos.ahora;
       const token = req.headers.get('cookie')?.match(/(?:^|;\s*)__Host-samsy=([\w-]{43})(?:;|$)/)?.[1];
       const [r, cookie] = await acciones[datos.accion](datos, { token, ip: req.headers.get('x-real-ip') || 'local' });
       return responder(200, r, cookie);
