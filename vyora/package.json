@@ -1,0 +1,19 @@
+{
+  "name": "vyora",
+  "version": "0.1.0",
+  "description": "VYORA — Un universo por descubrir. Prototipo jugable de Lumia.",
+  "scripts": {
+    "build": "node build.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@fontsource/figtree": "^6.0.0",
+    "@fontsource/unbounded": "^6.0.0",
+    "esbuild": "^0.28.2"
+  },
+  "private": true,
+  "type": "module"
+}

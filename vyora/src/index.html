@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>VYORA</title>
+<meta name="claude:search" content="VYORA es un videojuego 3D de aventura y exploración en español, para celular y computador. Se camina por Lumia, un mundo dormido que recupera el color al recorrerlo, y se resuelven acertijos con voces intercambiables, se compone música en un jardín y se arman inventos. Praderas azules y violetas bajo un cielo de atardecer rosado.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#1b1140">
+<style>/*CSS*/</style>
+</head>
+<body>
+<canvas id="c" aria-label="Mundo 3D de VYORA"></canvas>
+<div id="carga">Despertando VYORA…</div>
+<main id="menu" hidden>
+  <div><h1>VYORA</h1><p id="pct"></p></div>
+  <nav aria-label="Menú principal">
+    <button id="continuar" class="main" data-go="continuar">Continuar aventura</button>
+    <button id="jugar" data-go="jugar">Jugar</button>
+    <button data-go="mapa">Mapa</button><button data-go="personaje">Personaje</button><button data-go="colecciones">Colecciones</button>
+    <button data-go="campeonatos">Campeonatos</button><button data-go="espacio">Espacio personal</button><button data-go="ajustes">Configuración</button>
+  </nav>
+</main>
+<div id="hud" hidden>
+  <div id="goal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 17-7-4-7 4z"/></svg><b><span></span><small></small></b></div>
+  <div id="stat"></div>
+  <div id="top"><button class="round" data-go="mapa" data-ic="map" aria-label="Mapa"></button><button class="round" data-go="pausa" data-ic="pausa" aria-label="Pausa"></button></div>
+  <div id="joy"><i></i></div>
+  <button id="voz" hidden title="Devolver las voces a su lugar"><i></i><b></b><small></small></button>
+  <button id="act" hidden><kbd>E</kbd><span></span></button>
+  <div id="right"><button id="gest" class="round" data-ic="gesto" aria-label="Hacer un gesto"></button><button id="jump" class="round" data-ic="salto" aria-label="Saltar"></button></div>
+</div>
+<section id="activity" hidden></section>
+<div id="toasts" role="status"></div>
+<section id="dlg" hidden aria-live="polite"><h2></h2><p></p><div class="choices"></div><svg class="more" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></section>
+<dialog id="panel"></dialog>
+<script type="module">/*JS*/</script>
+</body>
+</html>

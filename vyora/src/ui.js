@@ -1,0 +1,91 @@
+import { S, cfg, saveCfg, awakeAt, clamp } from './core.js';
+import { volumes, fx } from './audio.js';
+import { OPC } from './avatar.js';
+import { VOCES, ECOS, INSIGNIAS, MUNDOS, PIEZAS, totalInventos } from './story.js';
+import { PATHS, ECO_POS, height } from './world.js';
+
+const $ = s => document.querySelector(s);
+const ic = { x: 'M5 5l14 14M19 5L5 19', map: 'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14', pausa: 'M8 5v14M16 5v14', salto: 'M12 20V5M5 11l7-7 7 7', gesto: 'M12 3l2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4z', play: 'M7 4l13 8-13 8z' };
+export const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ic[k]}"/></svg>`;
+document.querySelectorAll('[data-ic]').forEach(e => { e.innerHTML = icon(e.dataset.ic) + e.innerHTML; });
+
+export class UI {
+  constructor(game) {
+    this.g = game; this.talk = null;
+    $('#dlg').addEventListener('click', e => { if (!e.target.closest('.choices')) this.next(); });
+    document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; fx.ui(); const k = b.dataset.go; if (k === 'cerrar') this.close(); else if (k === 'jugar') game.newGame(); else if (k === 'continuar') game.resume(); else if (k === 'menu') game.toMenu(); else this.panel(k); });
+    addEventListener('keydown', e => { if (this.talk && ['Space', 'Enter', 'KeyE'].includes(e.code) && !e.target.closest('.choices')) { e.preventDefault(); this.next(); } else if (e.code === 'Escape') { if ($('#panel').open) this.close(); else if (game.act) game.act.exit(); else if (game.mode === 'juego') this.panel('pausa'); } });
+    $('#panel').addEventListener('cancel', e => { e.preventDefault(); this.close(); });
+  }
+  /* ---- Menú ---- */
+  menu(on) { $('#menu').hidden = !on; $('#hud').hidden = on; $('#continuar').hidden = !S.started; $('#jugar').textContent = S.started ? 'Empezar de nuevo' : 'Jugar'; $('#jugar').className = S.started ? '' : 'main'; $('#pct').textContent = S.started ? `Lumia está despierta al ${S.percent} %` : 'Un universo por descubrir'; }
+  /* ---- HUD ---- */
+  goal(t) { if (this.gt !== t) { this.gt = t; $('#goal span').textContent = t; } }
+  compass(a, d) { const e = $('#goal svg'); e.style.display = a === null ? 'none' : ''; if (a !== null) e.style.transform = `rotate(${a}rad)`; $('#goal small').textContent = a === null ? '' : `${Math.round(d)} m`; }
+  action(l) { if (this.al === l) return; this.al = l; const b = $('#act'); b.hidden = !l; b.querySelector('span').textContent = l || ''; }
+  pocket() { const v = VOCES[S.pocket], b = $('#voz'); b.hidden = !v; if (v) { b.style.setProperty('--c', v.c); b.querySelector('b').textContent = v.n; b.querySelector('small').textContent = v.d; } }
+  stat(p) { $('#stat').textContent = `${p} % despierta · ${S.ecos.length}/10 ecos`; }
+  toast(t, title) { const d = document.createElement('div'); if (title) { const b = document.createElement('b'); b.textContent = title; d.append(b); } d.append(t); $('#toasts').append(d); while ($('#toasts').children.length > 3) $('#toasts').firstChild.remove(); setTimeout(() => d.classList.add('out'), 4600); setTimeout(() => d.remove(), 5100); }
+  /* ---- Diálogo ---- */
+  say(name, lines, choices) {
+    return new Promise(res => { this.talk = { name, lines: [...lines], choices, res }; $('#dlg').hidden = false; document.body.classList.add('talking'); this.line(); });
+  }
+  line() { const t = this.talk; $('#dlg h2').textContent = t.name; $('#dlg h2').hidden = !t.name; const p = $('#dlg p'), full = t.lines.shift(); t.full = full; t.i = 0; $('#dlg .choices').innerHTML = ''; clearInterval(this.ty); p.textContent = ''; const fin = () => { clearInterval(this.ty); t.i = full.length; p.textContent = full; if (!t.lines.length && t.choices) this.choices(); }; t.fin = fin; this.ty = setInterval(() => { t.i += 2; p.textContent = full.slice(0, t.i); if (t.i % 8 === 0) fx.habla(full.charCodeAt(t.i % full.length)); if (t.i >= full.length) fin(); }, 28); }
+  choices() { const c = $('#dlg .choices'); if (c.children.length) return; this.talk.choices.forEach((x, i) => { const b = document.createElement('button'); b.textContent = x; b.onclick = ev => { ev.stopPropagation(); fx.ui(); this.end(i); }; c.append(b); }); c.firstChild.focus({ preventScroll: true }); }
+  next() { const t = this.talk; if (!t) return; if (t.i < t.full.length) t.fin(); else if (t.lines.length) this.line(); else if (!t.choices) this.end(); }
+  end(i) { const t = this.talk; this.talk = null; clearInterval(this.ty); $('#dlg').hidden = true; document.body.classList.remove('talking'); t.res(i); }
+  /* ---- Paneles ---- */
+  close() { const p = $('#panel'); if (p.open) p.close(); this.kind = null; this.g.panelClosed(); }
+  panel(k) {
+    const p = $('#panel'), T = { mapa: 'Mapa', personaje: 'Personaje', colecciones: 'Colecciones', ajustes: 'Configuración', campeonatos: 'Campeonatos', espacio: 'Espacio personal', pausa: 'Pausa', nuevo: '¿Empezar de nuevo?' };
+    this.kind = k; p.className = k; p.innerHTML = `<header><h2>${T[k]}</h2><button class="round" data-go="cerrar" aria-label="Cerrar">${icon('x')}</button></header><div class="body"></div>`; this[k](p.querySelector('.body')); if (!p.open) p.showModal(); this.g.panelOpen(k);
+  }
+  pausa(b) { b.innerHTML = '<nav class="list"><button class="main" data-go="cerrar">Seguir jugando</button><button data-go="mapa">Mapa</button><button data-go="personaje">Personaje</button><button data-go="colecciones">Colecciones</button><button data-go="ajustes">Configuración</button><button data-go="menu">Guardar y salir al menú</button></nav>'; }
+  campeonatos(b) { b.innerHTML = '<p class="soon">Próximamente</p><p>Los campeonatos todavía no existen en esta versión. Llegarán con el multijugador: salas por invitación, equipos y retos de música, inventos y exploración. Sin chat abierto con desconocidos.</p>'; }
+  espacio(b) { b.innerHTML = '<p class="soon">Próximamente</p><p>Tu espacio personal todavía no existe en esta versión. Será un islote propio que podrás decorar con lo que encuentres en cada mundo.</p>'; }
+  nuevo(b) { b.innerHTML = '<p>Se borrará lo que despertaste, tu melodía, tus inventos y tus Ecos. Tu personaje se conserva.</p><nav class="list"><button class="main" data-go="cerrar">Conservar mi partida</button><button id="borrar">Borrar y empezar de nuevo</button></nav>'; b.querySelector('#borrar').onclick = () => this.g.startFresh(); }
+  ajustes(b) {
+    const sl = [['musica', 'Música'], ['efectos', 'Efectos'], ['camara', 'Velocidad de cámara']];
+    b.innerHTML = sl.map(([k, n]) => `<label class="slide">${n}<input type="range" id="r-${k}" min="${k === 'camara' ? .3 : 0}" max="${k === 'camara' ? 2 : 1}" step=".05" value="${cfg[k]}"></label>`).join('') + `<fieldset><legend>Calidad gráfica</legend><div class="chips">${['alta', 'baja'].map(q => `<button data-q="${q}" aria-pressed="${cfg.calidad === q}">${q === 'alta' ? 'Alta' : 'Ligera'}</button>`).join('')}</div></fieldset><p class="note"><b>Celular:</b> mueve con el lado izquierdo de la pantalla y gira la cámara con el derecho.<br><b>Teclado:</b> WASD o flechas, espacio para saltar, E para actuar, G para el gesto, M para el mapa. Arrastra con el ratón para girar.</p><p class="note">Tu progreso se guarda solo en este dispositivo.</p>`;
+    sl.forEach(([k]) => { b.querySelector('#r-' + k).oninput = e => { cfg[k] = +e.target.value; volumes(); saveCfg(); }; });
+    b.querySelectorAll('[data-q]').forEach(q => { q.onclick = () => { cfg.calidad = q.dataset.q; saveCfg(); this.g.quality(); this.panel('ajustes'); }; });
+  }
+  personaje(b) {
+    const L = S.look, sw = (k, n, arr) => `<fieldset><legend>${n}</legend><div class="sw">${arr.map(c => `<button style="--c:${c}" data-k="${k}" data-v="${c}" aria-pressed="${L[k] === c}" aria-label="${n} ${c}"></button>`).join('')}</div></fieldset>`;
+    const ch = (k, n) => `<fieldset><legend>${n}</legend><div class="chips">${Object.entries(OPC[k]).map(([v, t]) => { const lock = v === 'corona' && !S.seen.corona; return `<button data-k="${k}" data-v="${v}" aria-pressed="${L[k] === v}" ${lock ? 'disabled' : ''}>${t}${lock ? ' · te la da Sereno' : ''}</button>`; }).join('')}</div></fieldset>`;
+    b.innerHTML = sw('piel', 'Piel', OPC.piel) + ch('cara', 'Rostro') + ch('pelo', 'Peinado') + sw('peloColor', 'Color de cabello', OPC.peloColor) + ch('ropa', 'Ropa') + sw('ropaColor', 'Color principal', OPC.color) + sw('ropaColor2', 'Color secundario', OPC.color) + sw('zapatos', 'Calzado', OPC.color) + ch('acc', 'Accesorio') + ch('gesto', 'Gesto') + `<button class="main wide" data-go="cerrar">Listo</button>`;
+    b.onclick = e => { const x = e.target.closest('[data-k]'); if (!x) return; L[x.dataset.k] = x.dataset.v; fx.nota(Math.random() * 5 | 0); b.querySelectorAll(`[data-k=${x.dataset.k}]`).forEach(o => o.setAttribute('aria-pressed', o === x)); this.g.relook(x.dataset.k === 'gesto'); };
+  }
+  colecciones(b) {
+    b.innerHTML = `<h3>Ecos <small>${S.ecos.length} de 10</small></h3><ol class="ecos">${ECOS.map(([n, t], i) => S.ecos.includes(i) ? `<li><b>${n}</b><p>${t}</p></li>` : `<li class="no"><b>Eco sin encontrar</b><p>${i < 5 ? 'Se ve a simple vista, si sabes mirar.' : i === 9 ? 'Cae del cielo, cuando el jardín canta.' : 'Se esconde hasta que lleves la voz justa.'}</p></li>`).join('')}</ol><h3>Inventos que cruzaron la pista <small>${S.inventos.length} de ${totalInventos()}</small></h3><p>${S.inventos.length ? S.inventos.map(k => { const [c, p, z] = k.split('-'); return `${PIEZAS.cuerpo[c][0]} + ${PIEZAS.paso[p][0].toLowerCase()} + ${PIEZAS.corazon[z][0].toLowerCase()}`; }).join(' · ') : 'Todavía ninguno. Ovo te espera en su taller.'}</p><h3>Insignias <small>${S.badges.length} de ${Object.keys(INSIGNIAS).length}</small></h3><ul class="ins">${Object.entries(INSIGNIAS).map(([k, [n, d]]) => `<li class="${S.badges.includes(k) ? '' : 'no'}"><b>${n}</b><p>${d}</p></li>`).join('')}</ul>`;
+  }
+  mapa(b) {
+    b.innerHTML = `<div class="mapw"><canvas width="640" height="640" role="img" aria-label="Mapa de Lumia"></canvas></div><div><h3>Lumia <small>${S.percent} % despierta</small></h3><p>El color muestra lo que ya despertaste.</p><h3>Los otros mundos</h3><ul class="worlds">${MUNDOS.slice(1).map(([n, c, d], i) => `<li style="--c:${c}"><i></i><div><b>${n}</b><p>${d}</p><small>${i === 0 && S.choice ? 'Portal abierto · mundo en construcción' : 'En construcción'}</small></div></li>`).join('')}</ul></div>`;
+    const c = b.querySelector('canvas'), x = c.getContext('2d'), n = 160, im = x.createImageData(n, n), K = 640 / 156, X = v => (v + 78) * K;
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const wx = (i / n - .5) * 156, wz = (j / n - .5) * 156, r = Math.hypot(wx, wz), k = (j * n + i) * 4; if (r > 73) { im.data[k + 3] = 0; continue; }
+      const h = height(wx, wz), lit = 1 + (h - height(wx - 1.5, wz - 1.5)) * .35, a = clamp(awakeAt(wx, wz) * 1.3); let q = h < -.75 ? [110, 215, 255] : r > 67 ? [255, 170, 150] : [96 + h * 12, 100 + h * 9, 224];
+      for (const [x0, z0, x1, z1] of PATHS) { const dx = x1 - x0, dz = z1 - z0, t = clamp(((wx - x0) * dx + (wz - z0) * dz) / (dx * dx + dz * dz)); if (Math.hypot(wx - x0 - dx * t, wz - z0 - dz * t) < 1.8) q = [255, 194, 220]; } if (r < 12.5) q = [255, 170, 210];
+      const l = (q[0] * .3 + q[1] * .55 + q[2] * .15) * .42; for (let m = 0; m < 3; m++) im.data[k + m] = (l * (m === 2 ? 1.35 : 1) * (1 - a) + q[m] * a) * lit; im.data[k + 3] = 255;
+    }
+    const o = document.createElement('canvas'); o.width = o.height = n; o.getContext('2d').putImageData(im, 0, 0); x.imageSmoothingEnabled = true; x.drawImage(o, 0, 0, 640, 640);
+    x.textAlign = 'center'; x.lineJoin = 'round'; const pin = (px, pz, t, col, dy = -14) => { x.fillStyle = col; x.strokeStyle = '#0d0a1f'; x.lineWidth = 6; x.beginPath(); x.arc(X(px), X(pz), 9, 0, 7); x.stroke(); x.fill(); x.font = '600 21px Figtree, sans-serif'; const w = x.measureText(t).width / 2 + 6, tx = clamp(X(px), w, 640 - w); x.strokeText(t, tx, X(pz) + dy); x.fillStyle = '#fff1f8'; x.fillText(t, tx, X(pz) + dy); };
+    pin(0, 0, 'Diapasón', '#ff5fa8'); pin(-42, -4, 'Jardín que Canta', S.done.jardin ? '#ffe27a' : '#fff'); pin(30, -38, 'Habitación Imposible', S.done.casa ? '#ffe27a' : '#fff'); pin(42, 12, 'Taller de Ovo', S.done.taller ? '#ffe27a' : '#fff'); pin(-36, 42, 'Faro de Sereno', '#fff'); if (S.quest > 0) pin(-26, -26, 'Laguna', '#7fdcff');
+    S.ecos.forEach(i => { x.fillStyle = '#ff9ad5'; const [a, , d] = ECO_POS[i]; x.save(); x.translate(X(a), X(d)); x.rotate(.785); x.fillRect(-6, -6, 12, 12); x.restore(); });
+    const P = this.g.mapPos(); x.save(); x.translate(X(P.x), X(P.z)); x.rotate(-P.a); x.fillStyle = '#fff'; x.strokeStyle = '#ff2f8a'; x.lineWidth = 5; x.beginPath(); x.moveTo(0, 17); x.lineTo(12, -11); x.lineTo(0, -5); x.lineTo(-12, -11); x.closePath(); x.stroke(); x.fill(); x.restore();
+  }
+  /* ---- Actividades ---- */
+  garden(on, a) {
+    const e = $('#activity'); e.hidden = !on; document.body.classList.toggle('acting', on); if (!on) return;
+    const free = S.done.jardin; e.innerHTML = `<p id="amsg">${free ? 'El jardín es tuyo. Lo que dejes sembrado sonará en toda Lumia.' : 'Toca la tierra para sembrar. Haz que el jardín repita lo que tararea la campana.'}</p><div class="chips">${[['campana', 'Campana'], ['flauta', 'Flauta'], ['cuerda', 'Cuerda']].map(([k, n]) => `<button data-i="${k}" aria-pressed="${a.inst === k}">${n}</button>`).join('')}</div><div class="chips">${free ? '' : '<button id="oir" class="main">Oír la campana</button>'}<button id="limpiar">Limpiar</button><button id="salir">Salir</button></div>`;
+    e.querySelectorAll('[data-i]').forEach(b => { b.onclick = () => { a.inst = b.dataset.i; fx.nota(2, a.inst); e.querySelectorAll('[data-i]').forEach(o => o.setAttribute('aria-pressed', o === b)); }; });
+    if (!free) e.querySelector('#oir').onclick = () => a.hum(); e.querySelector('#limpiar').onclick = () => a.clear(); e.querySelector('#salir').onclick = () => a.exit();
+  }
+  shop(on, a) {
+    const e = $('#activity'); e.hidden = !on; document.body.classList.toggle('acting', on); if (!on) return; const msg = $('#amsg')?.textContent || '', N = { cuerpo: 'Cuerpo', paso: 'Movimiento', corazon: 'Corazón' };
+    e.innerHTML = `<p id="amsg" aria-live="polite"></p><div class="parts">${Object.entries(PIEZAS).map(([k, o]) => `<fieldset><legend>${N[k]}</legend><div class="chips">${Object.entries(o).map(([v, [n, d]]) => `<button data-k="${k}" data-v="${v}" aria-pressed="${a.sel[k] === v}"><b>${n}</b><small>${d}</small></button>`).join('')}</div></fieldset>`).join('')}</div><div class="chips"><button id="soltar" class="main">Soltar en la pista</button><button id="salir">Salir</button><span>${S.inventos.length} de ${totalInventos()} inventos logrados</span></div>`; $('#amsg').textContent = msg;
+    e.querySelectorAll('[data-k]').forEach(b => { b.onclick = () => a.pick(b.dataset.k, b.dataset.v); }); e.querySelector('#soltar').onclick = () => a.go(); e.querySelector('#salir').onclick = () => a.exit(); this.shopBusy(!!a.run);
+  }
+  shopMsg(t) { const e = $('#amsg'); if (e) e.textContent = t; }
+  shopBusy(b) { document.querySelectorAll('#activity button').forEach(x => { x.disabled = b; }); }
+}
