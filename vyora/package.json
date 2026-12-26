@@ -7,9 +7,11 @@
     "test": "node --test test/*.test.js"
   },
   "dependencies": {
+    "pg": "^8.23.1",
     "three": "^0.188.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@fontsource/figtree": "^6.0.0",
     "@fontsource/unbounded": "^6.0.0",
     "esbuild": "^0.28.2"

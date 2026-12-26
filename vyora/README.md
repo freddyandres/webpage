@@ -4,6 +4,14 @@ Videojuego 3D de exploración en español. Esta versión (0.1) contiene un mundo
 
 **Sitio:** https://samsy-world.vercel.app (proyecto `samsy-world` en Vercel, carpeta raíz `vyora`)
 
+## Perfiles en línea
+
+- Apodo + clave, sin correo. `api/perfil.js` (función de Vercel) → `server/perfiles.js`. El juego funciona igual sin perfil.
+- **Base:** Supabase, proyecto «Aula Contigo», esquema `samsy` (`server/schema.sql`), con el usuario `samsy_app`, que solo ve ese esquema. Variable secreta en Vercel: `DATABASE_URL`.
+- Clave y código de recuperación con scrypt; sesiones en cookie `HttpOnly`; límite de intentos por apodo e IP; máximo 5000 perfiles (`MAX_PERFILES`).
+- Cada guardado lleva un número de revisión: si dos dispositivos avanzan a la vez, el juego pregunta con cuál seguir.
+- El plan gratuito de Supabase pausa la base tras varios días sin uso; se reactiva desde su panel.
+
 ## Jugar en local
 Requiere Node.js 22.
 

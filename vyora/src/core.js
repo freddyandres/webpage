@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { validarPartida } from './partida.js';
 export { THREE };
 
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -9,20 +10,22 @@ export const damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt));
 export function rng(seed) { return () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
 /* ---------- Guardado ---------- */
-const KEY = 'vyora.save.v1', SET = 'vyora.ajustes.v1';
+export const KEY = 'vyora.save.v1'; const SET = 'vyora.ajustes.v1';
 const fresh = () => ({
   v: 1, started: false, pos: [0, 24], quest: 0, done: {}, ecos: [], badges: [], melody: [], voices: {}, pocket: null,
   inventos: [], compa: null, choice: null, seen: {}, mask: null, percent: 0,
   look: { piel: '#c98a63', pelo: 'rizos', peloColor: '#2a1740', cara: 'feliz', ropa: 'chaqueta', ropaColor: '#ff5fa8', ropaColor2: '#34207a', zapatos: '#5cc8ff', acc: 'audifonos', gesto: 'saludo' },
 });
-const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
-const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
-const old = read(KEY), base = fresh();
+export const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+export const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+const old = validarPartida(read(KEY)) ?? read(KEY), base = fresh();
 export const S = old?.v === 1 ? { ...base, ...old, look: { ...base.look, ...old.look } } : base;
 export const cfg = { musica: .7, efectos: .8, camara: 1, calidad: 'alta', ...read(SET) };
 export const saveCfg = () => write(SET, cfg);
-export function save() { S.mask = packMask(); S.percent = awakePercent(); return write(KEY, S); }
-export function wipe() { const look = S.look; Object.assign(S, fresh(), { look }); mask.fill(0); maskTex.needsUpdate = true; write(KEY, S); }
+// La cuenta escucha aquí; «quieto» evita que esta página pise una partida recién descargada.
+export const nube = { cambio() {}, quieto: false };
+export function save() { if (nube.quieto) return true; S.mask = packMask(); S.percent = awakePercent(); const ok = write(KEY, S); nube.cambio(); return ok; }
+export function wipe() { const look = S.look; Object.assign(S, fresh(), { look }); mask.fill(0); maskTex.needsUpdate = true; write(KEY, S); nube.cambio(); }
 
 /* ---------- Mapa de despertar: una textura que el juego "pinta" ---------- */
 export const SIZE = 160, N = 128;

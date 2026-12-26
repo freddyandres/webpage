@@ -4,6 +4,8 @@ import { OPC } from './avatar.js';
 import { VOCES, ECOS, INSIGNIAS, MUNDOS, PIEZAS, totalInventos } from './story.js';
 import { PATHS, ECO_POS, height } from './world.js';
 
+import { cuenta, panelPerfil, panelConflicto, panelPrivacidad } from './cuenta.js';
+
 const $ = s => document.querySelector(s);
 const ic = { x: 'M5 5l14 14M19 5L5 19', map: 'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14', pausa: 'M8 5v14M16 5v14', salto: 'M12 20V5M5 11l7-7 7 7', gesto: 'M12 3l2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4z', play: 'M7 4l13 8-13 8z' };
 export const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ic[k]}"/></svg>`;
@@ -18,7 +20,8 @@ export class UI {
     $('#panel').addEventListener('cancel', e => { e.preventDefault(); this.close(); });
   }
   /* ---- Menú ---- */
-  menu(on) { $('#menu').hidden = !on; $('#hud').hidden = on; $('#continuar').hidden = !S.started; $('#jugar').textContent = S.started ? 'Empezar de nuevo' : 'Jugar'; $('#jugar').className = S.started ? '' : 'main'; $('#pct').textContent = S.started ? `Lumia está despierta al ${S.percent} %` : 'Un universo por descubrir'; }
+  menu(on) { $('#menu').hidden = !on; $('#hud').hidden = on; $('#continuar').hidden = !S.started; $('#jugar').textContent = S.started ? 'Empezar de nuevo' : 'Jugar'; $('#jugar').className = S.started ? '' : 'main'; $('#pct').textContent = S.started ? `Lumia está despierta al ${S.percent} %` : 'Un universo por descubrir'; this.perfilBoton(); }
+  perfilBoton() { $('#perfil').textContent = cuenta.yo ? `Perfil: ${cuenta.yo.apodo}` : 'Crear perfil o entrar'; }
   /* ---- HUD ---- */
   goal(t) { if (this.gt !== t) { this.gt = t; $('#goal span').textContent = t; } }
   compass(a, d) { const e = $('#goal svg'); e.style.display = a === null ? 'none' : ''; if (a !== null) e.style.transform = `rotate(${a}rad)`; $('#goal small').textContent = a === null ? '' : `${Math.round(d)} m`; }
@@ -35,18 +38,21 @@ export class UI {
   next() { const t = this.talk; if (!t) return; if (t.i < t.full.length) t.fin(); else if (t.lines.length) this.line(); else if (!t.choices) this.end(); }
   end(i) { const t = this.talk; this.talk = null; clearInterval(this.ty); $('#dlg').hidden = true; document.body.classList.remove('talking'); t.res(i); }
   /* ---- Paneles ---- */
-  close() { const p = $('#panel'); if (p.open) p.close(); this.kind = null; this.g.panelClosed(); }
+  close() { if (this.fijo) return; const p = $('#panel'); if (p.open) p.close(); this.kind = null; this.g.panelClosed(); }
   panel(k) {
-    const p = $('#panel'), T = { mapa: 'Mapa', personaje: 'Personaje', colecciones: 'Colecciones', ajustes: 'Configuración', campeonatos: 'Campeonatos', espacio: 'Espacio personal', pausa: 'Pausa', nuevo: '¿Empezar de nuevo?' };
+    const p = $('#panel'), T = { mapa: 'Mapa', personaje: 'Personaje', colecciones: 'Colecciones', ajustes: 'Configuración', campeonatos: 'Campeonatos', espacio: 'Espacio personal', pausa: 'Pausa', nuevo: '¿Empezar de nuevo?', perfil: 'Perfil', conflicto: '¿Con cuál sigues?', privacidad: 'Privacidad' };
     this.kind = k; p.className = k; p.innerHTML = `<header><h2>${T[k]}</h2><button class="round" data-go="cerrar" aria-label="Cerrar">${icon('x')}</button></header><div class="body"></div>`; this[k](p.querySelector('.body')); if (!p.open) p.showModal(); this.g.panelOpen(k);
   }
-  pausa(b) { b.innerHTML = '<nav class="list"><button class="main" data-go="cerrar">Seguir jugando</button><button data-go="mapa">Mapa</button><button data-go="personaje">Personaje</button><button data-go="colecciones">Colecciones</button><button data-go="ajustes">Configuración</button><button data-go="menu">Guardar y salir al menú</button></nav>'; }
+  perfil(b) { panelPerfil(b, this); }
+  conflicto(b) { panelConflicto(b, this); }
+  privacidad(b) { panelPrivacidad(b, this); }
+  pausa(b) { b.innerHTML = '<nav class="list"><button class="main" data-go="cerrar">Seguir jugando</button><button data-go="mapa">Mapa</button><button data-go="personaje">Personaje</button><button data-go="colecciones">Colecciones</button><button data-go="perfil">Perfil</button><button data-go="ajustes">Configuración</button><button data-go="menu">Guardar y salir al menú</button></nav>'; }
   campeonatos(b) { b.innerHTML = '<p class="soon">Próximamente</p><p>Los campeonatos todavía no existen en esta versión. Llegarán con el multijugador: salas por invitación, equipos y retos de música, inventos y exploración. Sin chat abierto con desconocidos.</p>'; }
   espacio(b) { b.innerHTML = '<p class="soon">Próximamente</p><p>Tu espacio personal todavía no existe en esta versión. Será un islote propio que podrás decorar con lo que encuentres en cada mundo.</p>'; }
   nuevo(b) { b.innerHTML = '<p>Se borrará lo que despertaste, tu melodía, tus inventos y tus Ecos. Tu personaje se conserva.</p><nav class="list"><button class="main" data-go="cerrar">Conservar mi partida</button><button id="borrar">Borrar y empezar de nuevo</button></nav>'; b.querySelector('#borrar').onclick = () => this.g.startFresh(); }
   ajustes(b) {
     const sl = [['musica', 'Música'], ['efectos', 'Efectos'], ['camara', 'Velocidad de cámara']];
-    b.innerHTML = sl.map(([k, n]) => `<label class="slide">${n}<input type="range" id="r-${k}" min="${k === 'camara' ? .3 : 0}" max="${k === 'camara' ? 2 : 1}" step=".05" value="${cfg[k]}"></label>`).join('') + `<fieldset><legend>Calidad gráfica</legend><div class="chips">${['alta', 'baja'].map(q => `<button data-q="${q}" aria-pressed="${cfg.calidad === q}">${q === 'alta' ? 'Alta' : 'Ligera'}</button>`).join('')}</div></fieldset><p class="note"><b>Celular:</b> mueve con el lado izquierdo de la pantalla y gira la cámara con el derecho.<br><b>Teclado:</b> WASD o flechas, espacio para saltar, E para actuar, G para el gesto, M para el mapa. Arrastra con el ratón para girar.</p><p class="note">Tu progreso se guarda solo en este dispositivo.</p>`;
+    b.innerHTML = sl.map(([k, n]) => `<label class="slide">${n}<input type="range" id="r-${k}" min="${k === 'camara' ? .3 : 0}" max="${k === 'camara' ? 2 : 1}" step=".05" value="${cfg[k]}"></label>`).join('') + `<fieldset><legend>Calidad gráfica</legend><div class="chips">${['alta', 'baja'].map(q => `<button data-q="${q}" aria-pressed="${cfg.calidad === q}">${q === 'alta' ? 'Alta' : 'Ligera'}</button>`).join('')}</div></fieldset><p class="note"><b>Celular:</b> mueve con el lado izquierdo de la pantalla y gira la cámara con el derecho.<br><b>Teclado:</b> WASD o flechas, espacio para saltar, E para actuar, G para el gesto, M para el mapa. Arrastra con el ratón para girar.</p><p class="note">${cuenta.yo ? `Tu progreso se guarda en el perfil ${cuenta.yo.apodo}.` : 'Tu progreso se guarda solo en este dispositivo. Con un perfil puedes seguir en otro.'}</p><button data-go="privacidad">Privacidad</button>`;
     sl.forEach(([k]) => { b.querySelector('#r-' + k).oninput = e => { cfg[k] = +e.target.value; volumes(); saveCfg(); }; });
     b.querySelectorAll('[data-q]').forEach(q => { q.onclick = () => { cfg.calidad = q.dataset.q; saveCfg(); this.g.quality(); this.panel('ajustes'); }; });
   }

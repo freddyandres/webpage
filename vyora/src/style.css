@@ -66,6 +66,13 @@ dialog header{display:flex;justify-content:space-between;align-items:center;padd
 dialog .body{overflow-y:auto;padding:4px 26px 26px;display:grid;gap:18px;overscroll-behavior:contain}
 dialog h3{font-size:18px}dialog h3 small{font:500 15px Figtree,sans-serif;color:var(--soft);margin-left:8px}
 .pausa,.campeonatos,.espacio,.nuevo,.ajustes{width:min(470px,calc(100vw - 24px))}
+.perfil,.conflicto,.privacidad{width:min(470px,calc(100vw - 24px))}
+form{display:grid;gap:14px}form label{display:grid;gap:6px;font-weight:700}form small{font-weight:500;color:var(--soft);font-size:14px}
+form input{width:100%;min-width:0;font:500 17px Figtree,sans-serif;color:var(--paper);background:var(--ink2);border:2px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px;user-select:text;-webkit-user-select:text}
+.err{color:#ffb3c9;font-weight:700}.err:empty{display:none}.codigo{white-space:nowrap;font:700 clamp(12px,4.3vw,21px) Unbounded,sans-serif;color:var(--sun);background:var(--ink2);border-radius:14px;padding:18px 12px;text-align:center;user-select:all;-webkit-user-select:all}
+.link{background:none;color:var(--blue);padding:8px 0;text-align:left;min-height:44px}.link:hover{background:none;text-decoration:underline}
+#menu nav #perfil{grid-column:1/-1;order:9}
+@media(max-height:480px){#menu nav #perfil{grid-column:auto}}
 .list{display:grid;gap:10px}.soon{font:700 18px Unbounded,sans-serif;color:var(--sun)}.note{color:var(--soft);font-size:15px}
 .slide{display:grid;gap:8px;font-weight:700}input[type=range]{width:100%;height:30px;accent-color:var(--pink);margin:0}
 .personaje{margin:0;left:0;top:0;height:100dvh;max-height:none;width:min(48vw,560px);border-radius:0 26px 26px 0}.personaje::backdrop{background:none}

@@ -5,6 +5,7 @@ import { buildWorld, updateWorld, height, giantAwake, ECO_POS } from './world.js
 import { Jardin, Cuarto, Taller } from './activities.js';
 import { VOCES, ECOS, INSIGNIAS } from './story.js';
 import { UI } from './ui.js';
+import { iniciarCuenta } from './cuenta.js';
 
 const canvas = document.querySelector('#c');
 let ren; try { ren = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); } catch { document.querySelector('#carga').textContent = 'Este dispositivo no puede mostrar gráficos 3D (WebGL). Prueba con otro navegador.'; throw new Error('sin WebGL'); }
@@ -210,4 +211,5 @@ addEventListener('pagehide', () => { if (S.started && game.mode === 'juego') gam
 aurora(); game.newCompa(); if (S.seen.losa) W.plate.position.y -= .42, W.plateCol.top -= .42; if (S.seen.sombra) W.shadow.scale.setScalar(.001);
 game.quality(); ui.menu(true); { const a = .55; cp.set(Math.sin(a) * 40, 14, Math.cos(a) * 40); ct.set(0, 7.5, 0); }
 document.querySelector('#carga').remove(); ren.setAnimationLoop(loop);
+iniciarCuenta(ui);
 if (location.hash === '#prueba') window.vyora = { game, S, P, pl, look, W, ui, jardin, cuarto, taller, act: () => act(), label: () => current?.label, sim: s => { for (; s > 0; s -= .03) step(.03); }, keys, jump, cfg, info: () => ren.info.render };
