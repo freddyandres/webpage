@@ -2,6 +2,8 @@
 
 Videojuego 3D de exploración en español. Esta versión (0.1) contiene un mundo jugable, **Lumia**. La propuesta completa está en [docs/DISENO.md](docs/DISENO.md) (contiene secretos de la historia).
 
+**Sitio:** https://samsy-world.vercel.app (proyecto `samsy-world` en Vercel, carpeta raíz `vyora`)
+
 ## Jugar en local
 Requiere Node.js 22.
 
