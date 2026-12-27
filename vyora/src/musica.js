@@ -2,7 +2,7 @@
 export const NOTES = [261.63, 293.66, 329.63, 392, 440];
 export const STEP = .3;
 /** Duración de cada paso (corchea) según el momento. */
-export const PASO = { copa: .22, taller: .25, ruta: .19, aquora: .34, nexora: .26, solara: .27, obsyra: .42, isla: .32, cancion: .28 };
+export const PASO = { copa: .22, taller: .25, ruta: .19, aquora: .34, nexora: .26, solara: .27, obsyra: .42, isla: .32, cancion: .28, acertijo: .3 };
 const f = m => 440 * 2 ** ((m - 69) / 12);
 /** Grado pentatónico: 0 = do central, 5 = do de la octava siguiente. */
 const g = k => NOTES[((k % 5) + 5) % 5] * 2 ** Math.floor(k / 5);
@@ -19,8 +19,13 @@ export const TEMA = [
 const HIMNO = [[[0, 5, 1], [1, 5, 1], [2, 5, 2], [4, 7, 4]], [[0, 6, 2], [2, 8, 2], [4, 6, 4]], [[0, 5, 1], [1, 5, 1], [2, 7, 2], [4, 9, 4]], [[0, 8, 3], [3, 7, 1], [4, 5, 4]], [[0, 9, 2], [2, 8, 2], [4, 7, 2], [6, 5, 2]], [[0, 6, 3], [3, 7, 1], [4, 8, 4]], [[0, 10, 6], [6, 8, 2]], [[0, 7, 2], [2, 8, 2], [4, 10, 4]]];
 /* Cada lugar de Lumia tiene su color: quién canta y qué textura lo acompaña. */
 /* Los otros mundos: cada uno canta el mismo tema con su propio acento. fuerza = cuánto se ha hecho allí. */
-const VUELTAS = { aquora: ['F9', 'C9', 'Dm', 'Am', 'F9', 'C9', 'Gs', 'G'], nexora: ['Am', 'Em', 'F', 'G', 'Dm', 'Em', 'F9', 'Gs'], solara: ['C', 'F', 'C', 'G', 'Am', 'F', 'G', 'C'], obsyra: ['Am', 'Am', 'F9', 'F9', 'Dm', 'Dm', 'Em', 'Em'], isla: ['C9', 'F9', 'C9', 'Gs', 'Am', 'F9', 'Dm', 'G'] };
+const VUELTAS = { acertijo: ['Am', 'F9', 'Dm', 'G', 'Am', 'Em', 'F9', 'Gs'], aquora: ['F9', 'C9', 'Dm', 'Am', 'F9', 'C9', 'Gs', 'G'], nexora: ['Am', 'Em', 'F', 'G', 'Dm', 'Em', 'F9', 'Gs'], solara: ['C', 'F', 'C', 'G', 'Am', 'F', 'G', 'C'], obsyra: ['Am', 'Am', 'F9', 'F9', 'Dm', 'Dm', 'Em', 'Em'], isla: ['C9', 'F9', 'C9', 'Gs', 'Am', 'F9', 'Dm', 'G'] };
 const OTROS = {
+  acertijo(x) { // una pregunta y su respuesta, en puntillas; cada avance suma a alguien que ayuda a pensar
+    const { st, bar, ac, son, fuerza, colchon } = x; colchon(.04); if (st === 0 || (st === 5 && bar % 2)) son('bajo', f(ac[0] + (st ? 7 : 0)), .12, 0, .5); if (st % 2) son('cuerda', f(ac[1 + (st >> 1)] + 12), .045, st % 4 === 1 ? -.4 : .4);
+    const P = [[[0, 4], [2, 3], [3, 4], [6, 6]], [], [[0, 5], [2, 4], [3, 2], [6, 3]], []][bar % 4]; for (const [s, k] of P) if (s === st) son('marimba', g(k), .1, -.2, .5); if (bar % 4 === 1 && st === 4) son('campana', g(bar === 1 ? 7 : 5), .055, .4, 1.2); if (bar % 4 === 3) for (const [s, k] of [[2, 5], [4, bar === 3 ? 6 : 5]]) if (s === st) son('campana', g(k), .055, .4, 1.2);
+    if (fuerza > .25) son('semilla', 0, st % 2 ? .035 : .018, .3); if (fuerza > .5 && st % 4 === 2) son('tictac', 1300, .035, -.3); if (fuerza > .7 && bar % 2 && st % 4 === 0) son('flauta', g([5, 7, 6, 4][(bar >> 1) % 4] + (st ? -1 : 0)), .07, .15, 1);
+  },
   aquora(x) { // las corrientes suben y bajan como una ola de seis notas
     const { st, bar, ac, n, son, fuerza, colchon, cantar } = x; colchon(.085); if (st === 0) son('bajo', f(ac[0]), .15, 0, 1.6); const ola = [1, 2, 3, 4, 3, 2][n % 6]; if (bar % 2 === 0 || fuerza > .3) son('campana', f(ac[ola]), .034, Math.sin(n * .7) * .6);
     if (fuerza > .3 && st === 4) son('bajo', f(ac[0] + 7), .09, 0, .9); if (fuerza > .6 && st % 2) son('semilla', 0, .025, .5); if (bar % 4 < 2 || fuerza > .9) cantar(TEMA, 'flauta', .105, 1, -.2);

@@ -17,5 +17,5 @@ test('los mundos se abren en orden y cada uno tiene cinco Ecos', () => {
   for (const k in ECOS_DE) assert.equal(ECOS_DE[k].length, 5);
 });
 test('los mundos nuevos y la canción final suenan con notas válidas', () => {
-  for (const m of ['aquora', 'nexora', 'solara', 'obsyra', 'isla', 'cancion']) { let c = 0; for (let n = 0; n < LARGO_CANCION; n++) for (const [i, f, v, p = 0] of compas(m, n, { S: { done: {}, percent: 0, melody: [] }, fuerza: 1, capas: { tambor: 1, cuerda: 1, flauta: 1, campana: 1 }, nota: 2 })) { c++; assert.ok(typeof i === 'string' && f >= 0 && f < 5000 && v > 0 && v < .45 && Math.abs(p) <= 1, `${m} ${n} ${i} ${f} ${v} ${p}`); } assert.ok(c > 100, `${m} ${c}`); }
+  for (const m of ['aquora', 'nexora', 'solara', 'obsyra', 'isla', 'cancion', 'acertijo']) { let c = 0; for (let n = 0; n < LARGO_CANCION; n++) for (const [i, f, v, p = 0] of compas(m, n, { S: { done: {}, percent: 0, melody: [] }, fuerza: 1, capas: { tambor: 1, cuerda: 1, flauta: 1, campana: 1 }, nota: 2 })) { c++; assert.ok(typeof i === 'string' && f >= 0 && f < 5000 && v > 0 && v < .45 && Math.abs(p) <= 1, `${m} ${n} ${i} ${f} ${v} ${p}`); } assert.ok(c > 100, `${m} ${c}`); }
 });

@@ -10,6 +10,8 @@ import { Isla } from './isla.js';
 import { abiertoMundo, VIAJES } from './cuentos.js';
 import { iniciarCuenta } from './cuenta.js';
 import { Copa } from './copa.js';
+import { modeloBaul, rotuloBaul, abrirBaul } from './baules.js';
+import { pistaDe } from './pistas.js';
 
 const canvas = document.querySelector('#c');
 let ren; try { ren = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); } catch { document.querySelector('#carga').textContent = 'Este dispositivo no puede mostrar gráficos 3D (WebGL). Prueba con otro navegador.'; throw new Error('sin WebGL'); }
@@ -23,7 +25,7 @@ const lumia = new THREE.Group(); scene.add(lumia); const W = buildWorld(lumia), 
 const P = new THREE.Vector3(S.pos[0], 0, S.pos[1]); P.y = height(P.x, P.z);
 const pl = { vx: 0, vz: 0, vy: 0, ground: true, a: Math.PI, jumpBuf: 0, coyote: 0, steps: 0 }, look = { yaw: 0, pitch: .3, dist: 8.5 };
 const game = { scene: lumia, raiz: scene, sitio: null, W, cam_: cam, mode: 'menu', act: null, room: false, busy: false };
-const ui = game.ui = new UI(game), jardin = new Jardin(game), cuarto = new Cuarto(game), taller = new Taller(game), copa = game.copa = new Copa(game);
+const ui = game.ui = new UI(game), jardin = new Jardin(game), cuarto = game.cuarto = new Cuarto(game), taller = new Taller(game), copa = game.copa = new Copa(game);
 let T = 0, compa = null, pct = S.percent, drain = 0, whale = null, whaleWait = 14, beat = 0, beats = [], saveT = 0, sinkT = 0, panel = null, camInit = false;
 audio.onStep = (s, t) => { jardin.step(s, t); game.sitio?.paso(s, t); if (s % 2 === 0) beats.push(t); };
 
@@ -75,7 +77,7 @@ async function intro() {
   game.busy = false; ui.toast(matchMedia('(pointer:coarse)').matches ? 'Mueve con el pulgar izquierdo. Gira la cámara con el derecho.' : 'WASD para moverte, espacio para saltar, E para actuar. Arrastra para girar.');
 }
 game.panelOpen = k => { panel = k; if (k === 'personaje') { ui.menuHidden = document.querySelector('#menu').hidden; document.querySelector('#menu').hidden = true; } };
-game.panelClosed = () => { const k = panel; panel = null; if (audio.mode === 'copa' || (audio.mode === 'silencio' && k === 'reto')) audio.mode = game.mode === 'menu' ? 'menu' : game.sitio?.id || 'mundo'; cam.clearViewOffset(); if (k === 'personaje') { game.persistLook(); if (game.mode === 'menu' && !S.started) return void intro(); if (game.mode === 'menu') ui.menu(true); } };
+game.panelClosed = () => { const k = panel; panel = null; if (audio.mode === 'copa' || (['silencio', 'acertijo'].includes(audio.mode) && k === 'reto')) audio.mode = game.mode === 'menu' ? 'menu' : game.sitio?.id || (game.room ? 'cuarto' : 'mundo'); if (k === 'reto') audio.fuerza = 0; game.deEspaldas = false; cam.clearViewOffset(); if (k === 'personaje') { game.persistLook(); if (game.mode === 'menu' && !S.started) return void intro(); if (game.mode === 'menu') ui.menu(true); } };
 game.persistLook = () => { if (S.started) game.persist(); };
 game.leaveActivity = () => { game.act = null; camInit = false; document.querySelector('#hud').hidden = false; game.persist(); };
 const enterAct = a => { game.act = a; pl.vx = pl.vz = 0; document.querySelector('#hud').hidden = true; a.enter(); };
@@ -133,6 +135,7 @@ function interaction() {
   if (game.room) { const v = cuarto.inter(P); return v?.act ? v : v ? vlabel(v) : null; }
   const near = (x, z, r) => Math.hypot(P.x - x, P.z - z) < r;
   for (const n in W.npcs) { const g = W.npcs[n].position; if (near(g.x, g.z, 2.6) && Math.abs(P.y - g.y) < 2.5) return { label: 'Hablar con ' + n, act: () => talk(n) }; }
+  if (near(9, 15.5, 2.6)) return { label: rotuloBaul('lumia'), act: () => abrirBaul(game, 'lumia') };
   if (near(-6.5, 11.5, 2.8)) return { label: 'Copa de Lumia', act: () => ui.panel('campeonatos') };
   if (near(-42, -4, 11.5) && Math.abs(P.x + 42) < 10.4 && Math.abs(P.z + 4) < 8) return { label: S.done.jardin ? 'Componer' : 'Sembrar melodía', act: () => enterAct(jardin) };
   if (near(30, -35.4, 3)) return { label: 'Entrar a la casa', act: () => { game.persist(); game.room = true; cuarto.enter(); ui.pocket(); if (!S.done.casa) ui.toast('La salida está arriba, tras la reja. Cada objeto tiene una voz: intercámbialas.', 'La Habitación Imposible'); } };
@@ -144,11 +147,17 @@ function interaction() {
 }
 const vlabel = v => { const a = VOCES[S.pocket]?.n, b = VOCES[v.voice]?.n; if (!a && !b) return null; return { label: a && b ? `Cambiar ${a} por ${b}` : a ? `Dar ${a} · ${v.name}` : `Tomar ${b} · ${v.name}`, act: () => swap(v) }; };
 
+const baulLumia = modeloBaul(); baulLumia.position.set(9, height(9, 15.5), 15.5); baulLumia.rotation.y = -.6; lumia.add(baulLumia); W.cols.push({ x: 9, z: 15.5, r: .95, top: height(9, 15.5) + 1.1, bottom: -9 });
+
 /* ---------- Controles ---------- */
 const keys = {}, joy = { x: 0, y: 0, id: null }, ptr = new Map(), stick = document.querySelector('#joy'); let current = null;
 const act = () => { if (current && !game.busy) { const c = current; current = null; c.act(); } }, jump = () => { pl.jumpBuf = .14; };
 const gesture = () => { if (game.mode !== 'juego' || game.busy || game.act) return; avatar.gesture(S.look.gesto); let n = 0; if (!game.sitio) W.lum.forEach(g => { if (g.wake > .5 && Math.hypot(g.position.x - P.x, g.position.z - P.z) < 9) { g.echo = 2.2; n++; } }); fx.eco(); if (n) { game.badge('coro'); } };
-addEventListener('keydown', e => { initAudio(); if (e.target.closest?.('input,dialog,#dlg,#menu,#activity') || e.metaKey || e.ctrlKey) return; if (game.mode !== 'juego' || panel || game.busy || game.act) return; if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); keys[e.code] = true; if (e.repeat) return; if (e.code === 'Space') jump(); if (e.code === 'KeyE' || e.code === 'Enter') act(); if (e.code === 'KeyG') gesture(); if (e.code === 'KeyM') ui.panel('mapa'); if (e.code === 'KeyQ') usar(); });
+addEventListener('keydown', e => { initAudio(); if (e.target.closest?.('input,dialog,#dlg,#menu,#activity') || e.metaKey || e.ctrlKey) return; if (game.mode !== 'juego' || panel || game.busy || game.act) return; if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); keys[e.code] = true; if (e.repeat) return; if (e.code === 'Space') jump(); if (e.code === 'KeyE' || e.code === 'Enter') act(); if (e.code === 'KeyG') gesture(); if (e.code === 'KeyM') ui.panel('mapa'); if (e.code === 'KeyQ') usar(); if (e.code === 'KeyH') pista(); });
+/* La pista cuenta más cada vez que se pide y deja la brújula apuntando al lugar. */
+let ayuda = { k: null, n: 0, p: null };
+const pista = () => { if (game.mode !== 'juego' || game.busy || panel || game.act || copa.carrera) return; const [k, l, p] = pistaDe(game, P); if (ayuda.k !== k) ayuda = { k, n: 0 }; ayuda.p = p || null; ayuda.meta = ui.gt; const i = Math.min(ayuda.n++, l.length - 1); fx.voz(); ui.toast(l[i] + (i < l.length - 1 ? ' Toca otra vez si quieres saber más.' : ''), 'Pista', 9000); };
+document.querySelector('#pista').onclick = pista;
 const usar = () => { if (game.sitio?.util() && !game.busy && !panel && game.mode === 'juego') game.sitio.usar(); }; document.querySelector('#util').onclick = usar;
 addEventListener('keyup', e => { keys[e.code] = false; }); addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 addEventListener('pointerdown', initAudio, true); addEventListener('pointerup', initAudio, true);
@@ -211,7 +220,7 @@ function living(dt) {
 const GOALS = [['Habla con Nim, en la plaza', [3.2, 15]], null, ['Vuelve al Diapasón', [0, 0]], ['Cruza el portal', [0, -11.5]], ['Viaja por el portal', [0, -11.5]]];
 function goal() {
   if (copa.carrera) { const c = copa.cerca(P); ui.goal('Luz más cercana'); if (!c) return ui.compass(null); const dx = c[0] - P.x, dz = c[1] - P.z; return ui.compass(Math.atan2(dx * Math.cos(look.yaw) - dz * Math.sin(look.yaw), -(dx * Math.sin(look.yaw) + dz * Math.cos(look.yaw))), Math.hypot(dx, dz)); }
-  if (game.sitio) { const [t, p] = game.sitio.meta(); ui.goal(t); if (!p) return ui.compass(null); const dx = p[0] - P.x, dz = p[1] - P.z; return ui.compass(Math.atan2(dx * Math.cos(look.yaw) - dz * Math.sin(look.yaw), -(dx * Math.sin(look.yaw) + dz * Math.cos(look.yaw))), Math.hypot(dx, dz)); }
+  if (game.sitio) { const [t, p0] = game.sitio.meta(), p = ayuda.p && ayuda.meta === t ? ayuda.p : p0; ui.goal(t); if (!p) return ui.compass(null); const dx = p[0] - P.x, dz = p[1] - P.z; return ui.compass(Math.atan2(dx * Math.cos(look.yaw) - dz * Math.sin(look.yaw), -(dx * Math.sin(look.yaw) + dz * Math.cos(look.yaw))), Math.hypot(dx, dz)); }
   if (game.room) { ui.goal(S.done.casa ? 'Juega con las voces' : 'Encuentra cómo salir por arriba'); return ui.compass(null); } let g = GOALS[S.quest];
   if (S.quest === 1) g = [['jardin', 'Escucha el jardín de Tula', [-33, 2]], ['taller', 'Visita el Taller de Ovo', [36, 14]], ['casa', 'Entra a la casa que está al revés', [30, -34]]].filter(q => !S.done[q[0]]).map(q => [q[1], q[2], Math.hypot(P.x - q[2][0], P.z - q[2][1])]).sort((a, b) => a[2] - b[2])[0] || GOALS[2];
   ui.goal(g[0]); if (!g[1]) return ui.compass(null); const dx = g[1][0] - P.x, dz = g[1][1] - P.z; ui.compass(Math.atan2(dx * Math.cos(look.yaw) - dz * Math.sin(look.yaw), -(dx * Math.sin(look.yaw) + dz * Math.cos(look.yaw))), Math.hypot(dx, dz));
@@ -221,7 +230,7 @@ function goal() {
 const cp = new THREE.Vector3(), ct = new THREE.Vector3(), tp = new THREE.Vector3(), tt = new THREE.Vector3();
 function camera(dt) {
   const as = innerWidth / innerHeight, tv = Math.tan(cam.fov * Math.PI / 360); let k = 9;
-  if (panel === 'personaje') { const f = pl.a, land = as > 1; tt.set(P.x, P.y + 1.05, P.z); const d = land ? 4.4 : 5.4; tp.set(P.x + Math.sin(f + .25) * d, P.y + 1.35, P.z + Math.cos(f + .25) * d); const w = innerWidth, h = innerHeight; cam.setViewOffset(w, h, land ? -w * .24 : 0, land ? 0 : h * .25, w, h); k = 6; }
+  if (panel === 'personaje') { const f = pl.a, land = as > 1, giroP = game.deEspaldas ? 2.75 : .25; tt.set(P.x, P.y + 1.05, P.z); const d = land ? 4.4 : 5.4; tp.set(P.x + Math.sin(f + giroP) * d, P.y + 1.35, P.z + Math.cos(f + giroP) * d); const w = innerWidth, h = innerHeight; cam.setViewOffset(w, h, land ? -w * .24 : 0, land ? 0 : h * .25, w, h); k = 6; }
   else if (game.mode === 'menu' && !game.act) { const a = T * .035 + .55; tp.set(Math.sin(a) * 33, 14, Math.cos(a) * 33); tt.set(0, 7.5, 0); const land = as > 1; cam.setViewOffset(innerWidth, innerHeight, land ? -innerWidth * .16 : 0, land ? 0 : innerHeight * .16, innerWidth, innerHeight); k = 4; }
   else if (game.act) { const { c, w, h, d } = game.act.cam(), n = new THREE.Vector3(...d).normalize(), ui = document.querySelector('#activity').offsetHeight / innerHeight, fr = Math.max(.35, 1 - ui - .06), z = Math.max(w / 2 / (tv * as), h / 2 / tv / fr); tt.set(...c); tp.copy(tt).addScaledVector(n, z); cam.setViewOffset(innerWidth, innerHeight, 0, innerHeight * ui * .5, innerWidth, innerHeight); k = 4; }
   else { cam.clearViewOffset(); const d = (game.room ? 6.5 : look.dist) * (as < 1 ? 1.12 : 1), cy = Math.cos(look.pitch); tt.set(P.x, P.y + 1.5, P.z); tp.set(P.x + Math.sin(look.yaw) * cy * d, P.y + 1.5 + Math.sin(look.pitch) * d, P.z + Math.cos(look.yaw) * cy * d); if (game.room) { tp.x = clamp(tp.x, 593.1, 606.9); tp.z = clamp(tp.z, 593.2, 606.75); tp.y = clamp(tp.y, .5, 9.5); } else tp.y = Math.max(tp.y, game.suelo(tp.x, tp.z) + (game.sitio?.nada ? 1.4 : .5)); k = 14; if (!camInit) { cp.copy(tp); ct.copy(tt); } camInit = true; }
@@ -235,7 +244,7 @@ function step(dt) {
   if (drain) { U.uAll.value = Math.max(0, U.uAll.value - dt * .45); if (!U.uAll.value) drain = 0; }
   for (let i = waves.length; i--;) { const w = waves[i]; w.t += dt; paint(w.x, w.z, Math.min(1, w.t / 2.2) * w.r); if (w.t > 2.2) waves.splice(i, 1); }
   for (let i = burst.length; i--;) { const h = burst[i]; h.life -= dt; h.v[1] -= dt * 9; h.position.x += h.v[0] * dt; h.position.y += h.v[1] * dt; h.position.z += h.v[2] * dt; h.material.opacity = h.life / 1.2; if (h.life <= 0) { scene.remove(h); h.material.dispose(); burst.splice(i, 1); } }
-  copa.tick(dt, T); move(dt); if (game.mode === 'juego' && !panel) { if (game.sitio) { ui.util(game.sitio.util()); audio.fuerza = game.sitio.hechos / 3; } else { ui.util(null); audio.zona = zonaDe(); } living(dt); goal(); current = interaction(); ui.action(current?.label || null); } else { ui.action(null); ui.util(null); }
+  copa.tick(dt, T); if (!game.sitio) baulLumia.mover('lumia', T); move(dt); if (game.mode === 'juego' && !panel) { if (game.sitio) { ui.util(game.sitio.util()); audio.fuerza = game.sitio.hechos / 3; } else { ui.util(null); audio.zona = zonaDe(); } living(dt); goal(); current = interaction(); ui.action(current?.label || null); } else { ui.action(null); ui.util(null); }
   if (game.sitio) game.sitio.tick(dt, T, beat); else { updateWorld(W, dt, T, beat, P); jardin.update(dt); cuarto.update(dt); taller.update(dt, T); }
   if (velo > 0) { velo -= dt * 1.4; } document.querySelector('#velo').style.opacity = Math.max(0, velo); avatar.root.visible = !game.act; if (compa) compa.visible = !game.act && !game.room && !copa.carrera && game.mode === 'juego'; lamp.position.set(P.x, P.y + 1.8, P.z); lamp.intensity = damp(lamp.intensity, game.sitio ? (game.sitio.id === 'obsyra' ? 26 : 0) : S.pocket === 'brilla' ? 40 : 0, 5, dt);
   sun.target.position.copy(P); sun.position.set(P.x - 34, P.y + 38, P.z - 6); if (game.mode === 'menu') { sun.target.position.set(0, 0, 0); sun.position.set(-34, 38, -6); }

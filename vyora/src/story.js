@@ -18,6 +18,7 @@ export const ECOS = [
   ['Lo que soltó la ballena', 'Aprendió tu melodía y la llevó lejos. Volvió con una sola nota nueva, que nadie en Lumia conoce.'],
 ];
 export const INSIGNIAS = {
+  baules: ['Cinco cerrojos', 'Abriste los baúles de acertijos de los cinco mundos.'],
   paso: ['Primer color', 'Despertaste el suelo por primera vez'], jardin: ['Oído de jardín', 'Despertaste la campana de Tula'],
   casa: ['Lógica al revés', 'Saliste de la Habitación Imposible'], taller: ['Chispa', 'Tu invento cruzó la pista de Ovo'],
   inventor: ['Tres maneras', 'Encontraste tres inventos que funcionan'], gigante: ['Buenos días', 'Despertaste a Bostezo'],

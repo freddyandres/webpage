@@ -15,12 +15,14 @@ const fresh = () => ({
   v: 1, started: false, pos: [0, 24], quest: 0, done: {}, ecos: [], badges: [], melody: [], voices: {}, pocket: null,
   inventos: [], compa: null, choice: null, seen: {}, mask: null, percent: 0,
   sitio: 'lumia', mundos: {}, mapas: {}, retos: '', isla: [], fin: 0,
-  look: { piel: '#c98a63', pelo: 'rizos', peloColor: '#2a1740', cara: 'feliz', ropa: 'chaqueta', ropaColor: '#ff5fa8', ropaColor2: '#34207a', zapatos: '#5cc8ff', acc: 'audifonos', gesto: 'saludo' },
+  look: { piel: '#c98a63', pelo: 'rizos', peloColor: '#2a1740', cara: 'feliz', ojos: '#1a1030', detalle: 'nada', cuerpo: 'media', estatura: 'media', ropa: 'chaqueta', estampado: 'liso', abajo: 'pantalon', zapato: 'tenis', lentes: 'nada', cuello: 'nada', espalda: 'nada', ropaColor: '#ff5fa8', ropaColor2: '#34207a', zapatos: '#5cc8ff', acc: 'audifonos', gesto: 'saludo' },
 });
 export const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 export const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 const old = validarPartida(read(KEY)) ?? read(KEY), base = fresh();
 export const S = old?.v === 1 ? { ...base, ...old, look: { ...base.look, ...old.look } } : base;
+// Las gafas y la bufanda eran accesorios de cabeza; ahora cada una tiene su lugar y se combinan.
+for (const [k, d] of [['gafas', 'lentes'], ['bufanda', 'cuello']]) if (S.look.acc === k) { S.look[d] = k; S.look.acc = 'ninguno'; }
 export const cfg = { musica: .7, efectos: .8, camara: 1, calidad: 'alta', ...read(SET) };
 export const saveCfg = () => write(SET, cfg);
 // La cuenta escucha aquí; «quieto» evita que esta página pise una partida recién descargada.

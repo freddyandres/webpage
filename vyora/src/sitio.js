@@ -3,6 +3,7 @@ import { THREE, S, U, G, Builder, solid, wakeable, always, glowMat, halo, mesh, 
 import { eyes } from './avatar.js';
 import { fx } from './audio.js';
 import { ECOS_DE } from './cuentos.js';
+import { BAULES, modeloBaul, rotuloBaul, abrirBaul } from './baules.js';
 
 export const cartel = (g, texto, color = '#fff1f8', w = 4.2) => { const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d'); x.font = '700 60px Unbounded, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 14; x.lineJoin = 'round'; x.strokeStyle = '#120c2b'; x.strokeText(texto, 256, 66, 490); x.fillStyle = color; x.fillText(texto, 256, 66, 490); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false })); s.scale.set(w, w / 4, 1); g.add(s); return s; };
 
@@ -37,8 +38,9 @@ export class Sitio {
     const y = this.y(x, z), a = Math.atan2(-x, -z), gr = new THREE.Group(); gr.position.set(x, y, z); gr.rotation.y = a; gr.add(new Builder().add(G.tor(2.6, .42, 7, 20), '#b9a6ff', [0, 3.1, 0]).add(G.cyl(3, 3.4, .4, 10), '#5a4fc0', [0, .1, 0]).mesh(always));
     const d = new THREE.Mesh(new THREE.CircleGeometry(2.35, 28), new THREE.ShaderMaterial({ transparent: true, side: THREE.DoubleSide, uniforms: U, vertexShader: 'varying vec2 v;void main(){v=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 v;uniform float uTime;void main(){float r=length(v)*2.,a=atan(v.y,v.x),w=sin(a*3.+r*12.-uTime*2.5)*.5+.5;gl_FragColor=vec4(mix(vec3(.25,.1,.55),vec3(1.,.55,.85),w*w),smoothstep(1.,.9,r)*.92);}' })); d.position.y = 3.1; gr.add(d); this.anim.push(() => { const c = this.game.cam.position; d.visible = Math.hypot(c.x - x, c.z - z) > 5.5; }); // no tapa la vista cuando la cámara pasa por delante
     this.g.add(gr);
-    this.cols.push({ x, z, r: 3, top: y + .3, bottom: -99 }); this.punto(x, z, 3.4, 'Viajar a otro mundo', () => this.game.ui.panel('viajar'));
+    this.cols.push({ x, z, r: 3, top: y + .3, bottom: -99 }); this.punto(x, z, 3.4, 'Viajar a otro mundo', () => this.game.ui.panel('viajar')); if (BAULES[this.id]) this.baul(...(this.id === 'solara' ? [9, 29] : [-6, 32]));
   }
+  baul(x, z) { const g = modeloBaul(), y = this.y(x, z); g.position.set(x, y, z); g.rotation.y = .5; this.g.add(g); this.tubo(x, z, .95, y + 1.1); this.punto(x, z, 2.6, () => rotuloBaul(this.id), () => abrirBaul(this.game, this.id)); this.anim.push((dt, t) => g.mover(this.id, t)); }
   /** Reparte adornos donde no estorban. mk(B, x, y, z, s, i) */
   bosque(n, r0, r1, mk, radio = .6) { for (let i = 0, k = 0; i < n && k < n * 12; k++) { const a = this.r() * 6.283, d = Math.sqrt(this.r() * (r1 * r1 - r0 * r0) + r0 * r0), x = Math.cos(a) * d, z = Math.sin(a) * d; if (this.puntos.some(p => Math.hypot(p.x - x, p.z - z) < p.r + 2.2) || this.ecos.some(e => Math.hypot(e.position.x - x, e.position.z - z) < 3) || this.cols.some(c => c.box ? Math.abs(c.x - x) < c.hw + 2 && Math.abs(c.z - z) < c.hd + 2 : Math.hypot(c.x - x, c.z - z) < c.r + 2) || Math.hypot(this.ini[0] - x, this.ini[1] - z) < 6) continue; const s = .75 + this.r() * .7; mk(this.B, x, this.y(x, z), z, s, i++); if (radio) this.tubo(x, z, radio * s); } }
   /** Terreno y todo lo que se fue juntando en el constructor. */

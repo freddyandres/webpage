@@ -64,7 +64,7 @@ Sin anuncios, compras, cuentas, chat ni fotos. El progreso se guarda solo en el 
 | 3. Primeras actividades | Tres jugables |
 | 4. Personaje, misiones y colecciones | Primera versión jugable |
 | 5. Aquora, Nexora, Solara y Obsyra | Jugables, con el final de la historia |
-| Colección de 365 desafíos | Jugable: siete familias, una por día |
+| Colección de 365 desafíos | Jugable: doce familias (diez de acertijos), una por día |
 | Espacio personal | Jugable: islote con hasta 60 adornos |
 | 6. Campeonatos | Copa de Lumia: tres pruebas semanales, clasificación, equipos por código y trofeos |
 | 6. Multijugador en tiempo real | Solo diseño |
@@ -72,3 +72,6 @@ Sin anuncios, compras, cuentas, chat ni fotos. El progreso se guarda solo en el 
 
 ## 10. Siguiente paso
 Probar con cinco personas sin explicarles nada y observar: ¿entienden la regla de cada mundo?, ¿dónde se pierden?, ¿vuelven a entrar? Con eso se decide qué mundo pulir antes de pensar en jugar varias personas a la vez.
+
+## Dificultad y ayuda
+Nadie debe quedarse sin salida. Todo acertijo tiene un botón «Pista» que primero orienta y al final da la respuesta, sin penalizar. Equivocarse no borra lo avanzado. Donde hay una prueba de ritmo obligatoria, existe otro camino sin ritmo o la pista la abre. Cada mundo tiene un baúl con tres acertijos y una prenda exclusiva.

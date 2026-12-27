@@ -42,7 +42,7 @@ Exploración con mundo que recupera su color, creador de personaje, cinco voces 
 | Solara | El compás mueve la arquitectura | Torre, duelo con Chispa, desfile y SAMSY FEST (desafío del día) |
 | Obsyra | Colocas y recoges silencios | Tormentas, biblioteca de ecos, retratos de Velo, la Partitura |
 
-Los **365 desafíos** son siete familias que se complican a lo largo del año. Se generan con `src/niveles.js` y las pruebas comprueban que todos tienen solución. Cambiar ese archivo cambia los desafíos que la gente ya vio.
+Los **365 desafíos** son doce familias (diez de acertijos y dos de música) que se complican poco a poco y siempre ofrecen pistas. Se generan con `src/niveles.js` y las pruebas comprueban que todos tienen solución. Cambiar ese archivo cambia los desafíos que la gente ya vio.
 
 ## Qué no existe todavía
 Multijugador en tiempo real · visitar islotes de otras personas · avatar con IA · aplicación de Android.
@@ -57,6 +57,8 @@ src/sitio.js       base de los mundos nuevos: terreno, cielo, portal, personajes
 src/mundos.js      Aquora, Nexora, Solara y Obsyra
 src/isla.js        espacio personal y catálogo de adornos
 src/cuentos.js     Ecos de los mundos nuevos y orden en que se abren
+src/pistas.js      el botón «Pista» del mundo: qué hacer ahora, cada vez con más detalle
+src/baules.js      un baúl de tres acertijos por mundo, con una prenda de premio
 src/niveles.js     los 365 desafíos: generador y reglas
 src/desafios.js    mesas de juego y colección
 src/partida.js     qué se acepta en una partida guardada

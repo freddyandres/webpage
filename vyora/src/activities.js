@@ -40,6 +40,10 @@ export class Jardin {
     this.ok.forEach((m, i) => { m.visible = !S.done.jardin; m.material.color.set(n[i] && (played || CAMPANA[i] !== null) ? '#ffe27a' : '#4b3d80'); });
     if (!quiet && !S.done.jardin && n.every(Boolean)) { S.done.jardin = 1; this.win = 2.6; this.ok.forEach(m => { m.visible = false; }); }
   }
+  pista() { // siembra bien la primera columna que no coincide
+    const i = CAMPANA.findIndex((_, c) => !coincide(S.melody, c)), inst = this.inst; if (i < 0 || this.win) return; for (const f of S.melody.filter(x => x[0] === i && x[1] !== CAMPANA[i])) { this.inst = f[2]; this.toggle(f[0], f[1]); } this.inst = inst;
+    if (CAMPANA[i] !== null && !coincide(S.melody, i)) this.toggle(i, CAMPANA[i]); this.g.ui.shopMsg(CAMPANA[i] === null ? 'Ahí la campana calla: quité la flor que sobraba.' : 'Planté una nota por ti. Los rombos encendidos ya están bien.');
+  }
   hum() { // la campana tararea: sonido y altura visible de los anillos
     const t0 = now() + .5; this.demo = CAMPANA.map((r, i) => ({ r, i, t: t0 + i * STEP * 1.35 })); this.demo.forEach(d => { if (d.r !== null) play('campana', NOTES[d.r], d.t, .3); }); audio.grid = () => []; this.demoEnd = t0 + 8 * STEP * 1.35 + .3;
   }
@@ -114,6 +118,10 @@ export class Taller {
   pick(k, v) { if (this.run) return; this.sel[k] = v; this.build(); fx.nota(Object.keys(PIEZAS[k]).indexOf(v) * 2, 'cuerda', .2); this.g.ui.shop(true, this); }
   enter() { this.on = true; this.build(); this.g.ui.shop(true, this); this.g.ui.shopMsg('Elige un cuerpo, una forma de moverse y un corazón. Luego suéltalo en la pista.'); }
   exit() { this.on = false; this.run = null; if (this.model) this.g.scene.remove(this.model); this.model = null; this.g.ui.shop(false); this.g.leaveActivity(); }
+  pista() { // cambia una sola pieza hacia el invento más parecido que sí llega
+    if (this.run) return; const T = Object.keys(PIEZAS); let m = null, d = 9; for (const cuerpo in PIEZAS.cuerpo) for (const paso in PIEZAS.paso) for (const corazon in PIEZAS.corazon) { const q = { cuerpo, paso, corazon }, n = T.filter(k => q[k] !== this.sel[k]).length; if (probarInvento(q).ok && n < d) { d = n; m = q; } }
+    if (!d) return this.g.ui.shopMsg('Este invento ya puede cruzar. ¡Suéltalo!'); const falla = probarInvento(this.sel).texto, k = T.find(x => m[x] !== this.sel[x]); this.pick(k, m[k]); this.g.ui.shopMsg(`${falla} Prueba con esta pieza: ${PIEZAS[k][m[k]][0].toLowerCase()}.`);
+  }
   go() { if (this.run) return; this.build(); this.run = { x: 33.4, t: 0, r: probarInvento(this.sel), end: 0 }; this.g.ui.shopBusy(true); this.g.ui.shopMsg('¡Allá va!'); fx.salto(); }
   y(x) {
     const { cuerpo: c, paso: p } = this.sel, u = clamp((x - 35.6) / 3.4), a = Math.sin(u * Math.PI); let y = 2.1;
