@@ -8,14 +8,14 @@ const v = f => f + '?v=' + createHash('sha1').update(R(en('.' + f))).digest('hex
 
 // ---- logo
 const trazos = JSON.parse(R(new URL('./logo-trazos.json', import.meta.url)));
-const letras = trazos.d.join(''), TILDE = 'M3366 170L3556 -160H3723L3533 170Z';
-const palabra = (tinta, tilde, extra = '') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="60 -160 4183 932"${extra}><path fill="${tinta}" d="${letras}"/>${tilde ? `<path class="tilde" fill="${tilde}" d="${TILDE}"/>` : ''}</svg>`;
-const simbolo = (tinta, tilde, fondo) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">${fondo ? `<path fill="${fondo}" d="M0 0h512v512H0z"/>` : ''}<path fill="${tinta}" d="M176 236h104v196H176z"/><path fill="${tilde}" d="M176 204L252 80H356L280 204z"/></svg>`;
+const letras = trazos.letras.join(''), TILDE = trazos.tilde;
+const palabra = (tinta, tilde, extra = '') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -400 4236 1024"${extra}><path fill="${tinta}" fill-rule="evenodd" d="${letras}"/>${tilde ? `<path class="tilde" fill="${tilde}" d="${TILDE}"/>` : ''}</svg>`;
+const simbolo = (tinta, tilde, fondo) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">${fondo ? `<path fill="${fondo}" d="M0 0h512v512H0z"/>` : ''}<path fill="${tinta}" d="M170 224h72v232h-72z"/><path fill="${tilde}" d="M170 200L255 56H361L233 200z"/></svg>`;
 mkdirSync(en('marca/'), { recursive: true }); mkdirSync(en('en/'), { recursive: true });
-W(en('marca/bacania.svg'), palabra('#06312A', '#00A36C'));
-W(en('marca/bacania-claro.svg'), palabra('#FFFFFF', '#19D392'));
-W(en('marca/simbolo.svg'), simbolo('#06312A', '#00A36C'));
-W(en('marca/icono.svg'), simbolo('#FFFFFF', '#19D392', '#06312A'));
+W(en('marca/bacania.svg'), palabra('#1433FF', '#1433FF'));
+W(en('marca/bacania-claro.svg'), palabra('#FFFFFF', '#FFFFFF'));
+W(en('marca/simbolo.svg'), simbolo('#1433FF', '#1433FF'));
+W(en('marca/icono.svg'), simbolo('#FFFFFF', '#FFFFFF', '#1433FF'));
 
 // ---- páginas
 for (const t of Object.values(textos)) {
@@ -45,7 +45,7 @@ for (const t of Object.values(textos)) {
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>${esc(t.titulo)}</title>
   <meta name="description" content="${esc(t.desc)}">
-  <meta name="theme-color" content="#E7EFEC">
+  <meta name="theme-color" content="#1433FF">
   <link rel="canonical" href="${SITIO}${t.ruta}">
   <link rel="alternate" hreflang="es" href="${SITIO}/"><link rel="alternate" hreflang="en" href="${SITIO}/en/"><link rel="alternate" hreflang="x-default" href="${SITIO}/">
   <meta property="og:type" content="website"><meta property="og:url" content="${SITIO}${t.ruta}">
@@ -61,7 +61,7 @@ for (const t of Object.values(textos)) {
   <a class="saltar" href="#proyectos">${t.saltar}</a>
   <canvas id="prisma" aria-hidden="true"></canvas>
   <header class="barra">
-    <a class="simbolo" href="#inicio" aria-label="Bacanía">${simbolo('currentColor', '#00A36C').replace('viewBox="0 0 512 512"', 'viewBox="170 74 192 364" aria-hidden="true"')}</a>
+    <a class="simbolo" href="#inicio" aria-label="Bacanía">${simbolo('currentColor', 'currentColor').replace('viewBox="0 0 512 512"', 'viewBox="164 50 204 412" aria-hidden="true"')}</a>
     <nav>${t.nav.map(([h, x]) => `<a href="${h}">${x}</a>`).join('')}</nav>
     <div class="ajustes"><button id="sonido" type="button" data-on="${t.sonidoOn}" data-off="${t.sonidoOff}" hidden>${t.sonidoOn}</button><a href="${t.otra.ruta}" hreflang="${t.otra.lang}" lang="${t.otra.lang}">${t.otra.txt}</a></div>
   </header>
@@ -72,7 +72,7 @@ for (const t of Object.values(textos)) {
         <p>${t.intro}</p>
         <a class="boton" href="#proyectos">${t.cta}</a>
       </div>
-      <div class="palabra">${palabra('currentColor', '#00A36C', ' role="img" aria-label="bacanía"')}</div>
+      <div class="palabra">${palabra('currentColor', 'currentColor', ' role="img" aria-label="bacanía"')}</div>
     </section>
     <section class="proyectos" id="proyectos" aria-labelledby="t-proyectos">
       <h2 class="oculto" id="t-proyectos">${t.proyectos}</h2>${arts}
@@ -89,7 +89,7 @@ for (const t of Object.values(textos)) {
     </section>
   </main>
   <footer>
-    <div class="palabra">${palabra('#06312A', '#FFFFFF', ' role="img" aria-label="bacanía"')}</div>
+    <div class="palabra">${palabra('#FFFFFF', '#FFFFFF', ' role="img" aria-label="bacanía"')}</div>
     <p>${t.pie}</p><a href="#inicio">${t.arriba}</a>
   </footer>
 </body>

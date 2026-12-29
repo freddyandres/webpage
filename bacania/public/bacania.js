@@ -11,8 +11,8 @@
   const secciones = $$('main > section, footer');
   const pintarBarra = () => {
     const s = secciones.findLast(e => e.getBoundingClientRect().top < 36) || secciones[0];
-    barra.classList.toggle('oscura', s === oscura);
-    barra.style.background = s === secciones[0] || s.className === 'proyectos' ? 'var(--niebla)' : getComputedStyle(s).backgroundColor;
+    barra.classList.toggle('oscura', s !== secciones[1] && s.className !== 'nombre');
+    barra.style.background = s.className === 'proyectos' ? '#fff' : getComputedStyle(s).backgroundColor;
   };
   addEventListener('scroll', pintarBarra, { passive: true }); pintarBarra();
 
@@ -61,10 +61,10 @@
         float corte=smoothstep(-.02,.02,mezcla*1.04-.02-(vp.x+.5));
         col=mix(cubrir(ta,ra),cubrir(tb,rb),mezcla<=0.?0.:mezcla>=1.?1.:corte);
         vec2 borde=(.5-abs(vp))*tam.xy; float f=1.-smoothstep(5.,6.5,min(borde.x,borde.y));
-        col=mix(col,mix(vec3(0.,.64,.42),vec3(.45,.95,.75),.5+vp.y),f*smoothstep(.02,.25,sesgo));
+        col=mix(col,mix(vec3(.36,.55,1.),vec3(.78,.87,1.),.5+vp.y),f*smoothstep(.02,.25,sesgo));
       } else {
         float luz=max(dot(N,normalize(vec3(-.45,.8,.5))),0.);
-        col=mix(vec3(0.,.27,.2),vec3(.1,.83,.57),luz)+.18*pow(luz,6.);
+        col=mix(vec3(.03,.05,.36),vec3(.5,.67,1.),luz)+.18*pow(luz,6.);
         col*=.86+.14*sin((vp.y+vp.x)*7.);
       }
       gl_FragColor=vec4(col,1.);
@@ -90,7 +90,7 @@
     const o = { el, i, pantalla: $('.pantalla', el), r: el.classList.contains('vertical') ? [460, 1000] : [832, 520], tex: gl.createTexture(), v: null, lista: false };
     gl.bindTexture(gl.TEXTURE_2D, o.tex);
     [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR]].forEach(([a, b]) => gl.texParameteri(gl.TEXTURE_2D, a, b));
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([6, 49, 42]));
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([10, 16, 69]));
     const im = new Image(); im.onload = () => { if (!o.lista) subir(o, im); pedir(); }; im.src = `/media/${el.dataset.id}.jpg`;
     return o;
   });
@@ -110,8 +110,8 @@
   const medir = () => {
     A = raiz.clientWidth; Al = innerHeight; const dpr = Math.min(devicePixelRatio || 1, 2);
     cv.width = A * dpr; cv.height = Al * dpr; gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(U.vista, A, Al);
-    const y = scrollY, w = palabra.getBoundingClientRect(), k = w.width / 4183; chico = A <= 860;
-    const x0 = w.left + (3366 - 60) * k, base = w.top + y + (170 + 160) * k, techo = chico ? lema.getBoundingClientRect().bottom + y + 26 : 84;
+    const y = scrollY, w = palabra.getBoundingClientRect(), k = w.width / 4236; chico = A <= 860;
+    const x0 = w.left + 3350 * k, base = w.top + y + (400 - 60) * k, techo = chico ? lema.getBoundingClientRect().bottom + y + 26 : 84;
     const sesgo = chico ? .36 : SESGO, h = Math.max(60, chico ? Math.min(base - techo, A * .62) : base - techo);
     const ancho = chico ? Math.max(60, A - x0 - h * sesgo - 26) : Math.max(167 * k, Math.min(A * .235, A - x0 - h * sesgo - 24));
     M.portada = { x: x0 + ancho / 2 + h * sesgo / 2, y: base - h / 2, w: ancho, h, s: sesgo };
@@ -121,7 +121,7 @@
 
   // ---- cuadro
   const suave = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t;
-  const CICLO = [1, 3, 4, 5, 2].filter(i => P[i]); let raton = [0, 0], suaveR = [0, 0], cicloT = 0, previo = 0, pedido = 0;
+  const CICLO = [3, 5, 1, 4, 2].filter(i => P[i]); let raton = [0, 0], suaveR = [0, 0], cicloT = 0, previo = 0, pedido = 0;
   const pedir = () => { if (!pedido) pedido = requestAnimationFrame(cuadro); };
   const pintar = (o, c, oB, mz) => {
     gl.uniform2f(U.centro, c.x - A / 2, Al / 2 - c.y); gl.uniform3f(U.tam, c.w, c.h, c.d); gl.uniform1f(U.sesgo, c.s); gl.uniform2f(U.giro, c.gx, c.gy);

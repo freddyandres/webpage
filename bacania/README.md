@@ -3,6 +3,7 @@
 Portal que reúne los proyectos, en español (`/`) e inglés (`/en/`). Es un sitio estático, sin dependencias.
 
 - `contenido.mjs`: todos los textos, proyectos y tecnologías. Es lo único que se edita para agregar un proyecto.
+- `letras.py`: dibuja las letras del logo (`logo-trazos.json`).
 - `build.mjs`: genera las dos páginas y el logo. Ejecuta `node bacania/build.mjs` después de cambiar textos, estilos o código.
 - `public/`: lo que se publica. `bacania.js` dibuja la tilde en 3D con WebGL; sin WebGL se ven las imágenes.
 - `public/marca/`: logo (`bacania.svg`, `bacania-claro.svg`), símbolo e íconos.
