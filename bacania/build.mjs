@@ -4,12 +4,14 @@ import { createHash } from 'node:crypto';
 import { proyectos, tecnologias, textos, SITIO } from './contenido.mjs';
 const dir = new URL('./public/', import.meta.url), en = f => new URL(f, dir);
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+// cada palabra dentro de una ventana, para que suba desde el corte
+const mascara = s => s.replace(/\b(de|una|el) /gi, '$1\u00a0').split(' ').map(w => `<span class="m"><span>${w}</span></span>`).join(' ');
 const v = f => f + '?v=' + createHash('sha1').update(R(en('.' + f))).digest('hex').slice(0, 8);
 
 // ---- logo
 const trazos = JSON.parse(R(new URL('./logo-trazos.json', import.meta.url)));
-const letras = trazos.letras.join(''), TILDE = trazos.tilde;
-const palabra = (tinta, tilde, extra = '') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -400 4236 1024"${extra}><path fill="${tinta}" fill-rule="evenodd" d="${letras}"/>${tilde ? `<path class="tilde" fill="${tilde}" d="${TILDE}"/>` : ''}</svg>`;
+const TILDE = trazos.tilde;
+const palabra = (tinta, tilde, extra = '') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -400 4236 1024"${extra}>${trazos.letras.map(d => `<path class="letra" fill="${tinta}" fill-rule="evenodd" d="${d}"/>`).join('')}${tilde ? `<path class="tilde" fill="${tilde}" d="${TILDE}"/>` : ''}</svg>`;
 const simbolo = (tinta, tilde, fondo) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">${fondo ? `<path fill="${fondo}" d="M0 0h512v512H0z"/>` : ''}<path fill="${tinta}" d="M170 224h72v232h-72z"/><path fill="${tilde}" d="M170 200L255 56H361L233 200z"/></svg>`;
 mkdirSync(en('marca/'), { recursive: true }); mkdirSync(en('en/'), { recursive: true });
 W(en('marca/bacania.svg'), palabra('#1433FF', '#1433FF'));
@@ -23,18 +25,18 @@ for (const t of Object.values(textos)) {
   const porNombre = Object.fromEntries(tecnologias.map(x => [x.n, x]));
   for (const p of proyectos) for (const x of p.tec) if (!porNombre[x]) throw Error(`${p.id}: tecnología sin definir: ${x}`);
   const arts = proyectos.map((p, i) => {
-    const media = `<img src="/media/${p.id}.jpg" alt="${esc(t.video + ' ' + p.nombre)}" width="${p.vertical ? 460 : 832}" height="${p.vertical ? 1000 : 520}" ${i ? 'loading="lazy"' : ''}>`;
+    const media = `<img src="/media/${p.id}.jpg" alt="${esc(t.video + ' ' + p.nombre)}" width="${p.vertical ? 690 : 1120}" height="${p.vertical ? 1500 : 700}" ${i ? 'loading="lazy"' : ''}>`;
     return `
-      <article class="proyecto${p.vertical ? ' vertical' : ''}" id="${p.id}" data-id="${p.id}">
+      <article class="proyecto${p.vertical ? ' vertical' : ''}" id="${p.id}" data-id="${p.id}" data-tono="${p.tono}"><div class="fijo">
         <div class="ficha">
-          <h3>${esc(p.nombre)}</h3>
+          <h3>${mascara(esc(p.nombre))}</h3>
           <p class="tipo">${esc(p.tipo[L])}</p>
           <p>${esc(p.texto[L])}</p>
           <ul class="tecs">${p.tec.map(x => `<li>${esc(tec(porNombre[x]))}</li>`).join('')}</ul>
           ${p.url ? `<a class="boton" href="${p.url}" target="_blank" rel="noopener">${esc(p.enlace ? p.enlace[L] : t.visitar)}</a>` : ''}
         </div>
         <div class="escena"><div class="pantalla">${media}</div></div>
-      </article>`;
+      </div></article>`;
   }).join('');
   const tabla = `<table><thead><tr><th scope="col"><span class="oculto">${t.tecCol}</span></th>${proyectos.map(p => `<th scope="col"><a href="#${p.id}">${esc(p.nombre)}</a></th>`).join('')}</tr></thead><tbody>${tecnologias.map(x => `<tr><th scope="row">${esc(tec(x))}</th>${proyectos.map(p => `<td>${p.tec.includes(x.n) ? `<i></i><span class="oculto">${t.usa}</span>` : ''}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   const lista = `<dl>${tecnologias.map(x => `<div><dt>${esc(tec(x))}</dt><dd>${proyectos.filter(p => p.tec.includes(x.n)).map(p => `<a href="#${p.id}">${esc(p.nombre)}</a>`).join(', ')}</dd></div>`).join('')}</dl>`;
@@ -65,10 +67,11 @@ for (const t of Object.values(textos)) {
     <nav>${t.nav.map(([h, x]) => `<a href="${h}">${x}</a>`).join('')}</nav>
     <div class="ajustes"><button id="sonido" type="button" data-on="${t.sonidoOn}" data-off="${t.sonidoOff}" hidden>${t.sonidoOn}</button><a href="${t.otra.ruta}" hreflang="${t.otra.lang}" lang="${t.otra.lang}">${t.otra.txt}</a></div>
   </header>
+  <nav class="indice" aria-label="${t.proyectos}">${proyectos.map(p => `<a href="#${p.id}"><span>${esc(p.nombre)}</span></a>`).join('')}</nav>
   <main>
     <section class="portada" id="inicio">
       <div class="lema">
-        <h1>${t.h1}</h1>
+        <h1>${mascara(t.h1)}</h1>
         <p>${t.intro}</p>
         <a class="boton" href="#proyectos">${t.cta}</a>
       </div>
@@ -78,13 +81,13 @@ for (const t of Object.values(textos)) {
       <h2 class="oculto" id="t-proyectos">${t.proyectos}</h2>${arts}
     </section>
     <section class="tecnologia" id="tecnologia">
-      <h2>${t.tecT}</h2>
+      <h2>${mascara(t.tecT)}</h2>
       <p>${t.tecP}</p>
       ${tabla}
       ${lista}
     </section>
     <section class="nombre" id="nombre">
-      <h2>${t.nomT}</h2>
+      <h2>${mascara(t.nomT)}</h2>
       <div>${t.nomP.map(x => `<p>${x}</p>`).join('')}</div>
     </section>
   </main>
