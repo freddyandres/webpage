@@ -1,0 +1,90 @@
+@font-face{font-family:Archivo;src:url(/fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{--niebla:#E7EFEC;--monte:#06312A;--esmeralda:#00A36C;--menta:#19D392;--hoja:#3C5F57;--m:clamp(20px,4vw,64px);--barra:72px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--niebla);color:var(--monte);font:400 1.0625rem/1.55 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:hidden}
+h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}
+h1,h2,h3{font-weight:720;font-stretch:112%;letter-spacing:-.025em;line-height:1.02;text-wrap:balance}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
+:focus-visible{outline:3px solid var(--esmeralda);outline-offset:4px}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.saltar{position:fixed;left:var(--m);top:-80px;z-index:20;background:var(--monte);color:#fff;padding:12px 18px}
+.saltar:focus{top:12px}
+#prisma{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;display:none}
+.gl #prisma{display:block}
+
+.barra{position:fixed;inset:0 0 auto;height:var(--barra);z-index:10;display:flex;align-items:center;gap:clamp(18px,3vw,44px);padding:0 var(--m);transition:color .2s,background .2s}
+.barra.oscura{color:#fff}
+.barra a,.barra button{font:inherit;font-weight:560;font-size:.98rem;text-decoration:none;color:inherit;background:none;border:0;padding:12px 0;cursor:pointer}
+.barra a:hover,.barra button:hover{text-decoration:underline;text-decoration-thickness:2px}
+.barra .simbolo{display:block;height:44px;padding:4px 0}
+.barra .simbolo svg{height:36px;display:block}
+.barra nav{display:flex;gap:inherit}
+.ajustes{margin-left:auto;display:flex;gap:inherit}
+
+.boton{display:inline-block;background:var(--monte);color:#fff;font-weight:620;text-decoration:none;padding:15px 24px;transition:background .2s}
+.boton:hover{background:#00694A}
+
+.portada{position:relative;height:100svh;min-height:600px;padding:calc(var(--barra) + 3vh) var(--m) clamp(28px,5vh,56px);display:flex;flex-direction:column;justify-content:space-between}
+.lema{position:relative;z-index:2;max-width:min(44vw,640px)}
+.lema h1{font-size:clamp(2.7rem,5.4vw,5.6rem)}
+.lema p{margin:1.4rem 0 1.8rem;max-width:34em;font-size:clamp(1.05rem,1.3vw,1.25rem)}
+.portada .palabra{width:62%}
+.palabra svg{display:block;width:100%;height:auto;overflow:visible}
+.gl .portada .tilde{visibility:hidden}
+
+.proyectos{position:relative;z-index:2}
+.proyecto{min-height:100vh;padding:var(--barra) var(--m);display:grid;grid-template-columns:minmax(300px,4fr) 7fr;gap:clamp(28px,5vw,88px);align-items:center;scroll-margin:0}
+.ficha h3{font-size:clamp(2.1rem,3.6vw,3.7rem)}
+.ficha p{max-width:32em;margin-top:1.1rem}
+.ficha .tipo{font-weight:620;color:#00694A;margin-top:.7rem}
+.tecs{list-style:none;display:flex;flex-wrap:wrap;gap:.35rem 1.3rem;margin:1.3rem 0 1.8rem;color:var(--hoja);font-size:.98rem}
+.tecs li{display:flex;align-items:baseline;gap:.5rem}
+.tecs li::before,td i{content:"";display:inline-block;width:.42em;height:.72em;background:var(--esmeralda);transform:skewX(-30deg)}
+.pantalla{width:min(100%,calc(72vh*1.6));aspect-ratio:1.6;margin:0 auto}
+.vertical .pantalla{aspect-ratio:.46;height:min(76vh,760px);width:auto}
+.pantalla img{display:block;width:100%;height:100%;object-fit:cover}
+.gl .pantalla img{visibility:hidden}
+
+.tecnologia{position:relative;z-index:3;background:var(--monte);color:#fff;padding:clamp(90px,14vh,170px) var(--m)}
+.tecnologia h2,.nombre h2{font-size:clamp(2.4rem,5vw,5rem)}
+.tecnologia>p{margin-top:1rem;color:#B9D3CB}
+table{width:100%;border-collapse:collapse;margin-top:3rem;table-layout:fixed}
+thead th{height:190px;vertical-align:bottom;padding:0 0 14px;font-weight:560;font-size:.95rem;text-align:left}
+thead th:first-child{width:21%}
+thead a{display:block;writing-mode:vertical-rl;transform:rotate(180deg);text-decoration:none;line-height:1.15;max-height:185px}
+thead a:hover{text-decoration:underline}
+tbody th{text-align:left;font-weight:560;padding:13px 0}
+tbody tr{border-top:1px solid #1F4E45;transition:background .15s}
+tbody tr:hover{background:#0B4238}
+td{padding:0}
+td i{width:13px;height:24px;background:var(--menta);vertical-align:middle;margin-left:5px}
+.tecnologia dl{display:none}
+
+.tecnologia,.nombre{scroll-margin-top:0}
+.nombre{position:relative;z-index:3;background:#fff;padding:clamp(90px,16vh,190px) var(--m);display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,6vw,110px)}
+.nombre p{font-size:clamp(1.1rem,1.45vw,1.35rem);max-width:34em}
+.nombre p+p{margin-top:1.3em}
+footer{position:relative;z-index:3;background:var(--esmeralda);padding:clamp(60px,12vh,130px) var(--m) 34px;display:grid;grid-template-columns:1fr auto;gap:36px;font-weight:600}
+footer .palabra{grid-column:1/-1}
+
+@media (max-width:860px){
+  :root{--barra:60px}
+  .barra nav{display:none}
+  .lema{max-width:none}
+  .lema h1{font-size:clamp(2.5rem,11.5vw,4.4rem)}
+  .lema p{margin:1rem 0 1.2rem}
+  .portada .palabra{width:52%}
+  .proyecto{grid-template-columns:minmax(0,1fr);align-content:center;gap:26px;min-height:100svh;padding-bottom:36px}
+  .escena{order:-1}
+  .vertical .pantalla{height:46svh}
+  .ficha p{margin-top:.8rem}
+  .tecs{margin:1rem 0 1.3rem}
+  table,.tecnologia>p{display:none}
+  .tecnologia dl{display:block;margin-top:2.2rem}
+  .tecnologia dl div{border-top:1px solid #1F4E45;padding:16px 0}
+  dt{font-weight:640;font-size:1.15rem}
+  dd{color:#B9D3CB;margin-top:4px}
+  .nombre{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}

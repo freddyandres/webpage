@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bacanía: tecnología con acento</title>
+  <meta name="description" content="Apps, sitios y mundos 3D hechos en Colombia con ayuda de la inteligencia artificial para mejorarle la vida a la gente.">
+  <meta name="theme-color" content="#E7EFEC">
+  <link rel="canonical" href="https://bacania.com/">
+  <link rel="alternate" hreflang="es" href="https://bacania.com/"><link rel="alternate" hreflang="en" href="https://bacania.com/en/"><link rel="alternate" hreflang="x-default" href="https://bacania.com/">
+  <meta property="og:type" content="website"><meta property="og:url" content="https://bacania.com/">
+  <meta property="og:title" content="Bacanía: tecnología con acento"><meta property="og:description" content="Apps, sitios y mundos 3D hechos en Colombia con ayuda de la inteligencia artificial para mejorarle la vida a la gente.">
+  <meta property="og:image" content="https://bacania.com/marca/og-es.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/marca/icono.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/marca/icono-180.png">
+  <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/estilos.css?v=cad0561d">
+  <script src="/bacania.js?v=4a48f76f" defer></script>
+</head>
+<body>
+  <a class="saltar" href="#proyectos">Saltar al contenido</a>
+  <canvas id="prisma" aria-hidden="true"></canvas>
+  <header class="barra">
+    <a class="simbolo" href="#inicio" aria-label="Bacanía"><svg xmlns="http://www.w3.org/2000/svg" viewBox="170 74 192 364" aria-hidden="true"><path fill="currentColor" d="M176 236h104v196H176z"/><path fill="#00A36C" d="M176 204L252 80H356L280 204z"/></svg></a>
+    <nav><a href="#proyectos">Proyectos</a><a href="#tecnologia">Tecnología</a><a href="#nombre">El nombre</a></nav>
+    <div class="ajustes"><button id="sonido" type="button" data-on="Activar sonido" data-off="Silenciar" hidden>Activar sonido</button><a href="/en/" hreflang="en" lang="en">English</a></div>
+  </header>
+  <main>
+    <section class="portada" id="inicio">
+      <div class="lema">
+        <h1>Tecnología con acento</h1>
+        <p>Apps, sitios y mundos 3D hechos en Colombia, con ayuda de la inteligencia artificial, para mejorarle la vida a la gente en cualquier parte.</p>
+        <a class="boton" href="#proyectos">Ver los proyectos</a>
+      </div>
+      <div class="palabra"><svg xmlns="http://www.w3.org/2000/svg" viewBox="60 -160 4183 932" role="img" aria-label="bacanía"><path fill="currentColor" d="M401 772Q346 772 299 751Q252 730 221 684H213L200 760H64V36H231V291H238Q257 267 283 252Q309 236 340 228Q372 221 405 221Q475 221 528 251Q581 280 611 341Q641 402 641 496Q641 590 611 651Q581 713 528 742Q474 772 401 772ZM351 643Q393 643 420 627Q446 612 459 582Q472 552 472 510V484Q472 441 459 412Q446 382 420 366Q393 350 351 350Q321 350 298 360Q275 370 260 388Q245 406 237 432Q230 458 230 489V505Q230 547 243 578Q256 609 283 626Q310 643 351 643ZM900 772Q861 772 826 765Q790 758 762 742Q734 725 718 696Q702 666 702 621Q702 561 730 525Q758 489 811 470Q863 451 935 445Q1008 438 1096 438V410Q1096 385 1085 368Q1074 351 1051 342Q1028 334 992 334Q962 334 938 340Q915 346 901 357Q888 368 888 385V394H722Q721 390 721 386Q721 382 721 377Q721 330 753 295Q785 260 847 240Q908 221 997 221Q1080 221 1139 239Q1199 256 1231 294Q1263 332 1263 393V615Q1263 632 1272 643Q1281 653 1297 653H1338V754Q1326 759 1300 766Q1274 772 1241 772Q1202 772 1175 763Q1148 754 1133 737Q1118 721 1112 700H1104Q1082 721 1052 738Q1021 754 984 763Q946 772 900 772ZM954 659Q979 659 1004 652Q1029 646 1050 633Q1071 621 1084 603Q1096 585 1096 561V529Q1022 529 971 537Q921 545 895 562Q869 579 869 606Q869 626 881 637Q892 649 912 654Q931 659 954 659ZM1668 772Q1574 772 1507 742Q1440 712 1404 650Q1368 589 1368 496Q1368 403 1404 342Q1440 281 1507 251Q1574 221 1668 221Q1729 221 1781 234Q1833 247 1872 274Q1910 302 1932 343Q1953 384 1953 439H1786Q1786 407 1772 385Q1757 363 1730 351Q1704 340 1667 340Q1623 340 1594 357Q1566 374 1552 405Q1538 437 1538 482V511Q1538 556 1552 587Q1566 619 1596 636Q1626 653 1672 653Q1709 653 1736 641Q1763 629 1778 607Q1793 584 1793 553H1953Q1953 608 1932 649Q1910 691 1872 718Q1833 745 1781 758Q1729 772 1668 772ZM2215 772Q2176 772 2141 765Q2105 758 2077 742Q2049 725 2033 696Q2017 666 2017 621Q2017 561 2045 525Q2073 489 2126 470Q2178 451 2250 445Q2323 438 2411 438V410Q2411 385 2400 368Q2389 351 2366 342Q2343 334 2307 334Q2277 334 2253 340Q2230 346 2216 357Q2203 368 2203 385V394H2037Q2036 390 2036 386Q2036 382 2036 377Q2036 330 2068 295Q2100 260 2162 240Q2223 221 2312 221Q2395 221 2454 239Q2514 256 2546 294Q2578 332 2578 393V615Q2578 632 2587 643Q2596 653 2612 653H2653V754Q2641 759 2615 766Q2589 772 2556 772Q2517 772 2490 763Q2463 754 2448 737Q2433 721 2427 700H2419Q2397 721 2367 738Q2336 754 2299 763Q2261 772 2215 772ZM2269 659Q2294 659 2319 652Q2344 646 2365 633Q2386 621 2399 603Q2411 585 2411 561V529Q2337 529 2286 537Q2236 545 2210 562Q2184 579 2184 606Q2184 626 2196 637Q2207 649 2227 654Q2246 659 2269 659ZM2706 760V233H2843L2854 313H2862Q2885 282 2915 261Q2946 241 2982 231Q3018 221 3057 221Q3121 221 3165 243Q3209 265 3232 310Q3255 354 3255 423V760H3088V447Q3088 422 3081 404Q3075 386 3063 374Q3051 362 3033 356Q3015 351 2992 351Q2958 351 2931 365Q2904 380 2889 406Q2873 432 2873 465V760ZM3366 760V233H3533V760ZM3816 772Q3777 772 3742 765Q3706 758 3678 742Q3650 725 3634 696Q3618 666 3618 621Q3618 561 3646 525Q3674 489 3727 470Q3779 451 3851 445Q3924 438 4012 438V410Q4012 385 4001 368Q3990 351 3967 342Q3944 334 3908 334Q3878 334 3854 340Q3831 346 3817 357Q3804 368 3804 385V394H3638Q3637 390 3637 386Q3637 382 3637 377Q3637 330 3669 295Q3701 260 3763 240Q3824 221 3913 221Q3996 221 4055 239Q4115 256 4147 294Q4179 332 4179 393V615Q4179 632 4188 643Q4197 653 4213 653H4254V754Q4242 759 4216 766Q4190 772 4157 772Q4118 772 4091 763Q4064 754 4049 737Q4034 721 4028 700H4020Q3998 721 3968 738Q3937 754 3900 763Q3862 772 3816 772ZM3870 659Q3895 659 3920 652Q3945 646 3966 633Q3987 621 4000 603Q4012 585 4012 561V529Q3938 529 3887 537Q3837 545 3811 562Q3785 579 3785 606Q3785 626 3797 637Q3808 649 3828 654Q3847 659 3870 659Z"/><path class="tilde" fill="#00A36C" d="M3366 170L3556 -160H3723L3533 170Z"/></svg></div>
+    </section>
+    <section class="proyectos" id="proyectos" aria-labelledby="t-proyectos">
+      <h2 class="oculto" id="t-proyectos">Proyectos</h2>
+      <article class="proyecto vertical" id="telefamilia" data-id="telefamilia">
+        <div class="ficha">
+          <h3>Canal Telefamilia</h3>
+          <p class="tipo">App para iOS y Android</p>
+          <p>La señal en vivo de un canal de televisión de Cali, en el bolsillo. También trae programación, videos, noticias y un espacio para pedir oración.</p>
+          <ul class="tecs"><li>Flutter</li><li>Firebase</li><li>Video en vivo</li></ul>
+          <a class="boton" href="https://apps.apple.com/us/app/canal-telefamilia-colombia/id6763825710" target="_blank" rel="noopener">Ver en App Store</a>
+        </div>
+        <div class="escena"><div class="pantalla"><img src="/media/telefamilia.jpg" alt="Pantalla de Canal Telefamilia" width="460" height="1000" ></div></div>
+      </article>
+      <article class="proyecto" id="generales" data-id="generales">
+        <div class="ficha">
+          <h3>Generales de Dios</h3>
+          <p class="tipo">Portal interactivo</p>
+          <p>La vida de 91 hombres y mujeres de fe, contada como un museo: diez salas, mapas, línea del tiempo, audioguía e historias de un minuto.</p>
+          <ul class="tecs"><li>JavaScript</li><li>Voz y audio</li><li>Funciona sin conexión</li></ul>
+          <a class="boton" href="https://generalesdedios.vercel.app" target="_blank" rel="noopener">Abrir el sitio</a>
+        </div>
+        <div class="escena"><div class="pantalla"><img src="/media/generales.jpg" alt="Pantalla de Generales de Dios" width="832" height="520" loading="lazy"></div></div>
+      </article>
+      <article class="proyecto" id="g20" data-id="g20">
+        <div class="ficha">
+          <h3>G20</h3>
+          <p class="tipo">Plataforma para una cooperativa</p>
+          <p>Una cooperativa familiar lleva aquí sus aportes, créditos, inversiones, contabilidad y actas. Cada socio entra con su cuenta y ve lo suyo.</p>
+          <ul class="tecs"><li>React</li><li>TypeScript</li><li>Supabase</li></ul>
+          <a class="boton" href="https://g20-app.vercel.app" target="_blank" rel="noopener">Abrir el sitio</a>
+        </div>
+        <div class="escena"><div class="pantalla"><img src="/media/g20.jpg" alt="Pantalla de G20" width="832" height="520" loading="lazy"></div></div>
+      </article>
+      <article class="proyecto" id="samsy" data-id="samsy">
+        <div class="ficha">
+          <h3>Samsy World</h3>
+          <p class="tipo">Mundo 3D para explorar</p>
+          <p>Un universo que se recorre desde el navegador, sin instalar nada: personaje propio, colecciones, campeonatos y 365 desafíos.</p>
+          <ul class="tecs"><li>JavaScript</li><li>3D en el navegador</li><li>Voz y audio</li></ul>
+          <a class="boton" href="https://samsy-world.vercel.app" target="_blank" rel="noopener">Abrir el sitio</a>
+        </div>
+        <div class="escena"><div class="pantalla"><img src="/media/samsy.jpg" alt="Pantalla de Samsy World" width="832" height="520" loading="lazy"></div></div>
+      </article>
+      <article class="proyecto" id="academia" data-id="academia">
+        <div class="ficha">
+          <h3>Academia de Fotografía</h3>
+          <p class="tipo">Curso con simulador</p>
+          <p>Una cámara completa en la pantalla para aprender a disparar sin tener una. Diez módulos, misiones, examen y certificado.</p>
+          <ul class="tecs"><li>JavaScript</li><li>Voz y audio</li></ul>
+          <a class="boton" href="https://academiafotografia.vercel.app" target="_blank" rel="noopener">Abrir el sitio</a>
+        </div>
+        <div class="escena"><div class="pantalla"><img src="/media/academia.jpg" alt="Pantalla de Academia de Fotografía" width="832" height="520" loading="lazy"></div></div>
+      </article>
+      <article class="proyecto" id="goldy" data-id="goldy">
+        <div class="ficha">
+          <h3>El mundo de Goldy</h3>
+          <p class="tipo">Juegos para el navegador</p>
+          <p>Diez juegos con un tigre de peluche: carreras, tanques, ajedrez, islas en 3D y salas para jugar en línea.</p>
+          <ul class="tecs"><li>JavaScript</li><li>3D en el navegador</li><li>Supabase</li><li>Voz y audio</li><li>Sonido creado con IA</li></ul>
+          <a class="boton" href="https://goldy-juegos.vercel.app" target="_blank" rel="noopener">Abrir el sitio</a>
+        </div>
+        <div class="escena"><div class="pantalla"><img src="/media/goldy.jpg" alt="Pantalla de El mundo de Goldy" width="832" height="520" loading="lazy"></div></div>
+      </article>
+      <article class="proyecto" id="biosim" data-id="biosim">
+        <div class="ficha">
+          <h3>BioSim</h3>
+          <p class="tipo">Simulación educativa en 3D</p>
+          <p>Seis biomas del planeta para caminar en primera persona. Al tocar una planta o un animal, cuenta quién es; las misiones ponen a prueba lo aprendido.</p>
+          <ul class="tecs"><li>React</li><li>TypeScript</li><li>3D en el navegador</li><li>Voz y audio</li></ul>
+          
+        </div>
+        <div class="escena"><div class="pantalla"><img src="/media/biosim.jpg" alt="Pantalla de BioSim" width="832" height="520" loading="lazy"></div></div>
+      </article>
+      <article class="proyecto" id="micuadra" data-id="micuadra">
+        <div class="ficha">
+          <h3>MiCuadra</h3>
+          <p class="tipo">Red de barrio, en desarrollo</p>
+          <p>La vitrina digital de un barrio: promociones de las tiendas de la cuadra y servicios recomendados por los propios vecinos.</p>
+          <ul class="tecs"><li>React</li><li>TypeScript</li><li>Supabase</li></ul>
+          <a class="boton" href="https://micuadra.vercel.app" target="_blank" rel="noopener">Abrir el sitio</a>
+        </div>
+        <div class="escena"><div class="pantalla"><img src="/media/micuadra.jpg" alt="Pantalla de MiCuadra" width="832" height="520" loading="lazy"></div></div>
+      </article>
+      <article class="proyecto" id="patita" data-id="patita">
+        <div class="ficha">
+          <h3>Unidos por una Patita</h3>
+          <p class="tipo">Sitio y panel para una feria solidaria</p>
+          <p>Inscripciones, puestos y pagos de una feria de emprendimientos que ayuda a los animales. Los organizadores manejan todo desde su panel.</p>
+          <ul class="tecs"><li>JavaScript</li><li>Node.js</li><li>Supabase</li></ul>
+          <a class="boton" href="https://unidos-por-una-patita.vercel.app" target="_blank" rel="noopener">Abrir el sitio</a>
+        </div>
+        <div class="escena"><div class="pantalla"><img src="/media/patita.jpg" alt="Pantalla de Unidos por una Patita" width="832" height="520" loading="lazy"></div></div>
+      </article>
+      <article class="proyecto" id="discipulo" data-id="discipulo">
+        <div class="ficha">
+          <h3>El Camino del Discípulo</h3>
+          <p class="tipo">Lanzamiento de un libro</p>
+          <p>La casa en internet del libro del pastor Nilson Obonaga, con tráiler, presentación narrada y compra directa en Amazon.</p>
+          <ul class="tecs"><li>JavaScript</li><li>Voz y audio</li></ul>
+          <a class="boton" href="https://elcaminodeldiscipulo.vercel.app" target="_blank" rel="noopener">Abrir el sitio</a>
+        </div>
+        <div class="escena"><div class="pantalla"><img src="/media/discipulo.jpg" alt="Pantalla de El Camino del Discípulo" width="832" height="520" loading="lazy"></div></div>
+      </article>
+    </section>
+    <section class="tecnologia" id="tecnologia">
+      <h2>Con qué está hecho</h2>
+      <p>Cada tilde marca una tecnología usada en ese proyecto.</p>
+      <table><thead><tr><th scope="col"><span class="oculto">Tecnología</span></th><th scope="col"><a href="#telefamilia">Canal Telefamilia</a></th><th scope="col"><a href="#generales">Generales de Dios</a></th><th scope="col"><a href="#g20">G20</a></th><th scope="col"><a href="#samsy">Samsy World</a></th><th scope="col"><a href="#academia">Academia de Fotografía</a></th><th scope="col"><a href="#goldy">El mundo de Goldy</a></th><th scope="col"><a href="#biosim">BioSim</a></th><th scope="col"><a href="#micuadra">MiCuadra</a></th><th scope="col"><a href="#patita">Unidos por una Patita</a></th><th scope="col"><a href="#discipulo">El Camino del Discípulo</a></th></tr></thead><tbody><tr><th scope="row">Flutter</th><td><i></i><span class="oculto">Sí</span></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><th scope="row">Firebase</th><td><i></i><span class="oculto">Sí</span></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><th scope="row">Video en vivo</th><td><i></i><span class="oculto">Sí</span></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><th scope="row">React</th><td></td><td></td><td><i></i><span class="oculto">Sí</span></td><td></td><td></td><td></td><td><i></i><span class="oculto">Sí</span></td><td><i></i><span class="oculto">Sí</span></td><td></td><td></td></tr><tr><th scope="row">TypeScript</th><td></td><td></td><td><i></i><span class="oculto">Sí</span></td><td></td><td></td><td></td><td><i></i><span class="oculto">Sí</span></td><td><i></i><span class="oculto">Sí</span></td><td></td><td></td></tr><tr><th scope="row">JavaScript</th><td></td><td><i></i><span class="oculto">Sí</span></td><td></td><td><i></i><span class="oculto">Sí</span></td><td><i></i><span class="oculto">Sí</span></td><td><i></i><span class="oculto">Sí</span></td><td></td><td></td><td><i></i><span class="oculto">Sí</span></td><td><i></i><span class="oculto">Sí</span></td></tr><tr><th scope="row">Node.js</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td><i></i><span class="oculto">Sí</span></td><td></td></tr><tr><th scope="row">Supabase</th><td></td><td></td><td><i></i><span class="oculto">Sí</span></td><td></td><td></td><td><i></i><span class="oculto">Sí</span></td><td></td><td><i></i><span class="oculto">Sí</span></td><td><i></i><span class="oculto">Sí</span></td><td></td></tr><tr><th scope="row">3D en el navegador</th><td></td><td></td><td></td><td><i></i><span class="oculto">Sí</span></td><td></td><td><i></i><span class="oculto">Sí</span></td><td><i></i><span class="oculto">Sí</span></td><td></td><td></td><td></td></tr><tr><th scope="row">Voz y audio</th><td></td><td><i></i><span class="oculto">Sí</span></td><td></td><td><i></i><span class="oculto">Sí</span></td><td><i></i><span class="oculto">Sí</span></td><td><i></i><span class="oculto">Sí</span></td><td><i></i><span class="oculto">Sí</span></td><td></td><td></td><td><i></i><span class="oculto">Sí</span></td></tr><tr><th scope="row">Sonido creado con IA</th><td></td><td></td><td></td><td></td><td></td><td><i></i><span class="oculto">Sí</span></td><td></td><td></td><td></td><td></td></tr><tr><th scope="row">Funciona sin conexión</th><td></td><td><i></i><span class="oculto">Sí</span></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></tbody></table>
+      <dl><div><dt>Flutter</dt><dd><a href="#telefamilia">Canal Telefamilia</a></dd></div><div><dt>Firebase</dt><dd><a href="#telefamilia">Canal Telefamilia</a></dd></div><div><dt>Video en vivo</dt><dd><a href="#telefamilia">Canal Telefamilia</a></dd></div><div><dt>React</dt><dd><a href="#g20">G20</a>, <a href="#biosim">BioSim</a>, <a href="#micuadra">MiCuadra</a></dd></div><div><dt>TypeScript</dt><dd><a href="#g20">G20</a>, <a href="#biosim">BioSim</a>, <a href="#micuadra">MiCuadra</a></dd></div><div><dt>JavaScript</dt><dd><a href="#generales">Generales de Dios</a>, <a href="#samsy">Samsy World</a>, <a href="#academia">Academia de Fotografía</a>, <a href="#goldy">El mundo de Goldy</a>, <a href="#patita">Unidos por una Patita</a>, <a href="#discipulo">El Camino del Discípulo</a></dd></div><div><dt>Node.js</dt><dd><a href="#patita">Unidos por una Patita</a></dd></div><div><dt>Supabase</dt><dd><a href="#g20">G20</a>, <a href="#goldy">El mundo de Goldy</a>, <a href="#micuadra">MiCuadra</a>, <a href="#patita">Unidos por una Patita</a></dd></div><div><dt>3D en el navegador</dt><dd><a href="#samsy">Samsy World</a>, <a href="#goldy">El mundo de Goldy</a>, <a href="#biosim">BioSim</a></dd></div><div><dt>Voz y audio</dt><dd><a href="#generales">Generales de Dios</a>, <a href="#samsy">Samsy World</a>, <a href="#academia">Academia de Fotografía</a>, <a href="#goldy">El mundo de Goldy</a>, <a href="#biosim">BioSim</a>, <a href="#discipulo">El Camino del Discípulo</a></dd></div><div><dt>Sonido creado con IA</dt><dd><a href="#goldy">El mundo de Goldy</a></dd></div><div><dt>Funciona sin conexión</dt><dd><a href="#generales">Generales de Dios</a></dd></div></dl>
+    </section>
+    <section class="nombre" id="nombre">
+      <h2>Bacán es muy bueno</h2>
+      <div><p>La palabra llegó del genovés baccan, «patrón», y en buena parte de América Latina terminó nombrando lo que está muy bien hecho. Bacanía es esa cualidad.</p><p>En bacania.com la tilde se pierde. Por eso el logo la pone en primer plano: es el acento con el que hablamos y el golpe de voz que dice dónde está lo importante.</p></div>
+    </section>
+  </main>
+  <footer>
+    <div class="palabra"><svg xmlns="http://www.w3.org/2000/svg" viewBox="60 -160 4183 932" role="img" aria-label="bacanía"><path fill="#06312A" d="M401 772Q346 772 299 751Q252 730 221 684H213L200 760H64V36H231V291H238Q257 267 283 252Q309 236 340 228Q372 221 405 221Q475 221 528 251Q581 280 611 341Q641 402 641 496Q641 590 611 651Q581 713 528 742Q474 772 401 772ZM351 643Q393 643 420 627Q446 612 459 582Q472 552 472 510V484Q472 441 459 412Q446 382 420 366Q393 350 351 350Q321 350 298 360Q275 370 260 388Q245 406 237 432Q230 458 230 489V505Q230 547 243 578Q256 609 283 626Q310 643 351 643ZM900 772Q861 772 826 765Q790 758 762 742Q734 725 718 696Q702 666 702 621Q702 561 730 525Q758 489 811 470Q863 451 935 445Q1008 438 1096 438V410Q1096 385 1085 368Q1074 351 1051 342Q1028 334 992 334Q962 334 938 340Q915 346 901 357Q888 368 888 385V394H722Q721 390 721 386Q721 382 721 377Q721 330 753 295Q785 260 847 240Q908 221 997 221Q1080 221 1139 239Q1199 256 1231 294Q1263 332 1263 393V615Q1263 632 1272 643Q1281 653 1297 653H1338V754Q1326 759 1300 766Q1274 772 1241 772Q1202 772 1175 763Q1148 754 1133 737Q1118 721 1112 700H1104Q1082 721 1052 738Q1021 754 984 763Q946 772 900 772ZM954 659Q979 659 1004 652Q1029 646 1050 633Q1071 621 1084 603Q1096 585 1096 561V529Q1022 529 971 537Q921 545 895 562Q869 579 869 606Q869 626 881 637Q892 649 912 654Q931 659 954 659ZM1668 772Q1574 772 1507 742Q1440 712 1404 650Q1368 589 1368 496Q1368 403 1404 342Q1440 281 1507 251Q1574 221 1668 221Q1729 221 1781 234Q1833 247 1872 274Q1910 302 1932 343Q1953 384 1953 439H1786Q1786 407 1772 385Q1757 363 1730 351Q1704 340 1667 340Q1623 340 1594 357Q1566 374 1552 405Q1538 437 1538 482V511Q1538 556 1552 587Q1566 619 1596 636Q1626 653 1672 653Q1709 653 1736 641Q1763 629 1778 607Q1793 584 1793 553H1953Q1953 608 1932 649Q1910 691 1872 718Q1833 745 1781 758Q1729 772 1668 772ZM2215 772Q2176 772 2141 765Q2105 758 2077 742Q2049 725 2033 696Q2017 666 2017 621Q2017 561 2045 525Q2073 489 2126 470Q2178 451 2250 445Q2323 438 2411 438V410Q2411 385 2400 368Q2389 351 2366 342Q2343 334 2307 334Q2277 334 2253 340Q2230 346 2216 357Q2203 368 2203 385V394H2037Q2036 390 2036 386Q2036 382 2036 377Q2036 330 2068 295Q2100 260 2162 240Q2223 221 2312 221Q2395 221 2454 239Q2514 256 2546 294Q2578 332 2578 393V615Q2578 632 2587 643Q2596 653 2612 653H2653V754Q2641 759 2615 766Q2589 772 2556 772Q2517 772 2490 763Q2463 754 2448 737Q2433 721 2427 700H2419Q2397 721 2367 738Q2336 754 2299 763Q2261 772 2215 772ZM2269 659Q2294 659 2319 652Q2344 646 2365 633Q2386 621 2399 603Q2411 585 2411 561V529Q2337 529 2286 537Q2236 545 2210 562Q2184 579 2184 606Q2184 626 2196 637Q2207 649 2227 654Q2246 659 2269 659ZM2706 760V233H2843L2854 313H2862Q2885 282 2915 261Q2946 241 2982 231Q3018 221 3057 221Q3121 221 3165 243Q3209 265 3232 310Q3255 354 3255 423V760H3088V447Q3088 422 3081 404Q3075 386 3063 374Q3051 362 3033 356Q3015 351 2992 351Q2958 351 2931 365Q2904 380 2889 406Q2873 432 2873 465V760ZM3366 760V233H3533V760ZM3816 772Q3777 772 3742 765Q3706 758 3678 742Q3650 725 3634 696Q3618 666 3618 621Q3618 561 3646 525Q3674 489 3727 470Q3779 451 3851 445Q3924 438 4012 438V410Q4012 385 4001 368Q3990 351 3967 342Q3944 334 3908 334Q3878 334 3854 340Q3831 346 3817 357Q3804 368 3804 385V394H3638Q3637 390 3637 386Q3637 382 3637 377Q3637 330 3669 295Q3701 260 3763 240Q3824 221 3913 221Q3996 221 4055 239Q4115 256 4147 294Q4179 332 4179 393V615Q4179 632 4188 643Q4197 653 4213 653H4254V754Q4242 759 4216 766Q4190 772 4157 772Q4118 772 4091 763Q4064 754 4049 737Q4034 721 4028 700H4020Q3998 721 3968 738Q3937 754 3900 763Q3862 772 3816 772ZM3870 659Q3895 659 3920 652Q3945 646 3966 633Q3987 621 4000 603Q4012 585 4012 561V529Q3938 529 3887 537Q3837 545 3811 562Q3785 579 3785 606Q3785 626 3797 637Q3808 649 3828 654Q3847 659 3870 659Z"/><path class="tilde" fill="#FFFFFF" d="M3366 170L3556 -160H3723L3533 170Z"/></svg></div>
+    <p>Hecho en Colombia para el mundo.</p><a href="#inicio">Volver arriba</a>
+  </footer>
+</body>
+</html>

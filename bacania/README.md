@@ -1,0 +1,13 @@
+# Bacanía · bacania.com
+
+Portal que reúne los proyectos, en español (`/`) e inglés (`/en/`). Es un sitio estático, sin dependencias.
+
+- `contenido.mjs`: todos los textos, proyectos y tecnologías. Es lo único que se edita para agregar un proyecto.
+- `build.mjs`: genera las dos páginas y el logo. Ejecuta `node bacania/build.mjs` después de cambiar textos, estilos o código.
+- `public/`: lo que se publica. `bacania.js` dibuja la tilde en 3D con WebGL; sin WebGL se ven las imágenes.
+- `public/marca/`: logo (`bacania.svg`, `bacania-claro.svg`), símbolo e íconos.
+- `public/media/`: por proyecto, un `.jpg`, un `.mp4` y un `.webm` de unos 6 segundos sin sonido (832 × 520, o 460 × 1000 si es una app vertical).
+
+## Publicar
+
+Proyecto de Vercel aparte, con *Root Directory* `bacania`. No comparte nada con «Unidos por una Patita», que usa la raíz del repositorio.
