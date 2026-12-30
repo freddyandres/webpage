@@ -8,7 +8,7 @@ Portal que reúne los proyectos, en español (`/`) e inglés (`/en/`). Es un sit
 - `public/`: lo que se publica. `bacania.js` dibuja la tilde en 3D con WebGL; sin WebGL se ven las imágenes.
 - El logo une **bacán** e **IA**: «bacan» en un color y «ía» en otro (blanco y amarillo `#FFC21F` sobre turquí `#0D1C5E`; turquí y azul vivo `#2456F5` sobre fondos claros). Al entrar, la tilde salta de la a a la í.
 - Los textos empiezan por el porqué: en `contenido.mjs`, `porque` es la necesidad que resuelve el proyecto, `texto` cuenta cómo y `tec` va al final.
-- El fondo (`#luz`) son hojas de luz con la inclinación de la tilde, en el `tono` de cada proyecto. Sin WebGL queda un degradado fijo.
+- El fondo (`#luz`) son ondas de luz en el `tono` de cada proyecto. Sin WebGL queda un degradado fijo.
 - `public/marca/`: logo (`bacania.svg`, `bacania-claro.svg`), símbolo e íconos.
 - `public/media/`: por proyecto, un `.jpg`, un `.mp4` y un `.webm` de unos 6 segundos sin sonido (1536 × 960 o 1120 × 700, y 690 × 1500 si es una app vertical).
 
