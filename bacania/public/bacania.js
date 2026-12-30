@@ -7,10 +7,24 @@
   let activo = -1;
   raiz.classList.add('js');
 
+  // ---- el logo: «bacán» lleva la tilde en la a; cuando llega «ía», salta a la í y toma su color
+  const saltar = svg => {
+    const paso = (x, a, b) => Math.min(1, Math.max(0, (x - a) / (b - a))), onda = x => Math.sin(Math.PI * x), T = 2350, cuadros = [];
+    for (let i = 0; i <= 60; i++) {
+      const t = i / 60 * T, sube = 1 - Math.pow(1 - paso(t, 150, 1000), 5), j = paso(t, 1420, 2060), e = j < .5 ? 2 * j * j : 1 - 2 * (1 - j) * (1 - j), c = paso(j, .35, .65);
+      cuadros.push({ transform: `translate(${-1130 * (1 - e)}px,${1100 * (1 - sube) - 2480 * j * (1 - j) + 60 * onda(paso(t, 2060, T))}px) rotate(${-16 * Math.sin(j * Math.PI * 2)}deg) scaleY(${1 - .24 * onda(paso(t, 1150, 1440))})`, fill: `rgb(255,${255 - 61 * c},${255 - 224 * c})` });
+    }
+    const listo = () => svg.classList.add('puesta');
+    return $('.tilde', svg).animate(cuadros, { duration: T, fill: 'backwards' }).finished.then(listo, listo);
+  };
+
   // ---- textos: entran una sola vez, cuando se ven
-  const ver = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visto'); ver.unobserve(e.target); } }), { rootMargin: '0px 0px -22% 0px' });
+  const ver = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visto'); ver.unobserve(e.target); if (e.target.tagName === 'FOOTER' && !quieto) saltar($('.palabra svg', e.target)); } }), { rootMargin: '0px 0px -22% 0px' });
   $$('.ficha, .tecnologia, .nombre, footer').forEach(e => ver.observe(e));
-  requestAnimationFrame(() => requestAnimationFrame(() => raiz.classList.add('lista')));
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    raiz.classList.add('lista'); const llega = () => raiz.classList.add('salto');
+    quieto ? llega() : saltar($('.portada .palabra svg')).then(llega);
+  }));
 
   // ---- barra: se guarda al bajar y vuelve al subir
   const barra = $('.barra'), portada = $('.portada'), proyectos = $('.proyectos'), oscura = $('.tecnologia'), nombre = $('.nombre'), indice = $('.indice'), marcas = $$('a', indice);
@@ -63,12 +77,12 @@
       float w=1.-v.z/1800.; gl_Position=vec4((v.xy+centro*w)*2./vista,-v.z/3000.*w,w);
     }`));
   gl.attachShader(pr, compilar(gl.FRAGMENT_SHADER, `
-    precision highp float; varying vec3 vn,vv; varying vec2 uv,vp; uniform sampler2D ta,tb; uniform vec2 ra,rb,vista; uniform vec3 tam; uniform float mezcla,modo,sesgo,aura,blanco,fuerza;
+    precision highp float; const vec3 SOL=vec3(1.,.761,.122),TURQUI=vec3(.051,.110,.369); varying vec3 vn,vv; varying vec2 uv,vp; uniform sampler2D ta,tb; uniform vec2 ra,rb,vista; uniform vec3 tam; uniform float mezcla,modo,sesgo,aura,liso,fuerza;
     vec2 encaje(vec2 u,vec2 r){ float q=(tam.x+abs(sesgo)*tam.y)/tam.y, k=r.x/r.y; vec2 e=k>q?vec2(q/k,1.):vec2(1.,k/q); return (u-.5)*e+.5; }
     vec3 cubrir(sampler2D t,vec2 r,vec2 u){ return texture2D(t,encaje(u,r)).rgb; }
-    // un estudio de fotografía inventado: cielo azul y dos luces largas
+    // un estudio de fotografía inventado: fondo turquí, piso dorado y dos luces largas
     vec3 estudio(vec3 r){
-      vec3 c=mix(vec3(.02,.04,.26),vec3(.30,.47,1.),smoothstep(-.7,.9,r.y));
+      vec3 c=mix(TURQUI*.6,mix(SOL,TURQUI,.35),smoothstep(-.7,.9,r.y));
       c+=vec3(.95,.98,1.)*smoothstep(.12,.0,abs(r.x*.8+r.y*.6-.42))*.9;
       c+=vec3(.55,.70,1.)*smoothstep(.06,.0,abs(r.x*.8+r.y*.6+.25))*.6;
       return c;
@@ -89,19 +103,19 @@
         col=mix(col,E,(.035+.5*F));
         vec2 borde=(.5-abs(vp))*tam.xy; float b=min(borde.x,borde.y);
         float bisel=1.-smoothstep(1.5,3.2,b);
-        col=mix(col,mix(vec3(.42,.6,1.),vec3(1.),smoothstep(-.4,.5,vp.y-vp.x*.6)),bisel*.9);
-        col=mix(col,vec3(1.),blanco);
+        col=mix(col,mix(SOL,vec3(1.),smoothstep(-.4,.5,vp.y-vp.x*.6)),bisel*.9);
+        col=mix(col,SOL,liso);
       } else {
         vec2 l=abs(N.x)>abs(N.y)?vec2(vp.y,0.):vec2(vp.x,0.);
-        col=estudio(normalize(R+vec3(l.x*.7,l.x*.5,0.)))*.95; col=mix(col,vec3(.8,.88,1.),F*.35);
-        col=mix(col,mix(vec3(.55,.68,1.),vec3(1.),step(.5,N.y)),blanco);
+        col=estudio(normalize(R+vec3(l.x*.7,l.x*.5,0.)))*.95; col=mix(col,SOL*(.72+.4*dot(col,vec3(.3,.6,.1))),.8);
+        col=mix(col,SOL*mix(.74,1.,step(.5,N.y)),liso);
       }
       gl_FragColor=vec4(col,1.);
     }`));
   gl.linkProgram(pr);
   if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { console.warn(gl.getProgramInfoLog(pr)); return; }
   gl.useProgram(pr);
-  const U = Object.fromEntries(['vista', 'centro', 'giro', 'tam', 'sesgo', 'ta', 'tb', 'ra', 'rb', 'mezcla', 'modo', 'aura', 'blanco', 'fuerza'].map(k => [k, gl.getUniformLocation(pr, k)]));
+  const U = Object.fromEntries(['vista', 'centro', 'giro', 'tam', 'sesgo', 'ta', 'tb', 'ra', 'rb', 'mezcla', 'modo', 'aura', 'liso', 'fuerza'].map(k => [k, gl.getUniformLocation(pr, k)]));
   // caja unidad: primero la cara del frente y luego las demás
   const d = [];
   [[0, 0, 1], [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, -1]].forEach(n => {
@@ -163,11 +177,11 @@
 
   // ---- cuadro
   const suave = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t;
-  const frena = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 4), AZUL = [20, 51, 255];
+  const frena = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 4), AZUL = [13, 28, 94];
   const CICLO = [3, 5, 1, 4, 2].filter(i => P[i]); let raton = [0, 0], suaveR = [0, 0], cicloT = 0, previo = 0, pedido = 0, ys = scrollY, ent = quieto || scrollY > innerHeight * .3 ? 1 : 0, reloj = 0, tonoAntes = '';
   const pedir = () => { if (!pedido) pedido = requestAnimationFrame(cuadro); };
   const pintar = (o, c, oB, mz) => {
-    gl.uniform2f(U.centro, c.x - A / 2, Al / 2 - c.y); gl.uniform3f(U.tam, c.w, c.h, c.d); gl.uniform1f(U.sesgo, c.s); gl.uniform2f(U.giro, c.gx, c.gy); gl.uniform1f(U.blanco, c.b || 0);
+    gl.uniform2f(U.centro, c.x - A / 2, Al / 2 - c.y); gl.uniform3f(U.tam, c.w, c.h, c.d); gl.uniform1f(U.sesgo, c.s); gl.uniform2f(U.giro, c.gx, c.gy); gl.uniform1f(U.liso, c.b || 0);
     const poner = k => { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, (oB || o)[k]); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, o[k]); };
     gl.uniform2fv(U.ra, o.r); gl.uniform2fv(U.rb, (oB || o).r); gl.uniform1f(U.mezcla, mz || 0);
     if (c.luz > .01) {
@@ -192,7 +206,8 @@
     fondo(real);
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     if (real > fin + 4) { ys = real; P.forEach(o => usar(o, false)); if (activo >= 0) activar(-1); return; }
-    if (ent < 1 && raiz.classList.contains('lista')) { reloj += dt; ent = Math.min(1, Math.max(0, (reloj - 1150) / 1500)); if (real > Al * .3) ent = 1; }
+    if (ent < 1 && real > Al * .3) { ent = 1; raiz.classList.add('salto'); }
+    if (ent < 1 && raiz.classList.contains('salto')) { reloj += dt; ent = Math.min(1, reloj / 1500); }
     for (const i of [0, 1]) suaveR[i] += (raton[i] - suaveR[i]) * (1 - Math.exp(-dt / 160));
     const viaje = suave(.03, .92, y / Math.max(1, chico ? M.p[0].medio : M.p[0].ini)), enUso = new Set();
     // proyectos: se enderezan al llegar, se quedan quietos mientras se leen y salen por la diagonal de la tilde

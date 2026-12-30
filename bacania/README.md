@@ -6,6 +6,7 @@ Portal que reúne los proyectos, en español (`/`) e inglés (`/en/`). Es un sit
 - `letras.py`: dibuja las letras del logo (`logo-trazos.json`).
 - `build.mjs`: genera las dos páginas y el logo. Ejecuta `node bacania/build.mjs` después de cambiar textos, estilos o código.
 - `public/`: lo que se publica. `bacania.js` dibuja la tilde en 3D con WebGL; sin WebGL se ven las imágenes.
+- El logo une **bacán** e **IA**: «bacan» en un color y «ía» en otro (blanco y amarillo `#FFC21F` sobre turquí `#0D1C5E`; turquí y azul vivo `#2456F5` sobre fondos claros). Al entrar, la tilde salta de la a a la í.
 - `public/marca/`: logo (`bacania.svg`, `bacania-claro.svg`), símbolo e íconos.
 - `public/media/`: por proyecto, un `.jpg`, un `.mp4` y un `.webm` de unos 6 segundos sin sonido (1536 × 960 o 1120 × 700, y 690 × 1500 si es una app vertical).
 

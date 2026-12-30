@@ -1,5 +1,5 @@
 @font-face{font-family:Archivo;src:url(/fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
-:root{--azul:#1433FF;--noche:#0A1045;--cielo:#8FB0FF;--hielo:#EAF0FF;--pizarra:#47507F;--m:clamp(20px,4vw,64px);--barra:72px;--fondo:#1433FF;--sale:cubic-bezier(.16,1,.3,1)}
+:root{--azul:#0D1C5E;--noche:#0A1548;--sol:#FFC21F;--vivo:#2456F5;--hielo:#EEF2FC;--pizarra:#47507F;--m:clamp(20px,4vw,64px);--barra:72px;--fondo:#0D1C5E;--sale:cubic-bezier(.16,1,.3,1)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--fondo);color:#fff;font:400 1.0625rem/1.55 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:hidden}
@@ -20,24 +20,27 @@ a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
 .barra.clara{background:#fff;color:var(--noche)}
 .barra a,.barra button{font:inherit;font-weight:560;font-size:.98rem;text-decoration:none;color:inherit;background:none;border:0;padding:12px 0;cursor:pointer}
 .barra a:hover,.barra button:hover{text-decoration:underline;text-decoration-thickness:2px}
-.barra .simbolo{display:block;height:44px;padding:4px 0}
+.barra .simbolo{color:var(--sol);display:block;height:44px;padding:4px 0}
+.barra.clara .simbolo{color:var(--vivo)}
 .barra .simbolo svg{height:36px;display:block}
 .barra nav{display:flex;gap:inherit}
 .ajustes{margin-left:auto;display:flex;gap:inherit}
 
 .boton{display:inline-block;background:#fff;color:var(--noche);font-weight:620;text-decoration:none;padding:17px 28px;position:relative;isolation:isolate;overflow:hidden;transition:color .35s}
-.boton::before{content:"";position:absolute;z-index:-1;inset:0 -20%;background:var(--noche);transform:translateX(-115%) skewX(-30deg);transition:transform .6s var(--sale)}
+.boton::before{content:"";position:absolute;z-index:-1;inset:0 -20%;background:var(--sol);transform:translateX(-115%) skewX(-30deg);transition:transform .6s var(--sale)}
 .boton:hover::before,.boton:focus-visible::before{transform:skewX(-30deg)}
-.boton:hover,.boton:focus-visible{color:#fff}
+.lema .boton{background:var(--sol)}
+.lema .boton::before{background:#fff}
 
 .portada{position:relative;color:#fff;height:100svh;min-height:600px;padding:calc(var(--barra) + 3vh) var(--m) clamp(28px,5vh,56px);display:flex;flex-direction:column;justify-content:space-between}
 .lema{position:relative;z-index:2;max-width:46vw}
 .lema h1{font-size:clamp(2.8rem,6.2vw,7rem)}
 .lema p{margin:1.4rem 0 1.8rem;max-width:34em;font-size:clamp(1.05rem,1.3vw,1.25rem)}
 .portada .palabra{width:62%}
-.palabra{overflow:hidden}
+.palabra{clip-path:inset(-100vh -100vw 0)}
 .palabra svg{display:block;width:100%;height:auto;overflow:visible}
-.gl .portada .tilde{visibility:hidden}
+.tilde{transform-box:fill-box;transform-origin:50% 100%}
+.gl.salto .portada .tilde{visibility:hidden;transition:visibility 0s .2s}
 
 .proyectos{position:relative;z-index:2}
 .proyecto{height:190vh}
@@ -47,7 +50,7 @@ a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
 .ficha .tipo{font-weight:620;margin-top:1rem}
 .tecs{list-style:none;display:flex;flex-wrap:wrap;gap:.35rem 1.3rem;margin:1.3rem 0 1.8rem;font-size:.98rem}
 .tecs li{display:flex;align-items:baseline;gap:.5rem}
-.tecs li::before,td i{content:"";display:inline-block;width:.42em;height:.72em;background:var(--cielo);transform:skewX(-30deg)}
+.tecs li::before,td i{content:"";display:inline-block;width:.42em;height:.72em;background:var(--sol);transform:skewX(-30deg)}
 .pantalla{width:min(100%,calc(74vh*1.6));aspect-ratio:1.6;margin:0 auto}
 .vertical .pantalla{aspect-ratio:.46;height:min(82vh,860px);width:auto}
 .pantalla img{display:block;width:100%;height:100%;object-fit:cover}
@@ -65,13 +68,15 @@ tbody th{text-align:left;font-weight:560;padding:13px 0}
 tbody tr{border-top:1px solid #D5DDF6;transition:background .15s}
 tbody tr:hover{background:var(--hielo)}
 td{padding:0}
-td i{width:13px;height:24px;background:var(--azul);vertical-align:middle;margin-left:5px}
+td i{width:13px;height:24px;background:var(--vivo);vertical-align:middle;margin-left:5px}
 .tecnologia dl{display:none}
 
 .tecnologia,.nombre{scroll-margin-top:0}
 .nombre{position:relative;z-index:3;background:var(--hielo);color:var(--noche);padding:clamp(90px,16vh,190px) var(--m);display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,6vw,110px)}
-.nombre p{font-size:clamp(1.1rem,1.45vw,1.35rem);max-width:34em}
-.nombre p+p{margin-top:1.3em}
+.nombre dl{display:grid;grid-template-columns:auto 1fr;gap:1.7rem clamp(20px,2.6vw,44px);align-items:baseline;font-size:clamp(1.1rem,1.45vw,1.35rem)}
+.nombre dt{font-weight:800;font-stretch:122%;letter-spacing:-.03em;font-size:1.45em}
+.nombre dd{color:inherit;margin:0;max-width:26em}
+.nombre dl>:nth-last-child(-n+2){color:var(--vivo)}
 footer{position:relative;z-index:3;color:#fff;background:var(--azul);padding:clamp(60px,12vh,130px) var(--m) 34px;display:grid;grid-template-columns:1fr auto;gap:36px;font-weight:600}
 footer .palabra{grid-column:1/-1}
 
@@ -92,17 +97,19 @@ footer .palabra{grid-column:1/-1}
   .js .m>span{transform:translateY(130%) skewX(-14deg);transform-origin:0 100%;transition:transform 1.15s var(--sale)}
   .js .m:nth-child(2)>span{transition-delay:.09s}.js .m:nth-child(3)>span{transition-delay:.18s}.js .m:nth-child(n+4)>span{transition-delay:.27s}
   .js.lista .portada .m>span,.js .visto .m>span{transform:none}
-  .js .ficha>:not(h3),.js .nombre div p,.js .lema>:not(h1){clip-path:polygon(0 0,0 0,-60px 100%,-60px 100%);transition:clip-path 1.2s var(--sale) .22s,color .35s}
+  .js .ficha>:not(h3),.js .nombre dl>*,.js .lema>:not(h1){clip-path:polygon(0 0,0 0,-60px 100%,-60px 100%);transition:clip-path 1.2s var(--sale) .22s,color .35s}
   .js .ficha>:nth-child(3){transition-delay:.3s}.js .ficha>:nth-child(4){transition-delay:.38s}.js .ficha>:nth-child(5){transition-delay:.46s,0s}
-  .js .nombre div p:nth-child(2){transition-delay:.34s}.js .nombre div p:nth-child(3){transition-delay:.46s}
+  .js .nombre dl>:nth-child(n+3){transition-delay:.34s}.js .nombre dl>:nth-child(n+5){transition-delay:.46s}
   .js .lema>:nth-child(2){transition-delay:.75s}.js .lema>:nth-child(3){transition-delay:.9s,0s}
-  .js .ficha.visto>*,.js .nombre.visto div p,.js.lista .lema>:not(h1){clip-path:polygon(0 0,calc(100% + 80px) 0,calc(100% + 20px) 100%,-60px 100%)}
+  .js .ficha.visto>*,.js .nombre.visto dl>*,.js.lista .lema>:not(h1){clip-path:polygon(0 0,calc(100% + 80px) 0,calc(100% + 20px) 100%,-60px 100%)}
   .js .letra{transform:translateY(900px);transition:transform 1.25s var(--sale)}
-  .js .letra:nth-child(2){transition-delay:.05s}.js .letra:nth-child(3){transition-delay:.1s}.js .letra:nth-child(4){transition-delay:.15s}.js .letra:nth-child(5){transition-delay:.2s}.js .letra:nth-child(6){transition-delay:.25s}.js .letra:nth-child(7){transition-delay:.3s}
+  .js .letra:nth-child(2){transition-delay:.05s}.js .letra:nth-child(3){transition-delay:.1s}.js .letra:nth-child(4){transition-delay:.15s}.js .letra:nth-child(5){transition-delay:.2s}.js .letra:nth-child(7){transition-delay:.3s}
   .js.lista .portada .letra,.js .visto .letra{transform:none}
-  .js footer .tilde{transform:translate(560px,-960px);transition:transform 1s var(--sale) .75s}
-  .js footer.visto .tilde{transform:none}
-  .js #prisma{opacity:0;transition:opacity .25s .95s}.js.lista #prisma{opacity:1}
+  /* bacán + ía: las dos últimas letras llegan de lado y la tilde salta de la a a la í (bacania.js) */
+  .js .ia{transform:translateX(2700px);transition:transform .9s var(--sale) .75s}.js .ia+.ia{transition-delay:.85s}
+  .js .tilde{transform:translate(-1130px,1100px)}
+  .js .puesta .tilde{transform:none}
+  .js #prisma{opacity:0;transition:opacity .2s}.js.salto #prisma{opacity:1}
   .js td i{transform:skewX(-30deg) scaleY(0);transform-origin:50% 100%;transition:transform .8s var(--sale)}
   .js .visto td i{transform:skewX(-30deg)}
   .js td:nth-child(2) i{transition-delay:0.37s}
@@ -139,5 +146,5 @@ footer .palabra{grid-column:1/-1}
   .nombre{grid-template-columns:minmax(0,1fr)}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
-.js:not(.gl){--fondo:#0A1045}
+.js:not(.gl){--fondo:#0D1C5E}
 .js:not(.gl) .portada{background:var(--azul)}
