@@ -32,10 +32,10 @@ for (const t of Object.values(textos)) {
   const arts = proyectos.map((p, i) => {
     const media = `<img src="/media/${p.id}.jpg" alt="${esc(t.video + ' ' + p.nombre)}" width="${p.vertical ? 690 : 1120}" height="${p.vertical ? 1500 : 700}" ${i ? 'loading="lazy"' : ''}>`;
     return `
-      <article class="proyecto${p.vertical ? ' vertical' : ''}" id="${p.id}" data-id="${p.id}" data-tono="${p.tono}"><div class="fijo">
+      <article class="proyecto${p.vertical ? ' vertical' : ''}" id="${p.id}" data-id="${p.id}" data-tono="${p.tono}" aria-label="${esc(p.nombre)}"><div class="fijo">
         <div class="ficha">
-          <h3>${mascara(esc(p.nombre))}</h3>
-          <p class="tipo">${esc(p.tipo[L])}</p>
+          <h3>${mascara(esc(p.porque[L]))}</h3>
+          <p class="quien">${esc(p.nombre)}</p>
           <p>${esc(p.texto[L])}</p>
           <ul class="tecs">${p.tec.map(x => `<li>${esc(tec(porNombre[x]))}</li>`).join('')}</ul>
           ${p.url ? `<a class="boton" href="${p.url}" target="_blank" rel="noopener">${esc(p.enlace ? p.enlace[L] : t.visitar)}</a>` : ''}
@@ -66,6 +66,7 @@ for (const t of Object.values(textos)) {
 </head>
 <body>
   <a class="saltar" href="#proyectos">${t.saltar}</a>
+  <canvas id="luz" aria-hidden="true"></canvas>
   <canvas id="prisma" aria-hidden="true"></canvas>
   <header class="barra">
     <a class="simbolo" href="#inicio" aria-label="Bacanía">${simbolo('currentColor').replace('viewBox', 'aria-hidden="true" viewBox')}</a>
@@ -76,7 +77,7 @@ for (const t of Object.values(textos)) {
   <main>
     <section class="portada" id="inicio">
       <div class="lema">
-        <h1>${mascara(t.h1)}</h1>
+        <h1>${mascara(t.h1).replace(/ó/g, '<span class="til">ó</span>')}</h1>
         <p>${t.intro}</p>
         <a class="boton" href="#proyectos">${t.cta}</a>
       </div>

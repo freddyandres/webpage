@@ -61,6 +61,53 @@
     ac.resume(); suena = !suena; bs.textContent = suena ? bs.dataset.off : bs.dataset.on; tocar(Math.max(0, activo));
   };
 
+  // ---- el fondo: hojas de luz con la inclinación de la tilde, en el color de lo que se está viendo
+  let tono = [13, 28, 94], raton = [0, 0], avisar = () => {};
+  (() => {
+    const lz = $('#luz'), g = lz.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
+    if (!g) return;
+    const pg = g.createProgram(), pie = $('footer');
+    [[g.VERTEX_SHADER, 'attribute vec2 p; void main(){gl_Position=vec4(p,0.,1.);}'], [g.FRAGMENT_SHADER, `
+      precision highp float; uniform vec2 v,m; uniform vec3 c; uniform float t,y;
+      float azar(vec2 q){ q=fract(q*vec2(.1031,.1030)); q+=dot(q,q.yx+33.33); return fract((q.x+q.y)*q.x); }
+      // una hoja: filo iluminado a la izquierda y sombra hacia la siguiente
+      vec2 hoja(float s,float k,float d){ float u=s*k+.22*sin(s*k*1.9+d)+d, f=fract(u), n=sin(floor(u)*2.1+t*.22+d); float px=1.8*k/v.y, r=smoothstep(0.,px,f); return vec2(pow(1.-f,2.4)*(.35+.65*n*n), smoothstep(.022,.0,f))*r; }
+      void main(){
+        vec2 q=gl_FragCoord.xy/v.y; float a=v.x/v.y, s=q.x-.576*q.y;
+        vec3 noche=c*.40, viva=min(c*2.65+.015,vec3(1.));
+        viva*=min(1.,sqrt(.13/dot(viva*viva,vec3(.21,.72,.07)))); // el texto blanco siempre se lee encima
+        vec2 foco=vec2(a*(.74+.05*sin(t*.13))+m.x*.07,.60+.06*cos(t*.17)-m.y*.05), e=(q-foco)*vec2(min(1.,1.5/a),1.);
+        float luz=exp(-dot(e,e)*2.6), baja=exp(-dot(q-vec2(.05,-.15),q-vec2(.05,-.15))*2.2);
+        vec2 A=hoja(s+m.x*.012-y*.10,1.55,.3), B=hoja(s-m.x*.02-y*.22,.62,1.7);
+        vec3 col=mix(noche,c,.30+.55*luz+.25*baja);
+        col+=viva*(A.x*.50+B.x*.42)*(luz*.95+baja*.30+.07);
+        col+=mix(viva,vec3(1.),.45)*A.y*luz*.30+mix(viva,vec3(1.),.6)*B.y*luz*.22;
+        col*=1.-.30*smoothstep(.55,1.25,length((gl_FragCoord.xy/v-.5)*vec2(1.1,1.2)));
+        col+=(azar(gl_FragCoord.xy)-.5)*.022;
+        gl_FragColor=vec4(col,1.);
+      }`]].forEach(([k, f]) => { const o = g.createShader(k); g.shaderSource(o, f); g.compileShader(o); g.attachShader(pg, o); });
+    g.linkProgram(pg); if (!g.getProgramParameter(pg, g.LINK_STATUS)) { console.warn(g.getProgramInfoLog(pg)); return; }
+    g.useProgram(pg); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
+    g.enableVertexAttribArray(0); g.vertexAttribPointer(g.getAttribLocation(pg, 'p'), 2, g.FLOAT, false, 0, 0);
+    const u = Object.fromEntries(['v', 'm', 'c', 't', 'y'].map(k => [k, g.getUniformLocation(pg, k)])); let antes = -1e3, rm = [0, 0], pend = 0;
+    const talla = () => { lz.width = innerWidth; lz.height = innerHeight; g.viewport(0, 0, lz.width, lz.height); antes = -1e3; mover(); };
+    const mover = () => { if (!pend) pend = requestAnimationFrame(cuadroLuz); };
+    const cuadroLuz = t => {
+      pend = 0; if (document.hidden) return;
+      // solo se dibuja si se ve: arriba o en el pie
+      if (oscura.getBoundingClientRect().top <= 0 && pie.getBoundingClientRect().top >= innerHeight) return;
+      if (quieto || t - antes > 30) {
+        antes = t; for (const i of [0, 1]) rm[i] += (raton[i] - rm[i]) * .08;
+        g.uniform2f(u.v, lz.width, lz.height); g.uniform2f(u.m, rm[0], rm[1]); g.uniform3f(u.c, ...tono.map(x => x / 255)); g.uniform1f(u.t, quieto ? 4 : t / 1000 % 5000); g.uniform1f(u.y, quieto ? 0 : scrollY / innerHeight);
+        g.drawArrays(g.TRIANGLES, 0, 3);
+      }
+      if (!quieto) mover();
+    };
+    raiz.classList.add('luz'); avisar = mover; talla(); addEventListener('resize', talla); addEventListener('scroll', mover, { passive: true }); document.addEventListener('visibilitychange', mover);
+    addEventListener('pointermove', e => { if (e.pointerType === 'mouse') raton = [e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1]; }, { passive: true });
+    lz.addEventListener('webglcontextlost', () => raiz.classList.remove('luz'));
+  })();
+
   const gl = cv.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: true });
   if (!gl) return;
   const compilar = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
@@ -178,7 +225,7 @@
   // ---- cuadro
   const suave = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t;
   const frena = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 4), AZUL = [13, 28, 94];
-  const CICLO = [3, 5, 1, 4, 2].filter(i => P[i]); let raton = [0, 0], suaveR = [0, 0], cicloT = 0, previo = 0, pedido = 0, ys = scrollY, ent = quieto || scrollY > innerHeight * .3 ? 1 : 0, reloj = 0, tonoAntes = '';
+  const CICLO = [3, 5, 1, 4, 2].filter(i => P[i]); let suaveR = [0, 0], cicloT = 0, previo = 0, pedido = 0, ys = scrollY, ent = quieto || scrollY > innerHeight * .3 ? 1 : 0, reloj = 0, tonoAntes = '';
   const pedir = () => { if (!pedido) pedido = requestAnimationFrame(cuadro); };
   const pintar = (o, c, oB, mz) => {
     gl.uniform2f(U.centro, c.x - A / 2, Al / 2 - c.y); gl.uniform3f(U.tam, c.w, c.h, c.d); gl.uniform1f(U.sesgo, c.s); gl.uniform2f(U.giro, c.gx, c.gy); gl.uniform1f(U.liso, c.b || 0);
@@ -195,7 +242,8 @@
     const e = [[0, AZUL], ...M.p.flatMap((m, i) => [[m.ini - (i ? Al * .3 : Al * .1), P[i].tono], [m.fin + Al * .3, P[i].tono]])];
     let c = e[e.length - 1][1];
     for (let i = 1; i < e.length; i++) if (y < e[i][0]) { const t = suave(e[i - 1][0], Math.max(e[i][0], e[i - 1][0] + 1), y); c = e[i][1].map((v, k) => Math.round(mix(e[i - 1][1][k], v, t))); break; }
-    const s = `rgb(${c})`; if (s !== tonoAntes) raiz.style.setProperty('--fondo', tonoAntes = s);
+    if (y > fin) c = AZUL; // detrás de la tabla, el fondo vuelve al azul para el pie
+    tono = c; const s = `rgb(${c})`; if (s !== tonoAntes) { raiz.style.setProperty('--fondo', tonoAntes = s); avisar(); }
   };
   function cuadro(t) {
     pedido = 0; const dt = Math.min(60, t - previo); previo = t; const real = scrollY;
@@ -240,7 +288,6 @@
     const nuevo = real > Al * .5 ? cerca : -1; if (nuevo !== activo) activar(nuevo);
     if (!quieto) pedir();
   }
-  addEventListener('pointermove', e => { if (e.pointerType === 'mouse') raton = [e.clientX / A * 2 - 1, e.clientY / Al * 2 - 1]; }, { passive: true });
   addEventListener('scroll', pedir, { passive: true }); addEventListener('resize', medir); document.addEventListener('visibilitychange', pedir);
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); raiz.classList.remove('gl'); });
   document.fonts.ready.then(medir); new ResizeObserver(medir).observe(document.body); medir();
