@@ -192,13 +192,13 @@
       [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR]].forEach(([a, b]) => gl.texParameteri(gl.TEXTURE_2D, a, b));
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array(o.tono));
     }
-    const im = new Image(); im.onload = () => { if (!o.lista) subir(o, im); aureola(o, im); pedir(); }; im.src = `/media/${el.dataset.id}.jpg`;
+    const im = new Image(); im.onload = () => { if (!o.lista) subir(o, im); aureola(o, im); pedir(); }; im.src = `/media/${el.dataset.id}.jpg?v=${el.dataset.v}`;
     return o;
   });
   const subir = (o, f) => { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, o.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, f); };
   const usar = (o, si) => {
     if (quieto) return;
-    if (si && !o.v) { const v = o.v = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.preload = 'auto'; v.src = `/media/${o.el.dataset.id}.${ext}`; }
+    if (si && !o.v) { const v = o.v = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.preload = 'auto'; v.src = `/media/${o.el.dataset.id}.${ext}?v=${o.el.dataset.v}`; }
     if (!o.v) return;
     if (si) { if (o.v.paused) o.v.play().catch(() => {}); if (o.v.readyState > 1 && o.v.currentTime !== o.t) { o.t = o.v.currentTime; subir(o, o.v); o.lista = true; } }
     else if (!o.v.paused) o.v.pause();

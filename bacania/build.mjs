@@ -7,6 +7,8 @@ const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&
 // cada palabra dentro de una ventana, para que suba desde el corte
 const mascara = s => s.replace(/\b(de|una|el) /gi, '$1\u00a0').split(' ').map(w => `<span class="m"><span>${w}</span></span>`).join(' ');
 const v = f => f + '?v=' + createHash('sha1').update(R(en('.' + f))).digest('hex').slice(0, 8);
+// una versión por proyecto: cambia si cambia su video, para que nadie siga viendo el anterior
+const vm = id => createHash('sha1').update(R(en(`./media/${id}.mp4`))).digest('hex').slice(0, 8);
 
 // ---- logo
 const trazos = JSON.parse(R(new URL('./logo-trazos.json', import.meta.url)));
@@ -30,9 +32,9 @@ for (const t of Object.values(textos)) {
   const porNombre = Object.fromEntries(tecnologias.map(x => [x.n, x]));
   for (const p of proyectos) for (const x of p.tec) if (!porNombre[x]) throw Error(`${p.id}: tecnología sin definir: ${x}`);
   const arts = proyectos.map((p, i) => {
-    const media = `<img src="/media/${p.id}.jpg" alt="${esc(t.video + ' ' + p.nombre)}" width="${p.vertical ? 690 : 1120}" height="${p.vertical ? 1500 : 700}" ${i ? 'loading="lazy"' : ''}>`;
+    const media = `<img src="/media/${p.id}.jpg?v=${vm(p.id)}" alt="${esc(t.video + ' ' + p.nombre)}" width="${p.vertical ? 690 : 1120}" height="${p.vertical ? 1500 : 700}" ${i ? 'loading="lazy"' : ''}>`;
     return `
-      <article class="proyecto${p.vertical ? ' vertical' : ''}" id="${p.id}" data-id="${p.id}" data-tono="${p.tono}" aria-label="${esc(p.nombre)}"><div class="fijo">
+      <article class="proyecto${p.vertical ? ' vertical' : ''}" id="${p.id}" data-id="${p.id}" data-v="${vm(p.id)}" data-tono="${p.tono}" aria-label="${esc(p.nombre)}"><div class="fijo">
         <div class="ficha">
           <h3>${mascara(esc(p.porque[L]))}</h3>
           <p class="quien">${esc(p.nombre)}</p>
