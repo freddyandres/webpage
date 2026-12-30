@@ -31,8 +31,8 @@ a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
 .boton:hover,.boton:focus-visible{color:#fff}
 
 .portada{position:relative;color:#fff;height:100svh;min-height:600px;padding:calc(var(--barra) + 3vh) var(--m) clamp(28px,5vh,56px);display:flex;flex-direction:column;justify-content:space-between}
-.lema{position:relative;z-index:2;max-width:min(44vw,640px)}
-.lema h1{font-size:clamp(3rem,7.4vw,8rem)}
+.lema{position:relative;z-index:2;max-width:46vw}
+.lema h1{font-size:clamp(2.8rem,6.2vw,7rem)}
 .lema p{margin:1.4rem 0 1.8rem;max-width:34em;font-size:clamp(1.05rem,1.3vw,1.25rem)}
 .portada .palabra{width:62%}
 .palabra{overflow:hidden}
@@ -120,7 +120,7 @@ footer .palabra{grid-column:1/-1}
   :root{--barra:60px}
   .barra nav{display:none}
   .lema{max-width:none}
-  .lema h1{font-size:clamp(3rem,16vw,7rem)}
+  .lema h1{font-size:clamp(2.6rem,13.6vw,6.4rem)}
   .lema p{margin:1rem 0 1.2rem}
   .portada .palabra{width:52%}
   .indice{display:none}
