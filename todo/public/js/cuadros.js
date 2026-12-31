@@ -88,7 +88,7 @@ function fGrupo(id) {
 
 /* ---------- exportar, importar, compartir ---------- */
 const aBloques = l => l.filter(x => x.trim()).map(x => { if (/^-{3,}$/.test(x.trim())) return { i: uid(), t: 'hr', x: '' }; const [ty, tx] = md(x); return { i: uid(), t: ty === 'todo' ? 'chk' : ty, x: tx, on: /\[x\]/i.test(x.slice(0, 8)) }; });
-const aMd = (e, n = 0) => { const p = '  '.repeat(n), t = x => { const i = [x.due && `📅 ${x.due}${x.time ? ' ' + x.time : ''}`, x.p && '!' + x.p, ...(x.tags || []).map(g => '@' + g.replace(/ /g, '_'))].filter(Boolean).join(' '); return `${p}- [${x.st === 'done' ? 'x' : ' '}] ${x.title}${i ? ' ' + i : ''}`; }; const b = (e.blocks || []).map(b => { const x = b.ref ? M.get(b.ref) : null; if (b.ref) return x && !x.del ? t(x) : null; return p + { p: '', h1: '## ', h2: '### ', ul: '- ', ol: '1. ', q: '> ', chk: `- [${b.on ? 'x' : ' '}] `, todo: '- [ ] ', hr: '---' }[b.t] + (b.t === 'hr' ? '' : b.x); }).filter(x => x !== null).join('\n'); return { t, b }; };
+const aMd = (e, n = 0) => { const p = '  '.repeat(n), t = x => { const i = [x.due && `📅 ${x.due}${x.time ? ' ' + x.time : ''}`, x.p && '!' + x.p, ...(x.tags || []).map(g => '@' + g.replace(/ /g, '_'))].filter(Boolean).join(' '); return `${p}- [${x.st === 'done' ? 'x' : ' '}] ${x.title}${i ? ' ' + i : ''}`; }; const b = (e.blocks || []).map(b => { const x = b.ref ? M.get(b.ref) : null; if (b.ref) return x && !x.del ? t(x) : null; return p + { p: '', h1: '## ', h2: '### ', h3: '#### ', ul: '- ', ol: '1. ', q: '> ', chk: `- [${b.on ? 'x' : ' '}] `, todo: '- [ ] ', hr: '---' }[b.t] + (b.t === 'hr' ? '' : b.x); }).filter(x => x !== null).join('\n'); return { t, b }; };
 const texto = e => { const { b } = aMd(e), h = hijos(e.id).map(x => aMd(x).t(x)).join('\n'); return [`# ${e.day ? largo(e.day) : e.title || 'Nota'}`, b, h].filter(Boolean).join('\n\n'); };
 function bajar(n, t, tp) { const a = document.createElement('a'); a.href = URL.createObjectURL(t instanceof Blob ? t : new Blob([t], { type: tp })); a.download = n; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3e4); }
 async function expJ() {
@@ -118,8 +118,8 @@ function pBusca() {
   for (const [n, h] of IRA) if (si(n)) op(n, 'Ir', () => go(ruta(h)));
   if (q) {
     for (const p of all(p => p.k === 'p' && si(p.name)).slice(0, 6)) op(p.name, p.l ? 'Lista' : 'Proyecto', () => go('proyecto-' + p.id));
-    for (const e of all(e => tarea(e) && e.st !== 'drop' && si(e.title + ' ' + (e.tags || []).join(' ') + ' ' + imTx(e))).sort((a, b) => (a.st === 'done') - (b.st === 'done') || orden(a, b)).slice(0, 14)) op(e.title, e.st === 'done' ? 'Hecha' : e.due ? cerca(e.due) : ES[e.st], () => hoja(e.id));
-    for (const e of all(e => e.k === 'e' && !e.st && si((e.title || '') + ' ' + notaTx(e) + ' ' + imTx(e))).slice(0, 8)) op(notaNm(e), 'Nota', () => go(e.day ? 'dia-' + e.day : 'nota-' + e.id));
+    for (const e of all(e => tarea(e) && e.st !== 'drop' && si(e.title + ' ' + (e.tags || []).join(' ') + ' ' + imTx(e) + ' ' + notaTx(e))).sort((a, b) => (a.st === 'done') - (b.st === 'done') || orden(a, b)).slice(0, 14)) op(e.title, e.st === 'done' ? 'Hecha' : e.due ? cerca(e.due) : ES[e.st], () => { hallar = t; hoja(e.id); });
+    for (const e of all(e => e.k === 'e' && !e.st && si((e.title || '') + ' ' + notaTx(e) + ' ' + imTx(e))).slice(0, 8)) op(notaNm(e), 'Nota', () => { hallar = t; go(e.day ? 'dia-' + e.day : 'nota-' + e.id); });
     op(`Crear «${t}»`, 'Tarea', () => captura(t));
   }
   boxFn.l = l; boxFn.n = 0; $('pl').innerHTML = l.map((x, i) => `<button role="option" tabindex="-1" id="po${i}" data-a="pir" data-i="${i}" aria-selected="${!i}"><span>${esc(x[0])}</span><small>${esc(x[1])}</small></button>`).join(''); $('pq').setAttribute('aria-activedescendant', 'po0');

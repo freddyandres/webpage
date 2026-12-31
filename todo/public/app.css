@@ -130,10 +130,21 @@ h2{font-size:18px;line-height:1.3;margin:30px 0 4px;font-weight:700;font-stretch
 .bl .c{flex:1;padding:4px 2px;outline:0;min-height:32px;white-space:pre-wrap;line-height:1.55}
 .bl .c:empty::before{content:attr(data-ph);color:var(--soft)}
 .bl[data-t=h1] .c{font-size:25px;font-weight:740;font-stretch:110%;line-height:1.25;margin-top:14px}.bl[data-t=h2] .c{font-size:20px;font-weight:680;margin-top:12px}
+.bl[data-t=h3] .c{font-size:17px;font-weight:680;margin-top:8px}
 .bl[data-t=ul]::before{content:"•";width:22px;padding:4px 0 0 6px}.bl[data-t=ol]{counter-increment:n}.bl[data-t=ol]::before{content:counter(n)".";min-width:26px;padding:4px 0 0 2px}
 .bl[data-t=q] .c{border-left:3px solid var(--sol);padding-left:14px;margin:6px 0}.bl[data-t=hr]{border-top:1px solid var(--line);margin:16px 0;min-height:4px}.bl[data-t=hr] .c{min-height:4px;padding:0}
 .bl .ck{min-height:32px;width:34px;padding:6px 4px}.bl .go{min-height:32px;padding:2px 8px;color:var(--soft)}.bl.done .c{text-decoration:line-through;color:var(--soft)}
 .pop{position:absolute;left:0;top:100%;z-index:8;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px #0a154838;padding:5px;width:min(420px,100%);max-height:280px;overflow:auto}.pop button{display:block;width:100%;font-size:15px;min-height:42px}.pop button:hover,.pop .on{background:var(--hov)}
+
+/* formato en la línea: las marcas solo se ven donde se está escribiendo */
+.mk{display:none;font-style:normal;font-weight:400;color:var(--soft)}.c:focus .mk{display:inline}
+.c b{font-weight:680}.c mark,.tools mark{background:color-mix(in srgb,var(--sol) 42%,transparent);color:inherit;border-radius:4px;padding:0 2px}
+.c a{text-decoration-thickness:1px;text-underline-offset:3px;overflow-wrap:anywhere;cursor:pointer}.c a.no{color:var(--soft);text-decoration-style:dashed}
+.bl.hal{background:color-mix(in srgb,var(--sol) 30%,transparent);border-radius:8px}
+.tools svg{display:block}.tools em{padding:0 2px}
+.dirs{margin:2px 0 8px;display:flex;flex-wrap:wrap;gap:0 16px}.dirs a{display:inline-block;padding:7px 0;overflow-wrap:anywhere}
+.nca{flex-wrap:nowrap;min-height:46px;margin-bottom:8px}.nca .volver{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nca .row{flex-wrap:nowrap;flex:none}.chip.late{color:var(--bad);border-color:currentColor}
+.hno>.cb{margin-top:10px}.hno>.cb button{margin-right:0}.hno .ed{min-height:72px}
 
 /* cuadros */
 dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(620px,100vw);max-width:100vw;max-height:92dvh;overflow:auto;border-radius:22px}

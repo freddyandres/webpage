@@ -8,7 +8,7 @@ function cambia(e, h) {
   const b = [...e.querySelectorAll('button')]; (b.find(x => llave(x) === k) || (kv && b[0]))?.focus?.({ preventScroll: true });
 }
 function pintar() {
-  if (arr?.on || des?.on) return;
+  if (arr?.on || des?.on) return; if (R[0] === 'nota' && M.get(R[1]) && !M.get(R[1]).del && !!M.get(R[1]).st !== esT) return ir();
   for (const e of V.querySelectorAll('[data-p]')) { const h = partes[e.dataset.p]?.() ?? ''; if (e._h !== h) { cambia(e, h); if (e.dataset.p === 'fr' && h) ponVerso(); } }
   eds.forEach(e => e.root.isConnected ? e.sync() : eds.delete(e)); lado(); if ($('sheet').open) hojaPartes(); if (FO.open && $('fn')) pintaFoco(); if (VI.open) pintaVisor();
 }
@@ -17,7 +17,11 @@ async function ponVerso() {
   const k = VS[nDia(hoy()) % VS.length], [b, c, v, w] = k.split('/').map(Number), s = document.createElement('small'); e.textContent = VT[k]; s.className = 'soft'; s.textContent = `${LB[b - 1].n} ${c}:${v}${w ? '-' + w : ''} (RV1909)`; e.append(s);
 }
 const DEST = [['dia-', 'Hoy', 'sol'], ['cal', 'Calendario', 'plan'], null, ['bandeja', 'Bandeja', 'in'], ['explorar', 'Explorar', 'mas']];
-const donde = () => R[0] === 'dia' ? (R[1] === hoy() ? 'dia-' : 'cal') : CAL.includes(R[0]) ? 'cal' : R[0] === 'bandeja' ? 'bandeja' : 'explorar';
+// cam: por dónde se llegó a una nota o a una tarea ampliada, para volver al mismo lugar
+let cam = [];
+const parteR = h => { const i = h.indexOf('-'); return i < 0 ? [h] : [h.slice(0, i), h.slice(i + 1)]; };
+const nomR = h => { const [k, v] = parteR(h), e = M.get(v), c = t => t.length > 24 ? t.slice(0, 23).trim() + '…' : t; return k === 'dia' ? (v === hoy() ? 'Hoy' : cap(cerca(v))) : CAL.includes(k) ? 'Calendario' : k === 'nota' && e ? c(notaNm(e)) : k === 'proyecto' && e ? c(e.name) : k === 'etiqueta' ? c('@' + decodeURIComponent(v)) : { bandeja: 'Bandeja', notas: 'Notas', explorar: 'Explorar' }[k] || 'Volver'; };
+const donde = () => { const [k, v] = R[0] === 'nota' && cam.length ? parteR(cam[0]) : R; return k === 'dia' ? (v === hoy() ? 'dia-' : 'cal') : CAL.includes(k) ? 'cal' : k === 'bandeja' ? 'bandeja' : 'explorar'; };
 const rutaCal = () => `${CAL.includes(S.cal) ? S.cal : ancho.matches ? 'semana' : 'horas'}-${hoy()}`;
 const ruta = k => k === 'dia-' ? k + hoy() : k === 'cal' ? rutaCal() : k;
 function lado() {
@@ -25,28 +29,31 @@ function lado() {
   if ($('nav')._h !== h) cambia($('nav'), h);
   if (ancho.matches) {
     const ps = proys(), fv = favs(), yo = R.filter(Boolean).join('-'), it = (g, t, i = '', x = '', on = g === yo) => `<button data-go="${esc(g)}" ${on ? 'aria-current="page"' : ''}>${i && ico(i)}<span class="un">${t}</span>${x ? `<span class="n">${x}</span>` : ''}</button>`, b = p => it('proyecto-' + p.id, esc(p.name));
-    const s = `<p class="lg"><img src="/icon.svg" alt="">Todo</p>${area()}<button class="pri" data-a="cap">${ico('add')}Capturar</button><button data-a="buscar">${ico('bus')}<span class="un">Buscar</span><span class="n"><kbd>/</kbd></span></button>` + it(ruta('dia-'), 'Hoy', 'sol', '', aq === 'dia-') + it(rutaCal(), 'Calendario', 'plan', '', aq === 'cal') + it('bandeja', 'Bandeja', 'in', n) + it('notas', 'Notas', 'nota', '', R[0] === 'notas' || R[0] === 'nota') + it('habitos', 'Hábitos', 'hab') + it('actualidad', 'Actualidad', 'news') + it('explorar', 'Explorar', 'mas') + (fv.length ? '<h3>Favoritos</h3>' + fv.map(x => it(x[0], esc(x[1]))).join('') : '') + '<h3>Vistas</h3>' + it('lista-imp', 'Importantes') + it('lista-next', 'Siguientes acciones') + it('lista-wait', 'En espera') + grupos().map(g => { const h = ps.filter(p => gde(p) === g.id); return h.length ? `<h3>${esc(g.name)}</h3>` + h.map(b).join('') : ''; }).join('') + '<h3>Listas y proyectos</h3>' + ps.filter(p => !gde(p)).map(b).join('') + '<button class="soft" data-a="nuevo">Crear lista o proyecto</button>' + (etiquetas().length ? '<h3>Etiquetas</h3>' + etiquetas().slice(0, 12).map(([t]) => it('etiqueta-' + encodeURIComponent(t), '@' + esc(t))).join('') : '') + '<h3>Ajustes</h3>' + it('datos', 'Cuenta y ajustes');
+    const s = `<p class="lg"><img src="/icon.svg" alt="">Todo</p>${area()}<button class="pri" data-a="cap">${ico('add')}Capturar</button><button data-a="buscar">${ico('bus')}<span class="un">Buscar</span><span class="n"><kbd>/</kbd></span></button>` + it(ruta('dia-'), 'Hoy', 'sol', '', aq === 'dia-') + it(rutaCal(), 'Calendario', 'plan', '', aq === 'cal') + it('bandeja', 'Bandeja', 'in', n) + it('notas', 'Notas', 'nota', '', R[0] === 'notas' || (R[0] === 'nota' && (!cam.length || cam[0] === 'notas'))) + it('habitos', 'Hábitos', 'hab') + it('actualidad', 'Actualidad', 'news') + it('explorar', 'Explorar', 'mas') + (fv.length ? '<h3>Favoritos</h3>' + fv.map(x => it(x[0], esc(x[1]))).join('') : '') + '<h3>Vistas</h3>' + it('lista-imp', 'Importantes') + it('lista-next', 'Siguientes acciones') + it('lista-wait', 'En espera') + grupos().map(g => { const h = ps.filter(p => gde(p) === g.id); return h.length ? `<h3>${esc(g.name)}</h3>` + h.map(b).join('') : ''; }).join('') + '<h3>Listas y proyectos</h3>' + ps.filter(p => !gde(p)).map(b).join('') + '<button class="soft" data-a="nuevo">Crear lista o proyecto</button>' + (etiquetas().length ? '<h3>Etiquetas</h3>' + etiquetas().slice(0, 12).map(([t]) => it('etiqueta-' + encodeURIComponent(t), '@' + esc(t))).join('') : '') + '<h3>Ajustes</h3>' + it('datos', 'Cuenta y ajustes');
     if ($('side')._h !== s) cambia($('side'), s);
   }
 }
 const titulo_ = () => { document.title = (V.querySelector('h1')?.textContent || V.querySelector('.ti')?.value || 'Nota') + ' · Todo'; };
 function ir() {
-  eds.forEach(e => e.flush()); eds.clear(); act = null; if (rec) { rec.stop(); rec = null; }
+  renombra(); eds.forEach(e => e.flush()); eds.clear(); act = null; if (rec) { rec.stop(); rec = null; }
   if (location.hash === '#cal') history.replaceState(null, '', '#' + rutaCal());
-  const h = location.hash.slice(1), i = h.indexOf('-'); let r = i < 0 ? [h] : [h.slice(0, i), h.slice(i + 1)];
+  const h = location.hash.slice(1); let r = parteR(h);
   if (!Object.hasOwn(W, r[0]) || (['dia', ...CAL].includes(r[0]) && !(/^\d{4}-\d\d-\d\d$/.test(r[1] || '') && iso(day(r[1])) === r[1]))) r = ['dia', hoy()];
-  const misma = R[0] === r[0]; R = r; partes = {}; if (CAL.includes(r[0]) && S.cal !== r[0]) { S.cal = r[0]; guS(); }
-  V.innerHTML = W[r[0]](r[1]); montar(V); tic(); pintar(); aLaHora(); if (!misma || !CAL.includes(r[0])) scrollTo(0, 0); titulo_(); if (h === 'cap') { history.replaceState(null, '', '#dia-' + hoy()); captura(); }
+  const misma = R[0] === r[0], de = R.filter(Boolean).join('-'), a = r.filter(Boolean).join('-'); if (r[0] !== 'nota') cam = []; else if (cam.at(-1) === a) cam.pop(); else if (de && de !== a) cam.push(de); R = r; partes = {}; if (CAL.includes(r[0]) && S.cal !== r[0]) { S.cal = r[0]; guS(); }
+  V.innerHTML = W[r[0]](r[1]); montar(V); tic(); pintar(); aLaHora(); if (!misma || !CAL.includes(r[0])) scrollTo(0, 0); titulo_(); if (hallar) { muestra(hallar, V); hallar = ''; } if (h === 'cap') { history.replaceState(null, '', '#dia-' + hoy()); captura(); }
 }
-function montar(n) { for (const e of n.querySelectorAll('[data-ed]')) { const { ed: id, day: d, area: a } = e.dataset; Editor(e, id, () => M.get(id) || { id, k: 'e', title: '', st: '', day: d, area: a, at: Date.now(), tags: [] }, d ? 'Escribe tus apuntes del día' : 'Escribe aquí'); } }
+function montar(n) { for (const e of n.querySelectorAll('[data-ed]')) { const { ed: id, day: d, area: a } = e.dataset; Editor(e, id, () => M.get(id) || { id, k: 'e', title: '', st: '', day: d, area: a, at: Date.now(), tags: [] }, d ? 'Escribe tus apuntes del día' : M.get(id)?.st ? 'Escribe pasos, enlaces o acuerdos' : 'Escribe aquí'); } }
+// Lleva a la línea donde está lo que se buscó
+let hallar = '';
+function muestra(q, n) { q = norm(q); if (!q) return; const d = [...n.querySelectorAll('.bl')].find(d => norm(limpio(d.querySelector('.c').textContent)).includes(q)); if (!d) return; d.scrollIntoView({ block: 'center' }); d.classList.add('hal'); setTimeout(() => d.classList.remove('hal'), 2600); }
 const go = h => { if (location.hash === '#' + h) ir(); else location.hash = h; };
 
 /* ---------- hoja de tarea ---------- */
 let H = null, pila = [];
 function hoja(id, atras) {
-  const e = M.get(id); if (!e) return; if ($('sheet').open) eds.forEach(x => $('sheet').contains(x.root) && (x.flush(), eds.delete(x))); if (!atras && H && $('sheet').open) pila.push(H); H = id; const av = $('sheet').contains(TO); document.body.append(TO);
-  $('sheet').innerHTML = `<div class="in"><div class="row"><button class="volver" data-a="hback">${pila.length ? '‹ ' + esc(M.get(pila.at(-1))?.title.slice(0, 26)) : 'Cerrar'}</button><span class="sp"></span><span data-h="ac" class="row"></span></div><textarea class="ti" rows="1" data-ti="${id}" aria-label="Tarea" placeholder="Tarea">${esc(e.title)}</textarea><div data-h="im"></div><div data-h="pr"></div>${cb('Subtareas')}<div data-h="su"></div><form class="inl" data-f="sub"><input name="t" aria-label="Nueva subtarea" placeholder="El primer paso, por ejemplo" autocomplete="off" enterkeyhint="done"><button class="sec">Agregar</button></form>${cb('Notas')}${barra()}<div data-ed="${id}"></div><div class="row" style="margin-top:18px"><span data-h="ic"></span><button class="sec" data-a="share" data-id="${id}">Compartir</button><button class="sec" data-a="anota" data-id="${id}">Convertir en nota</button>${e.parent ? `<button class="sec" data-a="suelta" data-id="${id}">Sacar de la tarea</button>` : ''}<button class="soft" data-a="del" data-id="${id}" style="color:var(--bad)">Borrar</button></div></div>`;
-  if (!$('sheet').open) $('sheet').showModal(); if (av) $('sheet').append(TO); $('sheet').scrollTop = 0; montar($('sheet')); hojaPartes();
+  const e = M.get(id); if (!e) return; renombra(); const pag = R[0] === 'nota' && R[1] === id; if ($('sheet').open) eds.forEach(x => $('sheet').contains(x.root) && (x.flush(), eds.delete(x))); if (!atras && H && $('sheet').open) pila.push(H); H = id; const av = $('sheet').contains(TO); document.body.append(TO);
+  $('sheet').innerHTML = `<div class="in"><div class="row"><button class="volver" data-a="hback">${pila.length ? '‹ ' + esc(M.get(pila.at(-1))?.title.slice(0, 26)) : 'Cerrar'}</button><span class="sp"></span><span data-h="ac" class="row"></span></div><textarea class="ti" rows="1" data-ti="${id}" aria-label="Tarea" placeholder="Tarea">${esc(e.title)}</textarea>${dirs(e.title)}${pag ? '' : `<div class="hno">${cb('Nota', `<button class="chip con" data-a="amplia" data-id="${id}">${ico('amp')}Ampliar</button>`)}${barra()}<div data-ed="${id}"></div></div>`}<div data-h="im"></div><div data-h="pr"></div>${pag ? '' : `${cb('Subtareas')}<div data-h="su"></div>${fSub(id)}`}<div class="row" style="margin-top:18px"><span data-h="ic"></span><button class="sec" data-a="share" data-id="${id}">Compartir</button><button class="sec" data-a="anota" data-id="${id}">Convertir en nota</button>${e.parent ? `<button class="sec" data-a="suelta" data-id="${id}">Sacar de la tarea</button>` : ''}<button class="soft" data-a="del" data-id="${id}" style="color:var(--bad)">Borrar</button></div></div>`;
+  if (!$('sheet').open) $('sheet').showModal(); if (av) $('sheet').append(TO); $('sheet').scrollTop = 0; montar($('sheet')); hojaPartes(); if (R[0] === 'explorar' && buscado) hallar = buscado; if (hallar) { muestra(hallar, $('sheet')); hallar = ''; }
 }
 const REPS = [['', 'No se repite'], ['1d', 'Cada día'], ['1w', 'Cada semana'], ['2w', 'Cada 2 semanas'], ['1m', 'Cada mes'], ['3m', 'Cada 3 meses'], ['1y', 'Cada año']];
 function hojaPartes() {
@@ -59,5 +66,5 @@ function hojaPartes() {
   };
   for (const n of $('sheet').querySelectorAll('[data-h]')) if (n._h !== o[n.dataset.h]) cambia(n, o[n.dataset.h]); if (sel) $(sel)?.focus();
 }
-$('sheet').addEventListener('close', () => { eds.forEach(x => $('sheet').contains(x.root) && (x.flush(), eds.delete(x))); arriba().append(TO); H = null; pila = []; $('sheet').innerHTML = ''; luego(); });
+$('sheet').addEventListener('close', () => { renombra(); eds.forEach(x => $('sheet').contains(x.root) && (x.flush(), eds.delete(x))); arriba().append(TO); H = null; pila = []; $('sheet').innerHTML = ''; luego(); });
 $('box').addEventListener('close', () => { if (rec) { rec.stop(); rec = null; } if ($('box').contains(TO)) arriba().append(TO); });
