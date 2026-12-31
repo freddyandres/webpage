@@ -25,30 +25,39 @@ const GR = [['', 'Tuyas'], ['t', 'Trabajo'], ['p', 'Personal']], porGrupo = () =
 const CAMPOS = { fecha: d => fmt(d, { day: 'numeric', month: 'long', year: 'numeric' }), dia: d => cap(fmt(d, { weekday: 'long' })), semana: d => { const a = lunes(d), z = add(a, 6); return `${fmt(a, { day: 'numeric', ...(a.slice(0, 7) === z.slice(0, 7) ? {} : { month: 'long' }) })} al ${fmt(z, { day: 'numeric', month: 'long' })}`; }, mes: d => fmt(d, { month: 'long', year: 'numeric' }), hora: () => hora(aHora(ahoraM())) };
 const campos = (s, d = hoy()) => String(s || '').replace(/\{(\p{L}+)\}/gu, (t, k) => CAMPOS[norm(k)]?.(d) ?? t);
 const rellena = (m, d) => (m.blocks || []).map(b => ({ i: uid(), t: b.t, x: campos(b.x, d), ...(b.t === 'tab' && b.on ? { on: true } : {}) }));
-const usada = m => { S.plu = [m.id, ...(S.plu || []).filter(x => x !== m.id)].slice(0, 6); guS(); };
+// Las que más usas, aparte en notas (plu) y en tareas (plt)
+const usada = (m, st) => { const k = st ? 'plt' : 'plu'; S[k] = [m.id, ...(S[k] || []).filter(x => x !== m.id)].slice(0, 6); guS(); };
 // Lo que una plantilla trae además del texto: nombre, duración, etiquetas y subtareas
 function extras(id, m, d) {
   const e = M.get(id), c = {}; if (!e.day && !(e.title || '').trim() && (m.title || e.st)) c.title = campos(m.title || m.name, d); if (e.st && m.min && !e.min) c.min = m.min; if (m.tags?.length) c.tags = [...new Set([...(e.tags || []), ...m.tags])]; if (Object.keys(c).length) P(id, c, 1);
   if (!e.day) (m.subs || []).forEach((t, n) => nueva({ title: campos(t, d), st: 'next', parent: id, area: '', proj: e.proj || '', at: Date.now() + n }));
 }
 // Llena una nota o tarea que no está abierta en el editor; aquí se crean sus tareas
-function llena(id, m) {
-  const e = M.get(id), d = e.day || e.due || hoy(), bl = rellena(m, d).map(b => { if (b.t !== 'todo' || !b.x.trim()) return b; const { np, ...o } = leer(b.x), pr = o.proj || e.proj || ''; return { ...b, x: o.title, ref: nueva({ ...o, due: o.due || '', proj: pr, area: ar(e) || S.mode, origin: id, st: o.due || pr ? 'next' : 'in' }).id }; });
-  P(id, { blocks: [...(e.blocks || []).filter(b => b.ref || b.t !== 'p' || b.x?.trim()), ...bl] }, 1); extras(id, m, d); usada(m);
+function llena(id, m, d = M.get(id).due || hoy()) {
+  const e = M.get(id), bl = rellena(m, d).map(b => { if (b.t !== 'todo' || !b.x.trim()) return b; const { np, ...o } = leer(b.x), pr = o.proj || e.proj || ''; return { ...b, x: o.title, ref: nueva({ ...o, due: o.due || '', proj: pr, area: ar(e) || S.mode, origin: id, st: o.due || pr ? 'next' : 'in' }).id }; });
+  P(id, { blocks: [...(e.blocks || []).filter(b => b.ref || b.t !== 'p' || b.x?.trim()), ...bl] }, 1); extras(id, m, d); usada(m, e.st);
 }
-function creaCon(m, st = '', x = {}) { const e = nueva({ ...x, st, ...(st ? { due: x.due || '' } : {}) }); llena(e.id, m); go('nota-' + e.id); setTimeout(() => V.querySelector('[data-ti]')?.focus(), 60); }
+function creaCon(m, st = '', x = {}, d) { const e = nueva({ ...x, st, ...(st ? { due: x.due || '' } : {}) }); llena(e.id, m, d); go('nota-' + e.id); setTimeout(() => V.querySelector('[data-ti]')?.focus(), 60); }
 const vaciaN = e => !e || !(e.blocks || []).some(b => b.ref || b.t === 'hr' || b.t === 'tab' || b.x?.trim());
-// En una nota o tarea abierta: donde está el cursor
+// En una nota o tarea abierta: donde está el cursor. En los apuntes del día crea una nota aparte: así Hoy queda limpio
+const diaDe = ed => ed && (M.get(ed.id)?.day || ed.root.dataset.day);
 function usaAqui(ed, m) {
-  if (!ed || !m) return; ed.flush(); const e = M.get(ed.id), v = vaciaN(e), d = e?.day || ed.root.dataset.day || e?.due || hoy(), l = rellena(m, d); if (!l.length) return toast('Esa plantilla está vacía');
-  pasoEd(`Plantilla «${m.name}» agregada`, ed.id, () => { ed.mete(l); if (v && M.has(ed.id)) { extras(ed.id, m, d); refrescar(new Set([ed.id])); } }); usada(m); luego();
+  if (!ed || !m) return; ed.flush(); if (diaDe(ed)) { creaCon(m, '', { area: ed.root.dataset.area || S.mode }, diaDe(ed)); return toast('La plantilla quedó en una nota nueva'); } const e = M.get(ed.id), v = vaciaN(e), d = e?.due || hoy(), l = rellena(m, d); if (!l.length) return toast('Esa plantilla está vacía');
+  pasoEd(`Plantilla «${m.name}» agregada`, ed.id, () => { ed.mete(l); if (v && M.has(ed.id)) { extras(ed.id, m, d); refrescar(new Set([ed.id])); } }); usada(m, e?.st); luego();
+}
+
+// Los apuntes de un día pasan a una nota con nombre, con sus imágenes y sus tareas
+function pasaNota(id) {
+  const e = M.get(id), n = uid(), { day: d, up, ...o } = e, [a, ...r] = e.blocks || [], t = a && /^h\d$/.test(a.t) && limpio(a.x).trim(), title = t || `Apuntes del ${campos('{fecha}', d)}`;
+  eds.forEach(x => x.id === id && eds.delete(x)); $('apu')?.replaceChildren();
+  paso(`«${title.slice(0, 40)}» está en Notas`, () => { put({ ...o, id: n, title, st: '', blocks: t ? r : e.blocks || [], at: Date.now() }); P(id, { blocks: [], imgs: [], imd: {} }); all(h => h.origin === id).forEach(h => P(h.id, { origin: n })); }); luego();
 }
 
 /* ---------- plantillas: elegir ---------- */
 const hojaM = m => `<span class="tp-h" aria-hidden="true" inert><span class="ed ver">${(m.blocks || []).slice(0, 9).map(b => soloB(b)).join('').replace(/ tabindex="0" role="region" aria-label="Tabla"/g, '')}</span></span>`;
 const carta = (m, a) => `<button class="tp" ${a}>${hojaM(m)}<b>${esc(m.name)}</b><small>${esc(m.des || (m.subs?.length ? `Con ${m.subs.length === 1 ? 'una subtarea' : m.subs.length + ' subtareas'}` : (m.blocks || []).map(b => b.t === 'tab' ? 'una tabla' : limpio(b.x || '').trim()).filter(Boolean).slice(0, 3).join(', ').slice(0, 70)))}</small></button>`;
 const cartas = (a, h = 'h3') => porGrupo().map(([n, l]) => `<${h}>${n}</${h}><div class="tps">${l.map(m => carta(m, a(m))).join('')}</div>`).join('');
-function eligeModelo(ed) { caja(`<div class="row cah"><h2 class="sp">Elige una plantilla</h2><button class="soft" data-a="bx">Cerrar</button></div>${cartas(m => `data-a="tpon" data-id="${m.id}"`)}`, { cl: 'anc', pon: id => { cerrar(); usaAqui(ed, modelo(id)); } }); }
+function eligeModelo(ed) { caja(`<div class="row cah"><h2 class="sp">Elige una plantilla</h2><button class="soft" data-a="bx">Cerrar</button></div>${diaDe(ed) ? '<p class="soft">Se abre en una nota nueva.</p>' : ''}${cartas(m => `data-a="tpon" data-id="${m.id}"`)}`, { cl: 'anc', pon: id => { cerrar(); usaAqui(ed, modelo(id)); } }); }
 function verModelo(id) {
   const m = modelo(id); if (!m) return; const x = m.subs?.length ? `<p class="soft">Crea también ${m.subs.length === 1 ? 'una subtarea' : m.subs.length + ' subtareas'}: ${esc(m.subs.join(', '))}.</p>` : '';
   caja(`<div class="row cah"><h2 class="sp">${esc(m.name)}</h2><button class="soft" data-a="bx">Cerrar</button></div><div class="tp-g">${m.title ? `<p class="ti">${esc(campos(m.title))}</p>` : ''}<div class="ed ver">${rellena(m).map(b => soloB(b)).join('')}</div></div>${x}<div class="row"><button class="pri" data-a="bop" data-i="0">Crear una nota</button><button class="sec" data-a="bop" data-i="1">Crear una tarea</button><button class="soft" data-a="bop" data-i="2">${m.base ? 'Personalizar' : 'Editar'}</button></div>`, { op: i => { cerrar(); if (i < 2) return creaCon(m, i ? 'next' : ''); go('plantilla-' + (m.base ? personaliza(m) : m.id)); } });
@@ -66,7 +75,7 @@ function guardaP(id) {
 }
 // En una nota vacía, tres para empezar: primero las que más usas
 function sugP(id) {
-  const e = M.get(id); if (!vaciaN(e)) return ''; const l = [...new Set([...(S.plu || []), ...mias().map(m => m.id), ...(e?.st ? ['b-pasos', 'b-reunion', 'b-predica'] : ['b-apuntes', 'b-reunion', 'b-predica'])])].map(modelo).filter(Boolean).slice(0, 3);
+  const e = M.get(id); if (!vaciaN(e)) return ''; const l = [...new Set([...((e?.st ? S.plt : S.plu) || []), ...mias().map(m => m.id), ...(e?.st ? ['b-pasos', 'b-reunion', 'b-segui'] : ['b-apuntes', 'b-reunion', 'b-predica'])])].map(modelo).filter(Boolean).slice(0, 3);
   return `<div class="chips sug"><span class="soft">Empieza con</span>${l.map(m => `<button class="chip" data-a="tusa" data-id="${m.id}" data-v="${id}">${esc(m.name)}</button>`).join('')}<button class="chip" data-a="tver" data-v="${id}">Ver plantillas</button></div>`;
 }
 const opP = () => `<option value="">Sin plantilla</option>${porGrupo().map(([n, l]) => `<optgroup label="${n}">${l.map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join('')}</optgroup>`).join('')}`;

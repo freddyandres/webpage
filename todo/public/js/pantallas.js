@@ -49,8 +49,8 @@ const secciones = () => caja(`<div class="row cah"><h2 class="sp">Secciones de H
 // Las áreas que ya tienen apuntes ese día. Al empezar, se escribe en la que toca a esa hora
 const apuntes = d => (S.mode ? [S.mode] : ['t', 'p']).filter(z => { const e = M.get(`d-${z}-${d}`); return e && !e.del && (!vaciaN(e) || deImgs(e).length); });
 function apunH(d, ab) {
-  const l = apuntes(d); if (!l.length && ab) l.push(S.mode || (laboral() ? 't' : 'p')); const h = z => M.has(`d-${z}-${d}`) ? `<button class="soft" data-a="hist" data-id="d-${z}-${d}">Historial</button>` : '';
-  return cb('Apuntes', l.length === 1 ? h(l[0]) : '') + barra() + l.map(z => `${l.length > 1 ? `<div class="cb"><h3 class="soft">${AR[z]}</h3>${h(z)}</div>` : ''}<div data-ed="d-${z}-${d}" data-day="${d}" data-area="${z}"></div><div data-p="i${z}"></div><div data-p="s${z}"></div>`).join('');
+  const l = apuntes(d); if (!l.length && ab) l.push(S.mode || (laboral() ? 't' : 'p')); const h = z => `<button class="mh" data-a="oapu" data-id="d-${z}-${d}" aria-label="Opciones de los apuntes">${ico('pts')}</button>`;
+  return cb('Apuntes', l.length === 1 ? h(l[0]) : '') + barra() + l.map(z => `${l.length > 1 ? `<div class="cb"><h3 class="soft">${AR[z]}</h3>${h(z)}</div>` : ''}<div data-ed="d-${z}-${d}" data-day="${d}" data-area="${z}"></div><div data-p="i${z}"></div>`).join('');
 }
 function abreApu(d, foco) { const c = $('apu'); if (!c) return; c.innerHTML = apunH(d, foco); montar(c); pintar(); if (foco) c.querySelector('.ed .c')?.focus(); }
 const W = { ...Wcal, ...Wplan, ...Wrep,
@@ -72,7 +72,7 @@ const W = { ...Wcal, ...Wplan, ...Wrep,
     };
     // Al terminar la jornada se ofrece cerrar el día; antes está en el menú
     partes.pi = () => es ? (ahoraM() >= jor()[1] && ab().length + ven().length ? '<div class="row pie"><button class="sec" data-a="cierre">Cerrar el día</button></div>' : '') : `<div class="row pie"><button class="soft" data-go="horas-${d}">Ver por horas</button></div>`;
-    for (const z of ['t', 'p']) { partes['i' + z] = () => tira(`d-${z}-${d}`, 'n'); partes['s' + z] = () => sugP(`d-${z}-${d}`); } if (ve('hb')) partes.hb = () => pHab(d); partes.cp = () => es && !C.u && M.size > 25 && Date.now() - (S.copia || S.desde || Date.now()) > 14 * 864e5 ? lnk('datos', 'Tus notas viven solo en este dispositivo', 'Guardar una copia') : '';
+    for (const z of ['t', 'p']) partes['i' + z] = () => tira(`d-${z}-${d}`, 'n'); if (ve('hb')) partes.hb = () => pHab(d); partes.cp = () => es && !C.u && M.size > 25 && Date.now() - (S.copia || S.desde || Date.now()) > 14 * 864e5 ? lnk('datos', 'Tus notas viven solo en este dispositivo', 'Guardar una copia') : '';
     // Los apuntes ocupan un renglón hasta que hay algo escrito
     if (ve('ap')) partes.ap = () => { const c = $('apu'); if (c.firstChild) return ''; if (apuntes(d).length) { setTimeout(() => $('apu') === c && !c.firstChild && abreApu(d)); return ''; } return cb('Apuntes', `<button class="soft" data-a="apu" data-d="${d}">Escribir</button>`); };
     return cab(es ? 'Hoy' : fecha(d), es ? '' : paso_('dia', d, add(d, -1), add(d, 1)), '<p class="soft" data-p="su"></p>', 0, es ? `<button class="mh" data-a="mhoy" aria-label="Opciones de Hoy">${ico('pts')}</button>` : '') + `<div class="cols hoy"><div>${es ? '<div data-p="ah"></div>' : ''}<div data-p="cp"></div><div data-p="ta"></div>${mini('Agregar una tarea', { due: d })}<div data-p="he"></div><div data-p="pi"></div></div><div><div data-p="hb"></div><div data-p="ap"></div><div id="apu">${ve('ap') && apuntes(d).length ? apunH(d) : ''}</div><div data-p="fr"></div><div data-p="ci"></div></div></div>`;
