@@ -34,23 +34,31 @@ function elegir() {
 /* ---------- el cielo: a qué altura va el día, de 6 a. m. a 10 p. m. ---------- */
 const DE = 360, HA = 1320, frac = m => Math.min(1, Math.max(0, (m - DE) / (HA - DE))), alto = f => 84 * Math.sin(Math.PI * f);
 const ARCO = 'M' + Array.from({ length: 33 }, (_, i) => `${(i / 32 * 100).toFixed(1)} ${(100 - alto(i / 32)).toFixed(1)}`).join('L');
-const cielo = bl => `<div class="ci" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${ARCO}"/></svg>${bl || ''}<i class="so"></i></div>`;
+const cielo = () => `<div class="ci" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${ARCO}"/></svg><i class="so"></i></div>`;
 const franja = () => { const m = ahoraM(); return m < 300 || m >= 1140 ? 'no' : m < 660 ? 'ma' : m >= 930 ? 'ta' : 'me'; };
 function tic() { const r = document.documentElement.style, f = frac(ahoraM()); r.setProperty('--m', ahoraM()); r.setProperty('--x', f * 100 + '%'); r.setProperty('--y', alto(f) + '%'); }
+// La tarea que está en la tarjeta no se repite en la lista de abajo
+let enAhora = '';
+const aLas = t => (/^1:/.test(hora(t)) ? 'la ' : 'las ') + hora(t);
 function pAhora() {
-  const T = hoy(), m = ahoraM(), r = elegir(), { e, sg } = r, f = S.foco && M.get(S.foco.id), nb = enBandeja().length;
-  const bl = all(x => tarea(x) && x.st !== 'drop' && x.due === T && x.time).map(x => { const a = frac(aMin(x.time)); return `<b class="${x.st === 'done' ? 'ya' : ''}" style="left:${(a * 100).toFixed(1)}%;width:${(dur(x) / (HA - DE) * 100).toFixed(1)}%"></b>`; }).join('');
-  const lib = sg ? `${r.hueco < 60 ? 'Te quedan' : 'Tienes'} ${dura(r.hueco)} hasta «${esc(sg.title)}»` : 'No tienes más compromisos con hora hoy';
+  const T = hoy(), r = elegir(), { e, sg } = r, f = S.foco && M.get(S.foco.id), nb = enBandeja().length, enf = f && abierta(f); enAhora = enf ? f.id : e?.id || '';
+  const lib = enf ? '' : tengo ? `Tienes ${dura(tengo)}` : sg ? (r.hueco < 60 ? `Te quedan ${dura(r.hueco)}, hasta ${aLas(sg.time)}` : `Libre hasta ${aLas(sg.time)}`) : '';
   let c;
-  if (f && abierta(f)) c = `<h2>${esc(f.title)}</h2><p class="po"><span>${S.foco.pau ? 'En pausa' : 'En curso'}</span></p><div class="row"><button class="sol" data-a="fvol">Volver al foco</button></div>`;
-  else if (e) c = `<h2><button data-a="abrir" data-id="${e.id}">${esc(e.title)}</button></h2><p class="po"><span>${r.w}</span>${e.min ? `<span>${dura(e.min)}</span>` : ''}${lim(e.id).length ? `<span>${nImg(lim(e.id).length)}</span>` : ''}${M.get(e.proj) && !M.get(e.proj).del ? `<span>${esc(M.get(e.proj).name)}</span>` : e.parent && M.get(e.parent) ? `<span>${esc(M.get(e.parent).title)}</span>` : ''}</p><div class="row"><button class="sol" data-a="foco" data-id="${e.id}">Empezar</button><button class="li" data-a="ok" data-id="${e.id}">Completar</button>${r.n > 1 ? `<button class="li" data-a="otrat" data-id="${e.id}">Otra</button>` : ''}</div>`;
+  if (enf) c = `<h2>${esc(f.title)}</h2><p class="po">${S.foco.pau ? 'En pausa' : 'En curso'}</p><div class="row"><button class="sol" data-a="fvol">Volver al foco</button></div>`;
+  else if (e) c = `<h2><button data-a="abrir" data-id="${e.id}">${esc(e.title)}</button></h2><p class="po">${[r.w, e.min && dura(e.min), M.get(e.parent) && 'en ' + esc(M.get(e.parent).title)].filter(Boolean).join(', ')}</p><div class="row"><button class="sol" data-a="foco" data-id="${e.id}">Empezar</button><button class="li" data-a="ok" data-id="${e.id}">Completar</button>${r.n > 1 ? `<button class="lt" data-a="otrat" data-id="${e.id}">Otra</button>` : ''}</div>`;
   else {
     const h = habs().find(h => !h.log?.[T]);
-    if (h) c = `<h2>${esc(h.name)}</h2><p class="po"><span>${h.mini ? 'La versión corta: ' + esc(h.mini) : 'Un hábito que falta hoy'}</span></p><div class="row"><button class="sol" data-a="hab" data-id="${h.id}" data-d="${T}">Hecho</button></div>`;
-    else if (tengo) c = `<h2>Nada de ${dura(tengo)}</h2><p class="po"><span>Las tareas sin duración cuentan como media hora. Ábrelas y dales un tiempo.</span></p><div class="row"><button class="sol" data-a="tengo" data-v="${tengo}">Quitar el límite</button></div>`;
-    else c = `<h2>${tareas(x => activa(x) && x.due === T).length ? 'Un respiro' : 'Todo al día'}</h2><p class="po"><span>${nb ? 'Buen momento para decidir qué hacer con lo que capturaste.' : 'Anota lo que tengas en la cabeza o adelanta algo de mañana.'}</span></p><div class="row">${nb ? `<button class="sol" data-a="aclarar">Aclarar la Bandeja</button>` : '<button class="sol" data-a="cap">Capturar</button>'}<button class="li" data-go="dia-${add(T, 1)}">Ver mañana</button></div>`;
+    if (tengo) c = `<h2>Nada de ${dura(tengo)}</h2><p class="po">Las tareas sin duración cuentan como media hora.</p>`;
+    else if (h) c = `<h2>${esc(h.name)}</h2><p class="po">${h.mini ? 'La versión corta: ' + esc(h.mini) : 'Un hábito que falta hoy'}</p><div class="row"><button class="sol" data-a="hab" data-id="${h.id}" data-d="${T}">Hecho</button></div>`;
+    else c = `<h2>${tareas(x => activa(x) && x.due === T).length ? 'Un respiro' : 'Todo al día'}</h2><p class="po">${nb ? 'Buen momento para ordenar la Bandeja.' : 'Anota lo que tengas en mente o adelanta algo de mañana.'}</p><div class="row">${nb ? `<button class="sol" data-a="aclarar">Aclarar la Bandeja</button>` : '<button class="sol" data-a="cap">Capturar</button>'}<button class="lt" data-go="dia-${add(T, 1)}">Ver mañana</button></div>`;
   }
-  return `<section class="mo" data-h="${franja()}" aria-label="Qué hacer ahora"><p class="mo-t"><time>Ahora, ${hora(aHora(m))}</time><span>${lib}</span></p>${cielo(bl)}${c}<div class="tg" role="group" aria-label="Cuántos minutos tienes"><span>Tengo</span>${[5, 15, 30, 60].map(n => `<button data-a="tengo" data-v="${n}" aria-pressed="${tengo === n}">${n}</button>`).join('')}<span>min</span></div></section>`;
+  return `<section class="mo" data-h="${franja()}" aria-label="Qué hacer ahora"><p class="mo-t"><b>Ahora</b>${sp(lib)}${tengo && !enf ? `<button data-a="tengo" data-v="${tengo}">Quitar</button>` : ''}</p>${c}</section>`;
+}
+// Lo que se usa de vez en cuando va en un solo menú
+const minutos = () => opciones('¿Cuánto tiempo tienes?', [5, 15, 30, 60].map(n => [n === 60 ? 'Una hora' : n + ' minutos', () => { tengo = n; salta.clear(); pintar(); }]));
+function menuHoy() {
+  const T = hoy(), l = tareas(e => e.due && e.due <= T && e.st !== 'some'), v = l.filter(e => e.due < T).length;
+  opciones('Opciones de Hoy', [(v || l.some(e => !e.time)) && ['Acomodar mi día', acomodar], conSec('ah') && ['Tengo poco tiempo', minutos], v && [v === 1 ? 'Reprogramar la vencida' : 'Reprogramar vencidas', () => A.reprog()], ['Cerrar el día', cerrarDia], ['Elegir qué secciones ver', secciones]]);
 }
 
 /* ---------- foco ---------- */

@@ -5,7 +5,7 @@ Publicada en https://todo.bacania.com. Es HTML, CSS y JavaScript sin dependencia
 
 ## Qué hace
 
-- **Hoy:** arriba propone una sola tarea según la hora, tu próximo compromiso, la prioridad y el tiempo que tienes. Debajo van las tareas del día en una sola lista, los hábitos, los apuntes y un versículo. Cada sección se puede ocultar, menos las tareas.
+- **Hoy:** arriba propone una sola tarea según la hora, tu próximo compromiso y la prioridad; desde ahí empiezas un bloque de foco. Debajo va el resto del día en una lista de un renglón por tarea, sin repetir la de arriba, y luego los hábitos, los apuntes y un versículo. Lo ocasional (acomodar, cerrar el día, «Tengo poco tiempo» y elegir secciones) está en el menú de los tres puntos.
 - **Calendario:** día por horas, semana, mes y trimestre. Las tareas se arrastran a su hora y se estiran para cambiar su duración.
 - **Acomodar mi día:** les pone hora a las tareas de hoy en los espacios libres.
 - **Cerrar el día:** pasa lo pendiente a mañana y eliges con qué empezar.
