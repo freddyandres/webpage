@@ -53,6 +53,21 @@ function pasaNota(id) {
   paso(`«${title.slice(0, 40)}» está en Notas`, () => { put({ ...o, id: n, title, st: '', blocks: t ? r : e.blocks || [], at: Date.now() }); P(id, { blocks: [], imgs: [], imd: {} }); all(h => h.origin === id).forEach(h => P(h.id, { origin: n })); }); luego();
 }
 
+// Una sola vez: la plantilla Prédica que las versiones anteriores escribían en los apuntes del día. Vacía se quita; con algo escrito pasa a una nota
+function sacaPred() {
+  const tx = b => norm(limpio(b.x || '')).trim(), DE = ['predica', 'apuntes', 'para poner en practica'], VA = ['', 'predicador:', 'pasaje:', ...DE], quita = [], pasan = [];
+  for (const e of all(e => e.day && e.blocks?.length)) {
+    const l = e.blocks, i = l.findIndex(b => (/^h\d$/.test(b.t) && tx(b) === 'predica') || /^predicador:/.test(tx(b))); if (i < 0) continue;
+    let j = i + 1; while (j < l.length && !(/^h[12]$/.test(l[j].t) && !DE.includes(tx(l[j])))) j++;
+    const s = l.slice(i, j); if (!s.some(b => /^(predicador|pasaje):/.test(tx(b)))) continue;
+    (s.every(b => !b.ref && b.t !== 'hr' && b.t !== 'tab' && VA.includes(tx(b))) ? quita : pasan).push([e, [...l.slice(0, i), ...l.slice(j)], s]);
+  }
+  for (const [e, r] of quita) P(e.id, { blocks: r }, 1);
+  if (pasan.length) paso(pasan.length === 1 ? 'La prédica de tus apuntes está ahora en Notas' : `${pasan.length} prédicas de tus apuntes están ahora en Notas`, () => { for (const [e, r, s] of pasan) {
+    const n = nueva({ st: '', area: e.area, title: campos('Prédica del {fecha}', e.day), blocks: tx(s[0]) === 'predica' ? s.slice(1) : s }); P(e.id, { blocks: r }, 1); s.forEach(b => b.ref && M.get(b.ref)?.origin === e.id && P(b.ref, { origin: n.id }, 1));
+  } });
+}
+
 /* ---------- plantillas: elegir ---------- */
 const hojaM = m => `<span class="tp-h" aria-hidden="true" inert><span class="ed ver">${(m.blocks || []).slice(0, 9).map(b => soloB(b)).join('').replace(/ tabindex="0" role="region" aria-label="Tabla"/g, '')}</span></span>`;
 const carta = (m, a) => `<button class="tp" ${a}>${hojaM(m)}<b>${esc(m.name)}</b><small>${esc(m.des || (m.subs?.length ? `Con ${m.subs.length === 1 ? 'una subtarea' : m.subs.length + ' subtareas'}` : (m.blocks || []).map(b => b.t === 'tab' ? 'una tabla' : limpio(b.x || '').trim()).filter(Boolean).slice(0, 3).join(', ').slice(0, 70)))}</small></button>`;

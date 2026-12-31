@@ -42,9 +42,9 @@ const pHab = d => { const l = habs(); if (!l.length || d > hoy()) return ''; ret
 let R = ['dia', hoy()], partes = {}, montados = [], buscado = '';
 const ORD = (a, b) => (a.p || 'X').localeCompare(b.p || 'X') || (a.time || '99').localeCompare(b.time || '99') || a.at - b.at;
 // Para qué sirve cada parte de Hoy. Se pueden ocultar todas menos las tareas
-const SEC = [['ah', 'Ahora', 'Una sola tarea para este momento, según la hora, tu próximo compromiso y la prioridad.'], ['ta', 'Tareas', 'Todo lo de hoy en una sola lista: lo vencido, lo que tiene hora y el resto.'], ['hb', 'Hábitos', 'Lo que quieres repetir cada día. Sale cuando creas tu primer hábito.'], ['ap', 'Apuntes', 'Una hoja para lo que surja en el día. Ocupa un renglón hasta que escribes.'], ['fr', 'Versículo', 'Una lectura corta, al final.'], ['ci', 'Frase', 'Una idea sobre el buen uso del tiempo, al final.']];
-// La frase empieza oculta: en su caso, estar en la lista significa que se quiere ver
-const conSec = k => (S.sinsec || []).includes(k) === (k === 'ci');
+const SEC = [['ah', 'Ahora', 'Una sola tarea para este momento, según la hora, tu próximo compromiso y la prioridad.'], ['ta', 'Tareas', 'Todo lo de hoy en una sola lista: lo vencido, lo que tiene hora y el resto.'], ['hb', 'Hábitos', 'Lo que quieres repetir cada día. Sale cuando creas tu primer hábito.'], ['ap', 'Apuntes', 'Una hoja para lo que surja en el día. Ocupa un renglón hasta que escribes.'], ['fr', 'Versículo', 'Una lectura corta, al final.'], ['fz', 'Frase', 'Una idea sobre el buen uso del tiempo, al final.']];
+// Todas se ven; en la lista quedan las que se ocultaron
+const conSec = k => !(S.sinsec || []).includes(k);
 const secciones = () => caja(`<div class="row cah"><h2 class="sp">Secciones de Hoy</h2><button class="soft" data-a="bx">Cerrar</button></div>${SEC.map(([k, n, p]) => `<label class="sec-l">${k === 'ta' ? '<input type="checkbox" checked disabled>' : `<input type="checkbox" data-sec="${k}" ${conSec(k) ? 'checked' : ''}>`}<span><b>${n}</b><small>${p}${k === 'ta' ? ' Siempre visible.' : ''}</small></span></label>`).join('')}`);
 // Las áreas que ya tienen apuntes ese día. Al empezar, se escribe en la que toca a esa hora
 const apuntes = d => (S.mode ? [S.mode] : ['t', 'p']).filter(z => { const e = M.get(`d-${z}-${d}`); return e && !e.del && (!vaciaN(e) || deImgs(e).length); });
@@ -60,7 +60,7 @@ const W = { ...Wcal, ...Wplan, ...Wrep,
     if (es && ve('ah')) partes.ah = pAhora;
     partes.su = () => { const n = ab().length + ven().length; return es ? fecha(T) + (n ? ', ' + tar(n) : '') : n ? cap(tar(n)) : 'Sin tareas'; };
     if (es && ve('fr')) partes.fr = () => '<p class="vs" id="vs">…</p>';
-    if (es && ve('ci')) partes.ci = () => { const f = FR[nDia(d) % FR.length]; return `<p class="vs">${esc(f[0])}<small class="soft">${esc(f.slice(1).join(', '))} <button data-a="otra">Otra frase</button></small></p>`; };
+    if (es && ve('fz')) partes.ci = () => { const f = FR[nDia(d) % FR.length]; return `<p class="vs">${esc(f[0])}<small class="soft">${esc(f.slice(1).join(', '))} <button data-a="otra">Otra frase</button></small></p>`; };
     // Una sola lista: lo vencido, lo que tiene hora y el resto. Lo que ya está en «Ahora» no se repite
     partes.ta = () => {
       const q = e => e.id !== enAhora, l = ab().filter(q), v = ven(), vl = v.filter(q), h = l.filter(e => e.time).sort((a, b) => a.time.localeCompare(b.time)), s = l.filter(e => !e.time).sort((a, b) => (b.frog === d) - (a.frog === d) || ORD(a, b));
