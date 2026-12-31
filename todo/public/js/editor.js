@@ -2,10 +2,10 @@
 /* ---------- avisos y cuadros ---------- */
 let tt, und; const TO = $('toast');
 // El aviso va siempre en el cuadro que esté encima
-const arriba = () => [$('box'), $('foco'), $('sheet')].find(d => d.open) || document.body;
+const arriba = () => [$('visor'), $('box'), $('foco'), $('sheet')].find(d => d.open) || document.body;
 function toast(t, f, l = 'Deshacer') { und = f; clearTimeout(tt); arriba().append(TO); TO.innerHTML = `<span>${esc(t)}</span>${f ? `<button data-a="und">${l}</button>` : ''}`; TO.hidden = false; tt = setTimeout(() => TO.hidden = true, 6500); }
 let boxFn = {};
-function caja(html, fn = {}) { boxFn = fn; const av = $('box').contains(TO); document.body.append(TO); $('box').innerHTML = `<div class="in">${html}</div>`; if (!$('box').open) $('box').showModal(); if (av) $('box').append(TO); $('box').querySelector('[autofocus]')?.focus(); }
+function caja(html, fn = {}) { boxFn = fn; const av = $('box').contains(TO); document.body.append(TO); $('box').innerHTML = `<div class="in">${html}</div>`; if (!$('box').open) $('box').showModal(); ponMinis($('box')); if (av) $('box').append(TO); $('box').querySelector('[autofocus]')?.focus(); }
 const cerrar = () => { $('box').close(); arriba().append(TO); };
 function preguntar(q, ops, inp) { caja(`<h2>${esc(q)}</h2>${inp ? `<input id="bx" autofocus aria-label="${esc(q)}" placeholder="${esc(inp.ph)}" value="${esc(inp.v)}">` : ''}<div class="row" style="margin-top:14px">${ops.map((o, i) => `<button class="${i ? 'sec' : 'pri'}" data-a="bop" data-i="${i}">${esc(o[0])}</button>`).join('')}</div>`, { op: i => { const v = $('bx')?.value.trim(); if (inp && !v && !inp.op) return $('bx').focus(); cerrar(); ops[i][1](v); } }); }
 
@@ -132,4 +132,4 @@ function Editor(root, id, mk, ph) {
   eds.add(api); return api;
 }
 const md = l => { const r = [[/^\s*[-*] \[( |x)?\] /i, 'todo'], [/^\s*#{2,} /, 'h2'], [/^\s*# /, 'h1'], [/^\s*[-*•] /, 'ul'], [/^\s*\d+[.)] /, 'ol'], [/^\s*> /, 'q']].find(x => x[0].test(l)); return r ? [r[1], l.replace(r[0], '')] : ['p', l]; };
-const barra = () => `<div class="tools">${[['todo', '☐ Tarea'], ['h2', 'Título'], ['ul', '• Lista'], ['chk', 'Casillas'], ['q', 'Cita'], ['pred', 'Prédica']].map(x => `<button data-a="blk" data-t="${x[0]}">${x[1]}</button>`).join('')}<button data-a="dic">Dictar</button></div>`;
+const barra = () => `<div class="tools">${[['todo', '☐ Tarea'], ['h2', 'Título'], ['ul', '• Lista'], ['chk', 'Casillas'], ['q', 'Cita'], ['pred', 'Prédica']].map(x => `<button data-a="blk" data-t="${x[0]}">${x[1]}</button>`).join('')}<button data-a="imas">Imagen</button><button data-a="dic">Dictar</button></div>`;

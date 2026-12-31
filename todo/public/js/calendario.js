@@ -93,11 +93,11 @@ document.addEventListener('contextmenu', e => { if (arr?.toq) e.preventDefault()
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && arr?.on) { e.preventDefault(); suelta(0); } });
 document.addEventListener('click', e => { if (Date.now() - finA < 350) { e.preventDefault(); e.stopPropagation(); return; } if (e.target.classList?.contains('co')) { const m = Math.floor((e.clientY - e.target.getBoundingClientRect().top) / ALT * 2) * 30; captura('', { due: e.target.dataset.d, time: aHora(Math.max(0, Math.min(1410, m))) }); } }, true);
 
-/* ---------- deslizar una tarea: derecha completa, izquierda pasa a mañana ---------- */
+/* ---------- deslizar una tarea: derecha completa, izquierda pregunta para cuándo ---------- */
 let des = null;
 document.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' || arr || e.clientX < 22) return; const t = e.target.closest?.('.t[data-id]'); if (t && !t.matches('.done') && !t.closest('.fo')) des = { t, x: e.clientX, y: e.clientY, dx: 0 }; });
 document.addEventListener('pointermove', e => { const d = des; if (!d) return; const x = e.clientX - d.x, y = e.clientY - d.y; if (!d.on) { if (Math.abs(y) > 12) return des = null; if (Math.abs(x) < 14 || Math.abs(x) < Math.abs(y) * 1.6) return; d.on = 1; d.t.classList.add('dz'); } d.dx = Math.max(-150, Math.min(150, x)); d.t.style.translate = d.dx + 'px 0'; });
-const finD = ok => { const d = des; des = null; if (!d?.on) return; finA = Date.now(); d.t.classList.remove('dz'); d.t.style.translate = ''; const id = d.t.dataset.id; if (ok && d.dx > 84) hecha(d.t, id); if (ok && d.dx < -84) { const e = M.get(id), m = add(hoy(), 1); paso('Pasada a mañana', () => P(id, { due: m, frog: '', st: e.st === 'in' || e.st === 'some' ? 'next' : e.st })); } };
+const finD = ok => { const d = des; des = null; if (!d?.on) return; finA = Date.now(); d.t.classList.remove('dz'); d.t.style.translate = ''; const id = d.t.dataset.id; if (ok && d.dx > 84) hecha(d.t, id); if (ok && d.dx < -84) cuando([id]); };
 document.addEventListener('pointerup', () => finD(1)); document.addEventListener('pointercancel', () => finD(0));
 
 /* ---------- llevar una tarea al calendario del teléfono ---------- */

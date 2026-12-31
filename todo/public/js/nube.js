@@ -6,7 +6,7 @@ function unir(b, l, r) {
   for (const k of new Set([...Object.keys(b), ...Object.keys(l), ...Object.keys(r)])) {
     const x = canon(l[k]), y = canon(r[k]), z = canon(b[k]); if (k === 'up' || x === y || x === z) continue;
     let v = l[k];
-    if (y !== z) v = k === 'blocks' ? unirBl(b.blocks || [], l.blocks || [], r.blocks || []) : k === 'tags' ? unirSet(b.tags || [], l.tags || [], r.tags || []) : k === 'log' ? unirLog(b.log || {}, l.log || {}, r.log || {}) : yo ? l[k] : r[k];
+    if (y !== z) v = k === 'blocks' ? unirBl(b.blocks || [], l.blocks || [], r.blocks || []) : k === 'tags' || k === 'imgs' ? unirSet(b[k] || [], l[k] || [], r[k] || []) : k === 'log' || k === 'imd' ? unirLog(b[k] || {}, l[k] || {}, r[k] || {}) : yo ? l[k] : r[k];
     if (v === undefined) delete o[k]; else o[k] = v;
   }
   // Si uno borró y el otro editó después, gana la edición
@@ -83,10 +83,10 @@ async function conectar() {
   let r; try { r = await api('yo'); } catch { N.err ||= 'red'; return luego(); }
   N.err = ''; N.listo = r.listo; const u = r.cuenta; if (!u) return C.u ? guardaC({ exp: 1 }) : luego();
   const si = () => { guardaC({ u: u.id, correo: u.correo, nombre: u.nombre, exp: 0, enl: r.enlaces }); return nube(); };
-  if (C.u && C.u !== u.id) return elige(`Este dispositivo tiene datos de ${C.correo}`, [['b', `Quitarlos y usar ${u.correo}`], ['', 'Cancelar']], async v => { if (!v) return api('salir', {}); await limpiar(); si(); });
+  if (C.u && C.u !== u.id) return elige(`Este dispositivo tiene datos de ${C.correo}${[...M.values()].some(o => deImgs(o).length) ? ', con imágenes que solo están aquí' : ''}`, [['b', `Quitarlos y usar ${u.correo}`], ['', 'Cancelar']], async v => { if (!v) return api('salir', {}); await limpiar(); si(); });
   return si();
 }
-const limpiar = () => new Promise(ok => { const t = db.transaction(['x', 'y'], 'readwrite'), X = t.objectStore('x'); for (const id of M.keys()) if (id !== 'ajustes') X.delete(id); t.objectStore('y').clear(); eds.clear(); M.clear(); M.set('ajustes', S); Y.clear(); C = { id: '#' }; t.oncomplete = () => { bc?.postMessage('!'); ir(); ok(); }; });
+const limpiar = () => new Promise(ok => { const t = db.transaction(['x', 'y'], 'readwrite'), X = t.objectStore('x'); for (const id of M.keys()) if (id !== 'ajustes') X.delete(id); t.objectStore('y').clear(); eds.clear(); M.clear(); M.set('ajustes', S); Y.clear(); C = { id: '#' }; t.oncomplete = () => { bc?.postMessage('!'); ir(); ok(); }; MINI.clear(); enImg('readwrite', (g, m) => { g.clear(); return m.clear(); }).catch(() => {}); });
 const estadoNube = () => { if (!C.u) return 'Solo en este dispositivo'; if (C.exp) return 'Vuelve a entrar'; const n = sucias().length; return N.oc && n ? 'Sincronizando…' : N.err === 'sin' || !navigator.onLine ? 'Sin conexión' + (n ? `, ${n} por subir` : '') : n ? `${n} por subir` : 'Al día'; };
 function pCuenta() {
   if (C.u && !C.exp) return `<div class="card"><p><b>${esc(C.nombre || C.correo)}</b><br><span class="soft">${esc(C.correo)}</span></p><p>${estadoNube()}${C.t ? `<span class="soft">, última vez ${new Date(C.t).toLocaleString('es-CO', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</span>` : ''}</p>${N.err === 'serv' || N.err === 'red' ? '<p class="soft">No se pudo conectar. Tus cambios siguen aquí y se subirán solos.</p>' : ''}<div class="row"><button class="sec" data-a="sinc">Sincronizar ahora</button><button class="soft" data-a="salir">Cerrar sesión</button></div></div>${C.enl?.length ? `<h2>Notas compartidas</h2>${C.enl.map(e => `<div class="lnk"><span>${esc(M.get(e.id) ? notaNm(M.get(e.id)) : 'Nota')}</span><button class="soft" data-a="vere" data-id="${e.id}">Ver enlace</button></div>`).join('')}` : ''}`;
@@ -103,7 +103,8 @@ const cuentaA = {
   async sinc() { await nube(); await conectar(); toast(estadoNube()); }, vere: b => crearEnlace(b.dataset.id),
   async salir() {
     eds.forEach(e => e.flush()); await nube(); const n = sucias().length;
-    elige(n ? `Hay ${n} cambios sin subir. Si cierras la sesión, se pierden.` : 'Al cerrar la sesión se quitan los datos de este dispositivo. Siguen en tu cuenta.', [['', 'Cancelar'], ['s', n ? 'Cerrar y perderlos' : 'Cerrar sesión']], async v => { if (!v) return; try { await api('salir', {}); } catch { return toast('Necesitas conexión para cerrar la sesión.'); } await limpiar(); conectar(); });
+    const im = [...M.values()].reduce((s, o) => s + deImgs(o).length, 0), ti = im ? ` ${im === 1 ? 'La imagen solo está' : `Las ${im} imágenes solo están`} aquí y también se ${im === 1 ? 'borra' : 'borran'}: guarda antes una copia.` : '';
+    elige((n ? `Hay ${n} cambios sin subir. Si cierras la sesión, se pierden.` : 'Al cerrar la sesión se quitan los datos de este dispositivo. Siguen en tu cuenta.') + ti, [['', 'Cancelar'], ['s', n ? 'Cerrar y perderlos' : 'Cerrar sesión']], async v => { if (!v) return; try { await api('salir', {}); } catch { return toast('Necesitas conexión para cerrar la sesión.'); } await limpiar(); conectar(); });
   },
   borrarc() { preguntar(`Escribe ${C.correo} para borrar tu cuenta y todo lo que está en la nube`, [['Borrar para siempre', async v => { try { await api('borrar', { correo: v }); } catch (e) { return toast(e.cod === 'correo' ? 'El correo no coincide. No se borró nada.' : 'Necesitas conexión. No se borró nada.'); } const t = db.transaction('y', 'readwrite'); t.objectStore('y').clear(); Y.clear(); C = { id: '#' }; toast('Cuenta borrada. Este dispositivo conserva su copia.'); luego(); conectar(); }], ['Cancelar', () => {}]], { ph: 'Correo', v: '', op: 1 }); }
 };

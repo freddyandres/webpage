@@ -9,9 +9,13 @@ Publicada en https://todo.bacania.com. Es HTML, CSS y JavaScript sin dependencia
 - **Calendario:** día por horas, semana, mes y trimestre. Las tareas se arrastran a su hora y se estiran para cambiar su duración.
 - **Acomodar mi día:** les pone hora a las tareas de hoy en los espacios libres.
 - **Cerrar el día:** pasa lo pendiente a mañana y eliges con qué empezar.
+- **Imágenes:** las tareas, las notas y los apuntes del día llevan fotos de la cámara, la galería, pegadas o arrastradas. También se captura solo con una foto. Cada una se puede describir y la descripción sale en la búsqueda.
+- **Fechas:** al capturar se elige el día en un calendario. En las listas, deslizar a la izquierda (o el botón del calendario, o la tecla T) cambia la fecha sin abrir la tarea. «Reprogramar» mueve todas las vencidas a la vez.
 - **Sin conexión:** la app completa queda guardada en el dispositivo.
 
 Sin red no funcionan el ingreso con Google, la sincronización, las notas compartidas ni los pasajes de la Biblia que no hayas abierto antes. Las noticias muestran las últimas que llegaron.
+
+Las imágenes se reducen a 2,5 megapíxeles, pierden la ubicación y los demás datos de la cámara, y quedan solo en el dispositivo: todavía no se sincronizan. La copia `.json` sí las incluye.
 
 ## Archivos
 
@@ -22,6 +26,7 @@ Sin red no funcionan el ingreso con Google, la sincronización, las notas compar
 | `public/js/ahora.js` | Elección de la tarea, foco, avisos, acomodar y cerrar el día |
 | `public/js/calendario.js` | Vistas del calendario, arrastre y archivo `.ics` |
 | `public/js/pantallas.js`, `hoja.js`, `cuadros.js` | Las demás pantallas, la hoja de tarea y los cuadros |
+| `public/js/imagenes.js` | Imágenes: almacén propio, miniaturas y visor |
 | `public/js/nube.js` | Cuenta y sincronización |
 | `public/sw.js` | Uso sin conexión |
 | `api/noticias.js` | Titulares para Actualidad |

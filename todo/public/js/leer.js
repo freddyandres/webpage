@@ -2,41 +2,51 @@
 /* ---------- entender lo escrito ---------- */
 const NUM = { un: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12 };
 const DIA = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'], MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-function leer(txt) {
-  let s = ' ' + txt.replace(/\s+/g, ' ').trim() + ' '; const o = { tags: [] }, T = hoy();
+// op.base: el día para lo que no dice fecha («a las 3»). op.gana: ese día manda sobre el escrito. op.sin: no buscar fecha ni hora. Deja en op.esc la fecha escrita, si la hay.
+function leer(txt, op = {}) {
+  let s = ' ' + txt.replace(/\s+/g, ' ').trim() + ' '; const o = { tags: [] }, T = hoy(), B = op.base || T;
   // compara sin tildes conservando posiciones
   const nn = () => s.split('').map(c => c.normalize('NFD')[0].toLowerCase()).join('');
   const tk = (re, f) => { const m = nn().match(re); if (!m) return; const r = f(m, s.substr(m.index, m[0].length)); if (r === false) return; s = s.slice(0, m.index) + ' ' + s.slice(m.index + m[0].length); return 1; };
-  const dw = w => { const n = (DIA.indexOf(w) - day(T).getDay() + 7) % 7; return add(T, n || 7); };
+  const tf = op.sin ? () => 1 : tk, pon = d => { op.esc = d; o.due = op.gana ? B : d; };
+  const dw = (w, de = T) => { const n = (DIA.indexOf(w) - day(de).getDay() + 7) % 7; return add(de, n || 7); };
   tk(/ !([a-e])(?= )/, m => { o.p = m[1].toUpperCase(); }) || tk(/,? prioridad ([a-e])(?=[ ,.])/, m => { o.p = m[1].toUpperCase(); });
   while (tk(/ @([\p{L}\d_-]+)(?=[ ,.])/u, (m, r) => { o.tags.push(tagOf(r.trim())); }));
   for (const p of all(p => p.k === 'p').sort((a, b) => b.name.length - a.name.length)) { const n = norm(p.name), x = nn(), i = [` #${n} `, ` proyecto ${n} `, ` proyecto ${n},`].find(k => x.includes(k)); if (i) { const j = x.indexOf(i); s = s.slice(0, j) + ' ' + s.slice(j + i.length - 1); o.proj = p.id; break; } }
   if (!o.proj) tk(/ #([\p{L}\d_-]+)(?=[ ,.])/u, (m, r) => { o.np = r.trim().slice(1); });
   // «en 20 minutos» es una hora; «20 minutos» es lo que dura
-  tk(/ en (\d{1,3}|un|una|dos|tres|media) (min|mins|minutos?|horas?)(?=[ ,.])/, m => { const n = (m[1] === 'media' ? .5 : +m[1] || NUM[m[1]]) * (m[2][0] === 'h' ? 60 : 1), d = new Date(Date.now() + n * 6e4); o.due = iso(d); o.time = aHora(d.getHours() * 60 + d.getMinutes()); });
+  tf(/ en (\d{1,3}|un|una|dos|tres|media) (min|mins|minutos?|horas?)(?=[ ,.])/, m => { const n = (m[1] === 'media' ? .5 : +m[1] || NUM[m[1]]) * (m[2][0] === 'h' ? 60 : 1), d = new Date(Date.now() + n * 6e4); pon(iso(d)); o.time = aHora(d.getHours() * 60 + d.getMinutes()); });
   const du = f => m => /( en| cada| hace| de| tras)$/.test(nn().slice(0, m.index)) ? false : void (o.min = f(m) || undefined);
   tk(/ (?:por |de )?(\d{1,2}|una|dos|tres|cuatro) horas? y media(?=[ ,.])/, du(m => (+m[1] || NUM[m[1]]) * 60 + 30)) || tk(/ (?:por |de )?hora y media(?=[ ,.])/, du(() => 90)) || tk(/ (?:por |de )?media hora(?=[ ,.])/, du(() => 30)) || tk(/ (?:por |de )?(\d{1,2}|una|dos|tres|cuatro) (?:horas?|h)(?=[ ,.])/, du(m => (+m[1] || NUM[m[1]]) * 60)) || tk(/ (?:por |de )?(\d{1,3}) ?(?:min|mins|minutos?)(?=[ ,.])/, du(m => +m[1]));
   let sigue = 0; const hr = (h, m, ap) => { h = +h || NUM[h]; if (!h || h > 23) return false; ap ||= ''; if (h === 12) { if (/noche/.test(ap)) { h = 0; sigue = 1; } else if (/^a|manana|madrugada/.test(ap)) h = 0; } else if (/^p|tarde|noche/.test(ap)) h += h < 12 ? 12 : 0; else if (!ap && h < 7) h += 12; o.time = String(h).padStart(2, '0') + ':' + (m || '00'); };
-  tk(/ (?:a las? )?(\d{1,2})(?::(\d\d))? ?(a\.? ?m\.?|p\.? ?m\.?)(?=[ ,.])/, m => hr(m[1], m[2], m[3])) || tk(/ a las? (\d{1,2}|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce)(?::(\d\d)| y (media|cuarto))?(?: (?:de|por|en) la (manana|tarde|noche|madrugada)| del mediodia)?(?=[ ,.])/, m => hr(m[1], m[2] || { media: '30', cuarto: '15' }[m[3]], m[4])) || tk(/ (\d{1,2}):(\d\d)(?=[ ,.])/, m => hr(m[1], m[2]));
+  tf(/ (?:a las? )?(\d{1,2})(?::(\d\d))? ?(a\.? ?m\.?|p\.? ?m\.?)(?=[ ,.])/, m => hr(m[1], m[2], m[3])) || tf(/ a las? (\d{1,2}|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce)(?::(\d\d)| y (media|cuarto))?(?: (?:de|por|en) la (manana|tarde|noche|madrugada)| del mediodia)?(?=[ ,.])/, m => hr(m[1], m[2] || { media: '30', cuarto: '15' }[m[3]], m[4])) || tk(/ (\d{1,2}):(\d\d)(?=[ ,.])/, m => hr(m[1], m[2]));
   // «por la mañana» habla del momento, no del día siguiente
   const mom = m => { if (!o.time) o.time = { manana: '09:00', tarde: '15:00', noche: '19:00' }[m[1]]; };
-  tk(/ esta (manana|tarde|noche)(?=[ ,.])/, m => { mom(m); o.due = T; }) || tk(/ (?:por|en) la (manana|tarde|noche)(?=[ ,.])/, mom) || tk(/ al mediodia(?=[ ,.])/, () => { o.time ||= '12:00'; });
-  tk(/ (?:cada dia|todos los dias)(?=[ ,.])/, () => { o.rep = { n: 1, u: 'd' }; o.due = T; }) ||
-  tk(/ (?:cada|todos los) (domingo|lunes|martes|miercoles|jueves|viernes|sabado)s?(?=[ ,.])/, m => { o.rep = { n: 1, u: 'w' }; o.due = day(T).getDay() === DIA.indexOf(m[1]) ? T : dw(m[1]); }) ||
-  tk(/ cada (?:(\d+|dos|tres|cuatro|cinco|seis|diez) )?(dia|semana|mes|ano)(?:e?s)?(?=[ ,.])/, m => { const u = { dia: 'd', semana: 'w', mes: 'm', ano: 'y' }[m[2]]; o.rep = { n: +m[1] || NUM[m[1]] || 1, u, dom: day(T).getDate() }; o.due = T; });
-  const f = d => { o.due = d; if (o.rep) o.rep.dom = day(d).getDate(); };
-  tk(/ pasado manana(?=[ ,.])/, () => f(add(T, 2))) || tk(/ manana(?=[ ,.])/, () => f(add(T, 1))) || tk(/ hoy(?=[ ,.])/, () => f(T)) ||
+  tf(/ esta (manana|tarde|noche)(?=[ ,.])/, m => { mom(m); pon(T); }) || tk(/ (?:por|en) la (manana|tarde|noche)(?=[ ,.])/, mom) || tk(/ al mediodia(?=[ ,.])/, () => { o.time ||= '12:00'; });
+  tf(/ (?:cada dia|todos los dias)(?=[ ,.])/, () => { o.rep = { n: 1, u: 'd' }; o.due = B; }) ||
+  tk(/ (?:cada|todos los) (domingo|lunes|martes|miercoles|jueves|viernes|sabado)s?(?=[ ,.])/, m => { o.rep = { n: 1, u: 'w' }; o.due = day(B).getDay() === DIA.indexOf(m[1]) ? B : dw(m[1], B); }) ||
+  tk(/ cada (?:(\d+|dos|tres|cuatro|cinco|seis|diez) )?(dia|semana|mes|ano)(?:e?s)?(?=[ ,.])/, m => { const u = { dia: 'd', semana: 'w', mes: 'm', ano: 'y' }[m[2]]; o.rep = { n: +m[1] || NUM[m[1]] || 1, u, dom: day(B).getDate() }; o.due = B; });
+  const f = d => { pon(d); if (o.rep) o.rep.dom = day(o.due).getDate(); };
+  tf(/ pasado manana(?=[ ,.])/, () => f(add(T, 2))) || tk(/ manana(?=[ ,.])/, () => f(add(T, 1))) || tk(/ hoy(?=[ ,.])/, () => f(T)) ||
   tk(/ (?:la )?proxima semana(?=[ ,.])/, () => f(add(lunes(T), 7))) || tk(/ (?:el |este )?fin de semana(?=[ ,.])/, () => f(add(lunes(T), day(T).getDay() ? 5 : 6))) ||
   tk(/ en (\d+|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|diez) (dia|semana)s?(?=[ ,.])/, m => f(add(T, (+m[1] || NUM[m[1]]) * (m[2] === 'dia' ? 1 : 7)))) ||
   tk(/ (?:el )?(\d{1,2}) de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)(?: (?:de|del) (\d{4}))?(?=[ ,.])/, m => { const y = +m[3] || day(T).getFullYear(); let d = iso(new Date(y, MES.indexOf(m[2]), +m[1])); if (!m[3] && d < T) d = iso(new Date(y + 1, MES.indexOf(m[2]), +m[1])); f(d); }) ||
   tk(/ (?:el |este |proximo )?(?:proximo )?(domingo|lunes|martes|miercoles|jueves|viernes|sabado)(?=[ ,.])/, m => f(dw(m[1])));
-  if (o.time && !o.due) o.due = T; if (sigue) o.due = add(o.due, 1);
+  if (o.time && !o.due) o.due = B; if (sigue) o.due = add(o.due, 1);
   o.title = cap(s.replace(/\s+/g, ' ').replace(/\s+([,.])/g, '$1').replace(/^[\s,.]+|[\s,]+$/g, '') || txt.trim() || ' ');
   return o;
 }
-function guardar(txt, x = {}) {
-  const o = leer(txt); if (o.np) { o.proj = put({ id: uid(), k: 'p', name: cap(o.np), area: x.area || S.mode, at: Date.now(), tags: [] }).id; delete o.np; }
-  const d = { ...x, ...o, due: o.due || x.due || '' }; d.proj = d.proj || x.proj || '';
+// Al capturar gana lo último que hizo la persona: escribir una fecha, tocar un día o quitarlo.
+// x.due es el día propuesto o elegido; x.f recuerda si se tocó (el), si se quitó (sin) y qué fecha decía el texto en ese momento.
+// En varias líneas (solo = 0), la que trae su fecha escrita la conserva.
+function leeCon(t, x = {}, solo = 1) {
+  const f = x.f || {}, p = {}, l = leer(t, p); if (!solo) return leer(t, { base: x.due });
+  if (f.sin) return (l.due || '') === f.sin.due ? leer(t, { sin: 1 }) : l;
+  return leer(t, { base: x.due, gana: f.el && (!p.esc || p.esc === f.el.esc) });
+}
+function guardar(txt, x = {}, solo = 1) {
+  const o = leeCon(txt, x, solo); if (o.np) { o.proj = put({ id: uid(), k: 'p', name: cap(o.np), area: x.area || S.mode, at: Date.now(), tags: [] }).id; delete o.np; }
+  const d = { ...x, ...o, due: o.due || x.due || '' }; delete d.f; d.proj = d.proj || x.proj || '';
   d.st = d.due || d.proj ? 'next' : (x.st || 'in');
   if (d.p === 'D') d.st = 'wait'; return nueva(d);
 }
