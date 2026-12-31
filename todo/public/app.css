@@ -177,3 +177,5 @@ dialog #toast{inset:calc(12px + env(safe-area-inset-top)) 12px auto}dialog:not(#
 .fo-c>p:first-child{margin-bottom:30px;color:#ffffffde}.fo-c>h1+p{margin-top:-10px}.in .ti{margin-top:8px}
 .ocu{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .co .aho{z-index:auto}.co .ev{z-index:1}.co .aho::before{z-index:2}
+/* El título usa las líneas que caben enteras, y la hora pasa a otra columna (oculta) si no queda sitio para ella */
+.co .ev{display:flex;flex-flow:column wrap;align-content:flex-start;text-align:left}.co .ev b,.co .ev small{flex:none;width:100%}.co .ev:not(.corta) b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--l)}

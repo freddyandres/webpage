@@ -16,7 +16,7 @@ const ev = (x, est = '', cl = '') => { const e = x.e, p = ar(e) === 'p'; return 
 // Las que se cruzan se reparten el ancho
 function columna(d, l) {
   const v = l.filter(x => x.d === d && x.e.time).map(x => { const i = aMin(x.e.time), m = Math.min(dur(x.e), 1440 - i); return { ...x, i, m, f: i + Math.max(m, 28) }; }).sort((a, b) => a.i - b.i || b.f - a.f); let h = '', g = [], c = [], fin = -1;
-  const cierra = () => { for (const x of g) { const w = 100 / c.length; h += ev({ ...x, sub: `<small>${hora(x.e.time)}</small>${x.gh || x.ok ? '' : '<i class="tir"></i>'}` }, `top:${x.i / 60 * ALT}px;height:${Math.max(x.m / 60 * ALT, 25)}px;left:${x.c * w}%;width:calc(${w}% - 3px)`, x.m < 45 ? 'corta' : ''); } g = []; c = []; };
+  const cierra = () => { for (const x of g) { const w = 100 / c.length; h += ev({ ...x, sub: `<small>${hora(x.e.time)}</small>${x.gh || x.ok ? '' : '<i class="tir"></i>'}` }, `top:${x.i / 60 * ALT}px;height:${Math.max(x.m / 60 * ALT, 25)}px;--l:${Math.max(1, Math.floor((x.m / 60 * ALT - 8) / 17.5))};left:${x.c * w}%;width:calc(${w}% - 3px)`, x.m < 45 ? 'corta' : ''); } g = []; c = []; };
   for (const x of v) { if (x.i >= fin) { cierra(); fin = -1; } let k = c.findIndex(f => f <= x.i); if (k < 0) k = c.length; c[k] = x.f; x.c = k; g.push(x); fin = Math.max(fin, x.f); } cierra(); return h;
 }
 const horasTx = Array.from({ length: 23 }, (_, i) => i + 1).map(h => `<span style="top:${h * ALT}px">${h % 12 || 12} ${h < 12 ? 'a. m.' : 'p. m.'}</span>`).join('');
