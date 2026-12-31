@@ -11,6 +11,7 @@ Publicada en https://todo.bacania.com. Es HTML, CSS y JavaScript sin dependencia
 - **Cerrar el día:** pasa lo pendiente a mañana y eliges con qué empezar.
 - **Imágenes:** las tareas, las notas y los apuntes del día llevan fotos de la cámara, la galería, pegadas o arrastradas. También se captura solo con una foto. Cada una se puede describir y la descripción sale en la búsqueda.
 - **Fechas:** al capturar se elige el día en un calendario. En las listas, deslizar a la izquierda (o el botón del calendario, o la tecla T) cambia la fecha sin abrir la tarea. «Reprogramar» mueve todas las vencidas a la vez.
+- **Tareas que se repiten:** se escriben («cada lunes y jueves», «el 5 de cada mes», «el último viernes de cada mes», «cada 3 meses hasta fin de año») o se eligen en «Repetir». Pueden terminar en una fecha o después de varias veces, contar desde el día en que se completan, saltarse una vez y mover una sola vez sin cambiar las demás. «Se repiten», en Explorar, las reúne y propone ideas. No hay repetición por horas.
 - **Cada tarea es una nota:** la nota va justo debajo del nombre y «Ampliar» la abre a página completa sin que deje de ser tarea. Lleva títulos, listas, casillas, citas, imágenes, dictado, **negrita**, _cursiva_, resaltado y enlaces.
 - **Tablas:** con `/tabla` o el botón Tabla. Tab pasa de celda y agrega filas, se ordenan por una columna y se pegan desde Excel, Google Sheets o una página web.
 - **Plantillas:** 13 incluidas (Reunión, Prédica, Presupuesto…) y las tuyas. Se eligen dentro de cualquier nota o tarea, o al capturar. Llenan solas la fecha, la semana, el mes y la hora.
@@ -33,6 +34,7 @@ Las imágenes se reducen a 2,5 megapíxeles, pierden la ubicación y los demás 
 | `public/js/versiones.js` | Historial de versiones: almacén propio, comparación y restaurar |
 | `public/js/plantillas.js` | Plantillas incluidas y propias |
 | `public/js/leer.js` | Entiende frases como «el lunes a las 3 pm 45 min #Proyecto !a» |
+| `public/js/repetir.js` | Tareas que se repiten: la regla, cómo se dice, cómo se entiende y cómo se elige |
 | `public/js/ahora.js` | Elección de la tarea, foco, avisos, acomodar y cerrar el día |
 | `public/js/calendario.js` | Vistas del calendario, arrastre y archivo `.ics` |
 | `public/js/pantallas.js`, `hoja.js`, `cuadros.js` | Las demás pantallas, la hoja de tarea y los cuadros |
@@ -42,6 +44,8 @@ Las imágenes se reducen a 2,5 megapíxeles, pierden la ubicación y los demás 
 | `api/noticias.js` | Titulares para Actualidad |
 
 Una tabla es una sola línea de la nota: `{t: 'tab', x, on}`, con las celdas separadas por tabulador, las filas por salto de línea y `on` si la primera fila son títulos.
+
+Una tarea que se repite es un solo registro: al completarla pasa a su próxima fecha y la vez hecha queda en `hist`. `rep` guarda la regla y `rep.de`, la fecha que la regla le da a esta vez; si `due` es otra, esa vez se movió.
 
 El texto de cada línea se guarda plano, con marcas de Markdown. `rica()` lo pinta sin quitarle un solo carácter: por eso las posiciones del cursor se cuentan igual con formato o sin él.
 

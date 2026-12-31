@@ -8,7 +8,7 @@ function evs(a, z) {
   for (const e of all(e => tarea(e) && vis(e) && e.st !== 'drop' && e.st !== 'some')) {
     const ok = e.st === 'done', d = e.due || (ok && e.doneAt ? iso(new Date(e.doneAt)) : ''); if (!d) continue;
     if (d >= a && d <= z) r.push({ e, d, ok });
-    if (e.rep && !ok) for (let x = suma(d, e.rep), n = 0; x <= z && n < 1500; x = suma(x, e.rep), n++) if (x >= a) r.push({ e, d: x, gh: 1 });
+    if (e.rep && !ok) for (const x of futuras(e, d, z)) if (x >= a) r.push({ e, d: x, gh: 1 });
   }
   return r.sort((a, b) => a.d.localeCompare(b.d) || (a.e.time || '').localeCompare(b.e.time || '') || ORD(a.e, b.e));
 }
@@ -101,8 +101,15 @@ const finD = ok => { const d = des; des = null; if (!d?.on) return; finA = Date.
 document.addEventListener('pointerup', () => finD(1)); document.addEventListener('pointercancel', () => finD(0));
 
 /* ---------- llevar una tarea al calendario del teléfono ---------- */
+function rrule(e) {
+  const r = e.rep, D = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'], l = [`FREQ=${{ d: 'DAILY', w: 'WEEKLY', m: 'MONTHLY', y: 'YEARLY' }[r.u]}`, `INTERVAL=${r.n}`];
+  if (!r.base && r.u === 'w' && r.dias?.length) l.push(`BYDAY=${r.dias.map(x => D[x]).join()}`, 'WKST=MO');
+  // El 29, 30 o 31 cae el último día de los meses más cortos
+  if (!r.base && r.u === 'm') l.push(...(r.pos ? [`BYDAY=${r.pos}${D[r.dsem]}`] : r.doms ? [`BYMONTHDAY=${r.doms.join()}`] : r.dom > 30 ? ['BYMONTHDAY=-1'] : r.dom > 28 ? [`BYMONTHDAY=${[28, 29, 30].filter(x => x <= r.dom).join()}`, 'BYSETPOS=-1'] : []));
+  if (r.hasta) l.push(`UNTIL=${r.hasta.replace(/-/g, '')}${e.time ? 'T235959' : ''}`); else if (r.veces) l.push(`COUNT=${r.veces}`); return 'RRULE:' + l.join(';');
+}
 function icsDe(e) {
   const x = s => String(s).replace(/[\\;,]/g, '\\$&').replace(/\n/g, '\\n'), f = e.due.replace(/-/g, ''), av = `BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:${x(e.title)}\r\nTRIGGER:${e.time ? '-PT10M' : 'PT8H'}\r\nEND:VALARM`;
-  const l = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Todo//ES', 'BEGIN:VEVENT', `UID:${e.id}@todo.bacania.com`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, '')}`, ...(e.time ? [`DTSTART:${f}T${e.time.replace(':', '')}00`, `DURATION:PT${dur(e)}M`] : [`DTSTART;VALUE=DATE:${f}`]), ...(e.rep ? [`RRULE:FREQ=${{ d: 'DAILY', w: 'WEEKLY', m: 'MONTHLY', y: 'YEARLY' }[e.rep.u]};INTERVAL=${e.rep.n}`] : []), `SUMMARY:${x(e.title)}`, av, 'END:VEVENT', 'END:VCALENDAR'];
+  const l = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Todo//ES', 'BEGIN:VEVENT', `UID:${e.id}@todo.bacania.com`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, '')}`, ...(e.time ? [`DTSTART:${f}T${e.time.replace(':', '')}00`, `DURATION:PT${dur(e)}M`] : [`DTSTART;VALUE=DATE:${f}`]), ...(e.rep ? [rrule(e)] : []), `SUMMARY:${x(e.title)}`, av, 'END:VEVENT', 'END:VCALENDAR'];
   return l.join('\r\n').split('\r\n').map(s => s.match(/.{1,36}/gu).join('\r\n ')).join('\r\n') + '\r\n';
 }

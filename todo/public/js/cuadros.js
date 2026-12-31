@@ -5,36 +5,37 @@ const lineas = () => $('ct').value.split('\n').filter(x => x.trim());
 let tb; const guB = () => { clearTimeout(tb); tb = setTimeout(guS, 400); };
 function captura(v = '', x) {
   ca = S.mode; x ||= (R[0] === 'dia' || CAL.includes(R[0])) && R[1] !== hoy() && R[0] !== 'trimestre' ? { due: R[1] } : {};
-  caja(`<div class="row cah"><h2 class="sp">Capturar</h2><button class="soft" data-a="bx">Cerrar</button></div><textarea id="ct" rows="2" autofocus placeholder="Llamar a Ana mañana 3 pm, 15 min" aria-label="Qué quieres capturar" enterkeyhint="done">${esc(v || S.borr || '')}</textarea><p id="cp" class="mt pre" role="status"></p><ul id="cl"></ul><div class="chips" id="cc"></div><div id="cal"></div><div id="ci"></div><div class="row" style="margin-top:16px"><button class="pri" data-a="cok" id="cok">Guardar</button><button class="sec" data-a="cuna" id="cuna" hidden>Como una sola</button><button class="sec" data-a="imas" data-id="cap">Imagen</button><button class="sec" data-a="cdic">Dictar</button><select id="cpl" class="psel" aria-label="Plantilla para el contenido">${opP()}</select></div>`, { x, x0: x, ver: capCal, dia: v => { capDia(v); capCal(null); (lineas().length ? $('cok') : $('ct')).focus(); } });
+  caja(`<div class="row cah"><h2 class="sp">Capturar</h2><button class="soft" data-a="bx">Cerrar</button></div><textarea id="ct" rows="2" autofocus placeholder="Llamar a Ana mañana 3 pm, 15 min" aria-label="Qué quieres capturar" enterkeyhint="done">${esc(v || S.borr || '')}</textarea><p id="cp" class="mt pre" role="status"></p><ul id="cl"></ul><div class="chips" id="cc"></div><div id="cal"></div><div id="crp"></div><div id="ci"></div><div class="row" style="margin-top:16px"><button class="pri" data-a="cok" id="cok">Guardar</button><button class="sec" data-a="cuna" id="cuna" hidden>Como una sola</button><button class="sec" data-a="imas" data-id="cap">Imagen</button><button class="sec" data-a="cdic">Dictar</button><select id="cpl" class="psel" aria-label="Plantilla para el contenido">${opP()}</select></div>`, { x, x0: x, ver: capCal, dia: v => { capDia(v); capCal(null); (lineas().length ? $('cok') : $('ct')).focus(); } });
   capImgs(); const t = $('ct'); t.setSelectionRange(t.value.length, t.value.length);
 }
 // El botón encendido es siempre la fecha con la que se va a guardar, venga del texto, de un toque o del día que se está viendo
-function capCh(d) {
-  const T = hoy(), c = (a, v, t, on) => `<button class="chip" data-a="${a}" data-v="${v}" aria-pressed="${on}">${t}</button>`, h = [...new Set([T, add(T, 1), d].filter(Boolean))].map(x => c('cdu', x, cerca(x) + (x === d ? ' <span aria-hidden="true">✕</span>' : ''), x === d)).join('') + `<button class="chip con" data-a="ccal" aria-expanded="${!!boxFn.cal}">${ico('plan')}Otra fecha</button>` + Object.entries(AR).map(([k, n]) => c('cca', k, n, ca === k)).join('');
+function capCh(d, rp) {
+  const T = hoy(), c = (a, v, t, on) => `<button class="chip" data-a="${a}" data-v="${v}" aria-pressed="${on}">${t}</button>`, h = [...new Set([T, add(T, 1), d].filter(Boolean))].map(x => c('cdu', x, cerca(x) + (x === d ? ' <span aria-hidden="true">✕</span>' : ''), x === d)).join('') + `<button class="chip con" data-a="ccal" aria-expanded="${!!boxFn.cal}">${ico('plan')}Otra fecha</button><button class="chip con" data-a="crep" aria-pressed="${!!rp}" aria-expanded="${!!boxFn.er}">${ico('rep')}${rp ? cap(repTx(rp)) : 'Repetir'}</button>` + Object.entries(AR).map(([k, n]) => c('cca', k, n, ca === k)).join('');
   if ($('cc')._h !== h) cambia($('cc'), h);
 }
 function pre() {
   if (!$('ct')) return; S.borr = $('ct').value; guB(); const l = lineas(), x = boxFn.x, n = l.length, im = lim('cap').length, o = n === 1 ? leeCon(l[0], x) : null, due = o?.due || x.due || '', h = o ? o.time || x.time : '', pl = modelo($('cpl').value); $('cpl').hidden = n > 1;
-  $('cp').innerHTML = n > 1 ? sp(`Son ${n} tareas`, 'tt') + (im ? sp(`${im === 1 ? 'La imagen va' : 'Las imágenes van'} en la primera`) : '') : !o && im ? sp(im === 1 ? 'Revisar imagen' : `Revisar ${im} imágenes`, 'tt') + sp(due ? cerca(due) : 'A la Bandeja') : !o && pl ? sp(esc(campos(pl.title || pl.name, due || hoy())), 'tt') + sp(due ? cerca(due) : 'A la Bandeja') : !o ? sp('Escribe el día, la hora y cuánto dura; yo lo ubico. # para un proyecto, @ para una etiqueta.') : [sp(esc(o.title), 'tt'), sp(due ? cerca(due) : o.proj || o.np ? 'Sin fecha' : 'A la Bandeja'), h && sp(hora(h)), o.min && sp(dura(o.min)), o.rep && sp(cap(repTx(o.rep))), o.proj ? sp(esc(M.get(o.proj).name)) : o.np && sp('Proyecto nuevo: ' + esc(cap(o.np))), o.p && sp(PR[o.p], 'p' + o.p), ...o.tags.map(t => sp('@' + esc(t)))].filter(Boolean).join('');
+  const rp = (o ? o.rep : x.f?.rep?.v) || null, rs = rp && sp(cap(repTodo(rp))); if (boxFn.er && !$('rp')?.contains(document.activeElement)) { boxFn.er.d = due || hoy(); boxFn.er.r = rp; pintaRep(); }
+  $('cp').innerHTML = n > 1 ? sp(`Son ${n} tareas`, 'tt') + (im ? sp(`${im === 1 ? 'La imagen va' : 'Las imágenes van'} en la primera`) : '') : !o && im ? sp(im === 1 ? 'Revisar imagen' : `Revisar ${im} imágenes`, 'tt') + sp(due ? cerca(due) : 'A la Bandeja') : !o && pl ? sp(esc(campos(pl.title || pl.name, due || hoy())), 'tt') + sp(due ? cerca(due) : 'A la Bandeja') : !o ? sp('Escribe el día, la hora, cuánto dura o cada cuánto se repite. # para un proyecto, @ para una etiqueta.') : [sp(esc(o.title), 'tt'), sp(due ? cerca(due) : o.proj || o.np ? 'Sin fecha' : 'A la Bandeja'), h && sp(hora(h)), o.min && sp(dura(o.min)), rs, o.proj ? sp(esc(M.get(o.proj).name)) : o.np && sp('Proyecto nuevo: ' + esc(cap(o.np))), o.p && sp(PR[o.p], 'p' + o.p), ...o.tags.map(t => sp('@' + esc(t)))].filter(Boolean).join('');
   $('cl').innerHTML = n > 1 ? l.slice(0, 6).map(t => { const o = leeCon(t, x, 0), d = o.due || x.due; return `<li><span class="un">${esc(o.title)}</span><small>${d ? cerca(d) : 'Bandeja'}${o.time ? ', ' + hora(o.time) : ''}</small></li>`; }).join('') + (n > 6 ? `<li><small>y ${n - 6} más</small></li>` : '') : '';
-  $('cok').textContent = n > 1 ? `Guardar ${n} tareas` : 'Guardar'; $('cuna').hidden = n < 2; capCh(n > 1 ? x.due : due);
+  $('cok').textContent = n > 1 ? `Guardar ${n} tareas` : 'Guardar'; $('cuna').hidden = n < 2; if (n > 1 && rs) $('cp').innerHTML += rs; capCh(n > 1 ? x.due : due, rp);
 }
 async function capOk(una) {
   if (IMG.oc) await IMG.oc; if (!$('ct')) return; const l = lineas(), im = lim('cap'), x = boxFn.x, n = una ? 1 : l.length, pl = n < 2 && modelo($('cpl').value); if (!n && !im.length && !pl) return $('ct').focus();
   const a = { ...x, area: ca }, con = im.length ? { imgs: im, imd: S.bid || {} } : {};
   paso(n > 1 ? `${n} tareas guardadas` : 'Guardada', () => { if (n > 1) l.forEach((t, i) => guardar(t, i ? a : { ...a, ...con }, 0)); else { const e = guardar(l[0] || (pl ? campos(pl.title || pl.name, x.due || hoy()) : im.length > 1 ? `Revisar ${im.length} imágenes` : 'Revisar imagen'), { ...a, ...con, ...(l.length > 1 ? { blocks: aBloques(l.slice(1)) } : {}) }); if (pl) llena(e.id, pl); } }); if (pl) $('cpl').value = '';
   // La fecha elegida era para esta tarea; la siguiente vuelve a empezar desde el día que se está viendo
-  const { time, ...x0 } = boxFn.x0; boxFn.x = x0; boxFn.cal = null; $('cal').innerHTML = ''; $('ct').value = S.borr = ''; S.bim = []; S.bid = {}; guS(); capImgs(); $('ct').focus();
+  const { time, ...x0 } = boxFn.x0; boxFn.x = x0; boxFn.cal = boxFn.er = null; $('cal').innerHTML = $('crp').innerHTML = ''; $('ct').value = S.borr = ''; S.bim = []; S.bid = {}; guS(); capImgs(); $('ct').focus();
 }
 
 /* ---------- elegir el día en un calendario ---------- */
 // boxFn.cal guarda el día señalado. Si cae en las próximas seis semanas se ven esas, desde la semana actual; si no, el mes de ese día.
 const cerca6 = d => { const a = lunes(hoy()); return d >= a && d <= add(a, 41) ? a : ''; };
 function capDia(v) {
-  const x = boxFn.x, t = lineas(), p = {}, o = t.length === 1 ? leer(t[0], p) : {}; if (v) boxFn.x = { ...x, due: v, f: { el: { esc: p.esc } } }; else { const { time, ...r } = x; boxFn.x = { ...r, due: '', f: { sin: { due: o.due || '' } } }; } pre();
+  const x = boxFn.x, t = lineas(), p = {}, o = t.length === 1 ? leer(t[0], p) : {}; if (v) boxFn.x = { ...x, due: v, f: { ...(x.f?.rep ? { rep: x.f.rep } : {}), el: { esc: p.esc } } }; else { const { time, ...r } = x; boxFn.x = { ...r, due: '', f: { sin: { due: o.due || '' } } }; } pre();
 }
 function capCal(d, foco) {
-  boxFn.cal = d; pre(); if (d) pintaCal(d, $('cc').querySelector('[data-a=cdu][aria-pressed=true]')?.dataset.v, foco); else $('cal').innerHTML = '';
+  if (d && boxFn.er) capRepe(0); boxFn.cal = d; pre(); if (d) pintaCal(d, $('cc').querySelector('[data-a=cdu][aria-pressed=true]')?.dataset.v, foco); else $('cal').innerHTML = '';
 }
 // d: el día señalado; el: el que ya está elegido
 function pintaCal(d, el, foco) {
@@ -45,6 +46,7 @@ function pintaCal(d, el, foco) {
 const pasaMes = n => { const r = cerca6(boxFn.cal); return r ? add(r, n < 0 ? -1 : 42) : otroMes(boxFn.cal, n); };
 const otroMes = (d, n) => { const x = day(d); return iso(new Date(x.getFullYear(), x.getMonth() + n, Math.min(x.getDate(), new Date(x.getFullYear(), x.getMonth() + n + 1, 0).getDate()))); };
 $('box').addEventListener('keydown', e => {
+  if (e.key === 'Escape' && boxFn.er && $('crp')) { e.preventDefault(); capRepe(0); return $('cc').querySelector('[data-a=crep]').focus(); }
   if (!boxFn.cal || !$('cal')) return; if (e.key === 'Escape' && boxFn.ver === capCal) { e.preventDefault(); capCal(null); return $('cc').querySelector('[data-a=ccal]').focus(); }
   if (!e.target.closest('.mc')) return; const d = boxFn.cal, v = { ArrowLeft: () => add(d, -1), ArrowRight: () => add(d, 1), ArrowUp: () => add(d, -7), ArrowDown: () => add(d, 7), PageUp: () => otroMes(d, -1), PageDown: () => otroMes(d, 1), Home: () => lunes(d), End: () => add(lunes(d), 6) }[e.key]; if (v) { e.preventDefault(); boxFn.ver(v(), 1); }
 });
@@ -55,9 +57,9 @@ function cuando(ids) {
   const ops = [[T, 'Hoy'], [M1, 'Mañana'], ...(w > 0 && w < 5 ? [[add(lunes(T), 5), 'El sábado']] : []), ...(w ? [[add(lunes(T), 7), 'El lunes']] : []), ['some', 'Algún día'], ['', 'Sin fecha']];
   const pon = v => {
     const d = v === 'some' ? '' : v, n = l.length; cerrar(); if (v === ya) return;
-    paso((n > 1 ? `${n} tareas ` : '') + (v === 'some' ? (n > 1 ? 'en' : 'En') + ' Algún día' : !v ? (n > 1 ? 'sin' : 'Sin') + ' fecha' : (n > 1 ? 'para ' : 'Para ') + (v === T ? 'hoy' : v === M1 ? 'mañana' : 'el ' + cerca(v))), () => l.forEach(e => P(e.id, { due: d, ...(d ? {} : { time: '' }), ...(e.frog && e.frog !== d ? { frog: '' } : {}), st: v === 'some' ? 'some' : d && (e.st === 'in' || e.st === 'some') ? 'next' : !d && e.st === 'some' ? 'next' : e.st })));
+    paso((n > 1 ? `${n} tareas ` : '') + (v === 'some' ? (n > 1 ? 'en' : 'En') + ' Algún día' : !v ? (n > 1 ? 'sin' : 'Sin') + ' fecha' : (n > 1 ? 'para ' : 'Para ') + (v === T ? 'hoy' : v === M1 ? 'mañana' : 'el ' + cerca(v)) + (n < 2 && d && l[0].rep && movida({ ...l[0], due: d }) ? `. Después sigue ${repTx(l[0].rep)}` : '')), () => l.forEach(e => P(e.id, { due: d, ...(d ? {} : { time: '' }), ...(e.frog && e.frog !== d ? { frog: '' } : {}), st: v === 'some' ? 'some' : d && (e.st === 'in' || e.st === 'some') ? 'next' : !d && e.st === 'some' ? 'next' : e.st })));
   };
-  caja(`<div class="row cah"><h2 class="sp">¿Para cuándo?</h2><button class="soft" data-a="bx">Cerrar</button></div><p class="soft cuq">${l.length > 1 ? `${l.length} tareas` : esc(l[0].title)}</p><div class="cu">${ops.map(([v, t], i) => `<button data-a="cdia" data-v="${v}" aria-pressed="${v === ya}" ${i ? '' : 'autofocus'}>${t}${v && v !== 'some' ? `<small>${fmt(v, i < 2 ? { weekday: 'long' } : { day: 'numeric', month: 'short' })}</small>` : ''}</button>`).join('')}</div><div id="cal"></div>`, { dia: pon, ver: (d, foco) => { boxFn.cal = d; pintaCal(d, ya, foco); } });
+  caja(`<div class="row cah"><h2 class="sp">¿Para cuándo?</h2><button class="soft" data-a="bx">Cerrar</button></div><p class="soft cuq">${l.length > 1 ? `${l.length} tareas` : esc(l[0].title)}</p><div class="cu">${ops.map(([v, t], i) => `<button data-a="cdia" data-v="${v}" aria-pressed="${v === ya}" ${i ? '' : 'autofocus'}>${t}${v && v !== 'some' ? `<small>${fmt(v, i < 2 ? { weekday: 'long' } : { day: 'numeric', month: 'short' })}</small>` : ''}</button>`).join('')}</div>${l.length === 1 ? `<div class="chips cur"><button class="chip con" data-a="repe" data-id="${l[0].id}">${ico('rep')}${l[0].rep ? cap(repTx(l[0].rep)) : 'Repetir'}</button>${l[0].rep && vuelve(l[0]) ? `<button class="chip" data-a="salta" data-id="${l[0].id}">Saltar esta vez</button>` : ''}</div>` : ''}<div id="cal"></div>`, { dia: pon, ver: (d, foco) => { boxFn.cal = d; pintaCal(d, ya, foco); } });
   boxFn.ver(ya && ya !== 'some' && ya >= T ? ya : T);
 }
 function aclarar() {
@@ -111,7 +113,7 @@ function compartir(id) { eds.forEach(e => e.flush()); if (!M.has(id)) return toa
 async function comoTexto(id, con) { const e = M.get(id), t = texto(e), files = con ? await archivos(id) : []; if (navigator.share) try { return await navigator.share({ title: e.title || 'Nota', text: t, ...(files.length ? { files } : {}) }); } catch (x) { if (x.name === 'AbortError') return; } try { await navigator.clipboard.writeText(t); toast('Copiada. Pégala donde quieras.'); } catch { bajar('nota.md', t, 'text/markdown'); } }
 
 /* ---------- buscar, ir y crear ---------- */
-const IRA = [['Hoy', 'dia-'], ['Calendario', 'cal'], ['Bandeja', 'bandeja'], ['Notas', 'notas'], ['Plantillas', 'plantillas'], ['Hábitos', 'habitos'], ['Importantes', 'lista-imp'], ['Siguientes acciones', 'lista-next'], ['En espera', 'lista-wait'], ['Algún día', 'lista-some'], ['Hechas', 'lista-done'], ['Actualidad', 'actualidad'], ['Papelera', 'papelera'], ['Cuenta y ajustes', 'datos']];
+const IRA = [['Hoy', 'dia-'], ['Calendario', 'cal'], ['Bandeja', 'bandeja'], ['Notas', 'notas'], ['Plantillas', 'plantillas'], ['Hábitos', 'habitos'], ['Se repiten', 'repiten'], ['Importantes', 'lista-imp'], ['Siguientes acciones', 'lista-next'], ['En espera', 'lista-wait'], ['Algún día', 'lista-some'], ['Hechas', 'lista-done'], ['Actualidad', 'actualidad'], ['Papelera', 'papelera'], ['Cuenta y ajustes', 'datos']];
 function buscador() { caja('<h2 class="oc">Buscar</h2><input id="pq" type="text" autofocus role="combobox" aria-expanded="true" aria-controls="pl" aria-autocomplete="list" aria-label="Buscar tareas, notas y listas, o crear una tarea" placeholder="Buscar, ir a una lista o crear una tarea" autocomplete="off" enterkeyhint="go"><div class="res" id="pl" role="listbox" aria-label="Resultados"></div>', { n: 0 }); pBusca(); }
 function pBusca() {
   const t = $('pq').value.trim(), q = norm(t), si = s => norm(s).includes(q), l = [], op = (n, d, f) => l.push([n, d, f]);

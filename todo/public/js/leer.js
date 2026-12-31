@@ -23,26 +23,26 @@ function leer(txt, op = {}) {
   // «por la mañana» habla del momento, no del día siguiente
   const mom = m => { if (!o.time) o.time = { manana: '09:00', tarde: '15:00', noche: '19:00' }[m[1]]; };
   tf(/ esta (manana|tarde|noche)(?=[ ,.])/, m => { mom(m); pon(T); }) || tk(/ (?:por|en) la (manana|tarde|noche)(?=[ ,.])/, mom) || tk(/ al mediodia(?=[ ,.])/, () => { o.time ||= '12:00'; });
-  tf(/ (?:cada dia|todos los dias)(?=[ ,.])/, () => { o.rep = { n: 1, u: 'd' }; o.due = B; }) ||
-  tk(/ (?:cada|todos los) (domingo|lunes|martes|miercoles|jueves|viernes|sabado)s?(?=[ ,.])/, m => { o.rep = { n: 1, u: 'w' }; o.due = day(B).getDay() === DIA.indexOf(m[1]) ? B : dw(m[1], B); }) ||
-  tk(/ cada (?:(\d+|dos|tres|cuatro|cinco|seis|diez) )?(dia|semana|mes|ano)(?:e?s)?(?=[ ,.])/, m => { const u = { dia: 'd', semana: 'w', mes: 'm', ano: 'y' }[m[2]]; o.rep = { n: +m[1] || NUM[m[1]] || 1, u, dom: day(B).getDate() }; o.due = B; });
-  const f = d => { pon(d); if (o.rep) o.rep.dom = day(o.due).getDate(); };
+  if (!op.sin) leeRep(tk, nn, o, op, B, mom);
+  const f = d => pon(d);
   tf(/ pasado manana(?=[ ,.])/, () => f(add(T, 2))) || tk(/ manana(?=[ ,.])/, () => f(add(T, 1))) || tk(/ hoy(?=[ ,.])/, () => f(T)) ||
   tk(/ (?:la )?proxima semana(?=[ ,.])/, () => f(add(lunes(T), 7))) || tk(/ (?:el |este )?fin de semana(?=[ ,.])/, () => f(add(lunes(T), day(T).getDay() ? 5 : 6))) ||
   tk(/ en (\d+|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|diez) (dia|semana)s?(?=[ ,.])/, m => f(add(T, (+m[1] || NUM[m[1]]) * (m[2] === 'dia' ? 1 : 7)))) ||
   tk(/ (?:el )?(\d{1,2}) de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)(?: (?:de|del) (\d{4}))?(?=[ ,.])/, m => { const y = +m[3] || day(T).getFullYear(); let d = iso(new Date(y, MES.indexOf(m[2]), +m[1])); if (!m[3] && d < T) d = iso(new Date(y + 1, MES.indexOf(m[2]), +m[1])); f(d); }) ||
-  tk(/ (?:el |este |proximo )?(?:proximo )?(domingo|lunes|martes|miercoles|jueves|viernes|sabado)(?=[ ,.])/, m => f(dw(m[1])));
-  if (o.time && !o.due) o.due = B; if (sigue) o.due = add(o.due, 1);
+  tk(/ (?:el |este |proximo )?(?:proximo )?(domingo|lunes|martes|miercoles|jueves|viernes|sabado)(?=[ ,.])(?! a (?:domingo|lunes|martes|miercoles|jueves|viernes|sabado))/, m => / (?:los|primer|segundo|tercer|cuarto|ultimo|(?:domingo|lunes|martes|miercoles|jueves|viernes|sabado) a)$/.test(nn().slice(0, m.index)) ? false : f(dw(m[1])));
+  if (o.rep) cierraRep(o, op, B, sigue); else { if (o.time && !o.due) o.due = B; if (sigue) o.due = add(o.due, 1); }
   o.title = cap(s.replace(/\s+/g, ' ').replace(/\s+([,.])/g, '$1').replace(/^[\s,.]+|[\s,]+$/g, '') || txt.trim() || ' ');
   return o;
 }
 // Al capturar gana lo último que hizo la persona: escribir una fecha, tocar un día o quitarlo.
 // x.due es el día propuesto o elegido; x.f recuerda si se tocó (el), si se quitó (sin) y qué fecha decía el texto en ese momento.
-// En varias líneas (solo = 0), la que trae su fecha escrita la conserva.
+// x.f.rep guarda la repetición elegida y la que decía el texto. En varias líneas (solo = 0), la que trae su fecha escrita la conserva.
 function leeCon(t, x = {}, solo = 1) {
-  const f = x.f || {}, p = {}, l = leer(t, p); if (!solo) return leer(t, { base: x.due });
-  if (f.sin) return (l.due || '') === f.sin.due ? leer(t, { sin: 1 }) : l;
-  return leer(t, { base: x.due, gana: f.el && (!p.esc || p.esc === f.el.esc) });
+  const f = x.f || {}, p = {}, l = leer(t, p), g = f.rep;
+  const o = !solo ? leer(t, { base: x.due }) : f.sin ? ((l.due || '') === f.sin.due ? leer(t, { sin: 1 }) : l) : leer(t, { base: x.due, gana: f.el && (!p.esc || p.esc === f.el.esc) });
+  // La repetición elegida con un toque también gana, salvo que después se escriba otra
+  if (g && (p.er || '') === g.esc) { if (g.v) { const d = primera(g.v, o.due || x.due || hoy()); o.rep = { ...g.v, de: d }; o.due = d; } else delete o.rep; }
+  return o;
 }
 function guardar(txt, x = {}, solo = 1) {
   const o = leeCon(txt, x, solo); if (o.np) { o.proj = put({ id: uid(), k: 'p', name: cap(o.np), area: x.area || S.mode, at: Date.now(), tags: [] }).id; delete o.np; }
