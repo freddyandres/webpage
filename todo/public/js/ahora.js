@@ -11,7 +11,7 @@ const sigueH = () => all(e => activa(e) && e.due === hoy() && e.time && aMin(e.t
 function elegir() {
   const T = hoy(), m = ahoraM(), sg = sigueH(), hueco = sg ? aMin(sg.time) - m : 0, zona = laboral() ? 't' : 'p', l = [];
   for (const e of all(e => activa(e) && vis(e) && !hijos(e.id).some(abierta))) {
-    // Una subtarea hereda la fecha, la prioridad y el sapo de su tarea
+    // Una subtarea hereda la fecha, la prioridad y la marca de más importante de su tarea
     const pa = e.parent && M.get(e.parent), due = e.due || pa?.due || '', p = e.p || pa?.p, t = due === T && e.time ? aMin(e.time) : -1;
     if (due ? due > T : e.st !== 'next' || enLista(e)) continue;
     if (t > m + 10 || (tengo && dur(e) > tengo)) continue;
@@ -20,7 +20,7 @@ function elegir() {
     if (due && due < T) { s += 34 + Math.min(diff(T, due), 10); w = 'Venció ' + (diff(T, due) === 1 ? 'ayer' : 'el ' + fmt(due, { day: 'numeric', month: 'long' })); }
     if (e.foc) { s += 8; w = 'Ya la empezaste'; }
     s += { A: 40, B: 22, C: 6 }[p] || 0; if (p === 'A') w = due && due < T ? w : 'Es obligatoria';
-    if (e.frog === T || pa?.frog === T) { s += 70; w = 'Es tu sapo de hoy'; }
+    if (e.frog === T || pa?.frog === T) { s += 70; w = 'Es la más importante de hoy'; }
     if (t >= 0) { if (m < t + dur(e)) { s += 200; w = (t > m ? 'Es a las ' : 'Empezó a las ') + hora(e.time); } else w = 'Era a las ' + hora(e.time); }
     if (ar(e) === zona) s += 10;
     if (hueco && dur(e) > hueco && t < 0) s -= 60;
@@ -56,9 +56,15 @@ function pAhora() {
 }
 // Lo que se usa de vez en cuando va en un solo menú
 const minutos = () => opciones('¿Cuánto tiempo tienes?', [5, 15, 30, 60].map(n => [n === 60 ? 'Una hora' : n + ' minutos', () => { tengo = n; salta.clear(); pintar(); }]));
+// La más importante del día: una sola. «Ahora» la propone primero y queda señalada en la lista
+const impHoy = () => all(e => tarea(e) && vis(e) && e.frog === hoy())[0], paraImp = () => tareas(e => activa(e) && e.due && e.due <= hoy()).sort(ORD);
+function eligeImp() {
+  const T = hoy(), y = impHoy(), l = paraImp(); if (!l.length) return toast('Primero agrega una tarea para hoy'); const quita = () => all(x => x.frog === T && vis(x)).forEach(x => P(x.id, { frog: '' }));
+  opciones('¿Cuál es la más importante hoy?', [...l.slice(0, 15).map(e => [(e === y ? '✓ ' : '') + e.title, () => paso('Es la más importante de hoy', () => { quita(); P(e.id, { frog: T, due: T, st: e.st === 'in' ? 'next' : e.st }); salta.clear(); })]), y && ['Quitar la marca', () => paso('Marca quitada', quita)]]);
+}
 function menuHoy() {
   const T = hoy(), l = tareas(e => e.due && e.due <= T && e.st !== 'some'), v = l.filter(e => e.due < T).length;
-  opciones('Opciones de Hoy', [(v || l.some(e => !e.time)) && ['Acomodar mi día', acomodar], conSec('ah') && ['Tengo poco tiempo', minutos], v && [v === 1 ? 'Reprogramar la vencida' : 'Reprogramar vencidas', () => A.reprog()], ['Cerrar el día', cerrarDia], ['Elegir qué secciones ver', secciones]]);
+  opciones('Opciones de Hoy', [l.length > 0 && [impHoy() ? 'Cambiar la más importante' : 'Elegir la más importante', eligeImp], (v || l.some(e => !e.time)) && ['Acomodar mi día', acomodar], conSec('ah') && ['Tengo poco tiempo', minutos], v && [v === 1 ? 'Reprogramar la vencida' : 'Reprogramar vencidas', () => A.reprog()], ['Cerrar el día', cerrarDia], ['Elegir qué secciones ver', secciones]]);
 }
 
 /* ---------- foco ---------- */
@@ -67,7 +73,7 @@ const fMs = () => { const f = S.foco; return f ? f.ac + (f.pau ? 0 : Date.now() 
 const reloj = ms => { const s = Math.abs(Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
 const focHoy = () => S.fd?.[0] === hoy() ? S.fd[1] : 0;
 function enfoca(id) {
-  const e = M.get(id); if (!e || !abierta(e)) return; if (S.foco && S.foco.id !== id) sumaFoco();
+  const e = M.get(id); if (!e || !abierta(e)) return; if (S.po) poFin(); if (S.foco && S.foco.id !== id) sumaFoco();
   if (!S.foco) { S.foco = { id, min: tengo || e.min || 25, de: Date.now(), ac: 0, pau: 0 }; guS(); if (e.st === 'in') P(id, { st: 'next' }); }
   try { chispa ||= new (window.AudioContext || window.webkitAudioContext)(); chispa.resume?.(); } catch {}
   if ($('sheet').open) $('sheet').close(); abreFoco();

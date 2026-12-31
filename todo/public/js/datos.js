@@ -37,10 +37,11 @@ function put(o, quiet) {
   if (a && a !== o) anotaVer(a, o); o.up = Math.max(Date.now(), (a?.up || 0) + 1); M.set(o.id, o);
   const t = db.transaction(['x', 'y'], 'readwrite'); t.objectStore('x').put(o);
   if (nb && y?.d !== 1) { const v = { id: o.id, n: y?.n || 0, d: 1, b: y ? y.b || a : null }; Y.set(o.id, v); t.objectStore('y').put(v); }
-  t.onerror = t.onabort = () => toast('No se pudo guardar. Exporta una copia y revisa el espacio del dispositivo.');
+  t.onerror = t.onabort = () => { falloG = 1; toast('No se pudo guardar. Exporta una copia y revisa el espacio del dispositivo.'); };
   t.oncomplete = () => bc?.postMessage(o.id); if (nb) prog(); if (!quiet) luego(); return o;
 }
 const P = (id, c, q) => M.has(id) && put({ ...M.get(id), ...c }, q);
+let falloG = 0;
 function paso(msg, fn) { J = new Map(); fn(); const j = J; J = null; toast(msg, () => { for (const [id, o] of j) put(o ? { ...o } : { ...M.get(id), del: Date.now() }); }); }
 bc && (bc.onmessage = e => { if (e.data === '!') return location.reload(); const t = db.transaction(['x', 'y']); let y; t.objectStore('y').get(e.data).onsuccess = r => { y = r.target.result; }; t.objectStore('x').get(e.data).onsuccess = r => { const o = r.target.result; if (!o) return; if (e.data === 'ajustes') { S = o; M.set('ajustes', o); return luego(); } eds.forEach(x => x.id === e.data && x.guarda()); if ((o.up || 0) < (M.get(e.data)?.up || 0)) return; M.set(e.data, o); if (y) Y.set(e.data, y); refrescar(new Set([e.data])); }; });
 const all = f => { const r = []; for (const o of M.values()) if (!o.del && f(o)) r.push(o); return r; };

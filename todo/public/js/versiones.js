@@ -63,7 +63,7 @@ function pintaHi() {
   const it = (i, t, s) => `<button data-a="hver" data-i="${i}" aria-pressed="${n === i}"><span>${t}</span><small>${s}</small></button>`;
   const li = `<div class="hi-l">${it(-1, 'Versión actual', horaV(e.up))}${l.map((x, i) => { const y = diaV(x.t), c = y !== d; d = y; return (c ? `<h3>${y}</h3>` : '') + it(i, horaV(x.t), nPal(x)); }).join('')}<p class="soft sm">${l.length ? 'Se guardan hasta 90 días, solo en este dispositivo. No incluyen las imágenes.' : 'Aún no hay versiones anteriores. Desde ahora se guarda una cuando cambias el texto, y cada diez minutos mientras escribes.'}</p></div>`;
   let ve = ''; if (n > -2) {
-    const o = v || e, p = v ? parejas(v.blocks, e.blocks) : null, ti = v && !e.day && (v.title || '') !== (e.title || '');
+    const o = v || e, p = v ? parejas(v.blocks, e.blocks) : null, ti = v && v.title && (v.title || '') !== (e.title || '');
     ve = `<div class="hi-v">${ancho.matches ? '' : '<button class="volver" data-a="hver" data-i="-2">‹ Versiones</button>'}${v ? `<div class="row"><p class="sp"><b>${diaV(v.t)}, ${horaV(v.t)}</b></p><button class="pri" data-a="hres">Restaurar</button><button class="sec" data-a="hcop">Copiar a una nota nueva</button></div><p class="ley2 soft sm"><ins>Vuelve</ins> <del>Se quita</del> si la restauras</p>` : ''}<div class="hi-t" tabindex="0" role="region" aria-label="Contenido de la versión">${e.day ? '' : `<p class="ti">${ti ? palabras(v.title, e.title || '') : esc(o.title) || '<span class="soft">Sin título</span>'}</p>`}<div class="ed ver">${(p ? p.map(lineaV) : o.blocks.map(b => soloB(b))).join('')}</div></div></div>`;
   }
   const c = $('hi'), k = document.activeElement?.dataset?.i, s = c.querySelector('.hi-l')?.scrollTop || 0; c.className = n > -2 ? 'hi ve' : 'hi'; c.innerHTML = li + ve; c.querySelector('.hi-l').scrollTop = s;
@@ -79,7 +79,7 @@ function restaura() {
   pasoEd(`Versión de ${cerca(iso(new Date(v.t))).toLowerCase()}, ${horaV(v.t)}, restaurada`, id, () => {
     // Si una línea era una tarea que se borró, la tarea vuelve; si ya no existe, queda como casilla
     const bl = v.blocks.map(({ h, ...b }) => { if (!b.ref) return b; const t = M.get(b.ref); if (t) { if (t.del) P(t.id, { del: 0 }); return b; } const { ref, ...c } = b; return { ...c, t: 'chk', on: !!h }; });
-    anotaVer(e, v, 1); P(id, { title: e.st && !v.title.trim() ? e.title : v.title, blocks: bl }); refrescar(new Set([id]));
+    anotaVer(e, v, 1); P(id, { title: !v.title.trim() ? e.title : v.title, blocks: bl }); refrescar(new Set([id]));
   });
 }
 const copiaV = () => { const { id, l, n } = hi, v = l[n], e = M.get(id); cerrar(); if ($('sheet').open) $('sheet').close(); const c = nueva({ st: '', title: `${v.title || notaNm(e)}, versión del ${fmt(iso(new Date(v.t)), { day: 'numeric', month: 'long' })}`, area: ar(e), proj: e.proj || '', blocks: v.blocks.map(({ ref, h, ...b }) => ref ? { ...b, i: uid(), t: 'chk', on: !!h } : { ...b, i: uid() }) }); go('nota-' + c.id); };

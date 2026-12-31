@@ -5,19 +5,21 @@ Publicada en https://todo.bacania.com. Es HTML, CSS y JavaScript sin dependencia
 
 ## Qué hace
 
-- **Hoy:** arriba propone una sola tarea según la hora, tu próximo compromiso y la prioridad; desde ahí empiezas un bloque de foco. Debajo va el resto del día en una lista de un renglón por tarea, sin repetir la de arriba, y luego los hábitos, los apuntes y un versículo. Lo ocasional (acomodar, cerrar el día, «Tengo poco tiempo» y elegir secciones) está en el menú de los tres puntos.
+- **Hoy:** arriba propone una sola tarea según la hora, tu próximo compromiso y la prioridad; desde ahí empiezas un bloque de foco. Debajo va el resto del día en una lista de un renglón por tarea, sin repetir la de arriba, y luego los hábitos, la nota de hoy, un versículo y una frase. Lo ocasional (acomodar, cerrar el día, «Tengo poco tiempo» y elegir secciones) está en el menú de los tres puntos.
 - **Calendario:** día por horas, semana, mes y trimestre. Las tareas se arrastran a su hora y se estiran para cambiar su duración.
 - **Acomodar mi día:** les pone hora a las tareas de hoy en los espacios libres.
 - **Cerrar el día:** pasa lo pendiente a mañana y eliges con qué empezar.
-- **Imágenes:** las tareas, las notas y los apuntes del día llevan fotos de la cámara, la galería, pegadas o arrastradas. También se captura solo con una foto. Cada una se puede describir y la descripción sale en la búsqueda.
+- **Imágenes:** las tareas y las notas llevan fotos de la cámara, la galería, pegadas o arrastradas. También se captura solo con una foto. Cada una se puede describir y la descripción sale en la búsqueda.
 - **Fechas:** al capturar se elige el día en un calendario. En las listas, deslizar a la izquierda (o el botón del calendario, o la tecla T) cambia la fecha sin abrir la tarea. «Reprogramar» mueve todas las vencidas a la vez.
 - **Tareas que se repiten:** se escriben («cada lunes y jueves», «el 5 de cada mes», «el último viernes de cada mes», «cada 3 meses hasta fin de año») o se eligen en «Repetir». Pueden terminar en una fecha o después de varias veces, contar desde el día en que se completan, saltarse una vez y mover una sola vez sin cambiar las demás. «Se repiten», en Explorar, las reúne y propone ideas. No hay repetición por horas.
 - **Cada tarea es una nota:** la nota va justo debajo del nombre y «Ampliar» la abre a página completa sin que deje de ser tarea. Lleva títulos, listas, casillas, citas, imágenes, dictado, **negrita**, _cursiva_, resaltado y enlaces.
 - **Tablas:** con `/tabla` o el botón Tabla. Tab pasa de celda y agrega filas, se ordenan por una columna y se pegan desde Excel, Google Sheets o una página web.
-- **Plantillas:** 13 incluidas (Reunión, Prédica, Presupuesto…) y las tuyas. Se eligen dentro de cualquier nota o tarea, o al capturar. Desde los apuntes del día abren una nota nueva, para que Hoy quede limpio; lo ya escrito ahí también puede pasar a una nota. Llenan solas la fecha, la semana, el mes y la hora.
+- **Plantillas:** 13 incluidas (Reunión, Prédica, Presupuesto…) y las tuyas. Se eligen dentro de cualquier nota o tarea, o al capturar. Llenan solas la fecha, la semana, el mes y la hora.
 - **Historial de versiones:** muestra qué cambió y permite restaurar o copiar una versión anterior. Se guarda hasta 90 días, solo en el dispositivo y sin las imágenes. La copia `.json` lo incluye.
 - **Enlaces:** `[[` enlaza notas, tareas y proyectos, y cada página muestra quién la menciona. Si cambia el nombre, cambian los enlaces.
-- **Notas:** reúne las notas sueltas, lo escrito en las tareas y los apuntes de cada día.
+- **La más importante:** una tarea por día, elegida desde Hoy; «Ahora» la propone primero.
+- **Pomodoro:** trabajo y descansos con tiempos ajustables, con tarea o sin ella (`js/pomodoro.js`).
+- **Notas:** reúne las notas sueltas, lo escrito en las tareas y la nota de cada día.
 - **Sin conexión:** la app completa queda guardada en el dispositivo.
 
 Sin red no funcionan el ingreso con Google, la sincronización, las notas compartidas ni los pasajes de la Biblia que no hayas abierto antes. Las noticias muestran las últimas que llegaron.

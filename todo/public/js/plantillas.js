@@ -39,24 +39,16 @@ function llena(id, m, d = M.get(id).due || hoy()) {
 }
 function creaCon(m, st = '', x = {}, d) { const e = nueva({ ...x, st, ...(st ? { due: x.due || '' } : {}) }); llena(e.id, m, d); go('nota-' + e.id); setTimeout(() => V.querySelector('[data-ti]')?.focus(), 60); }
 const vaciaN = e => !e || !(e.blocks || []).some(b => b.ref || b.t === 'hr' || b.t === 'tab' || b.x?.trim());
-// En una nota o tarea abierta: donde está el cursor. En los apuntes del día crea una nota aparte: así Hoy queda limpio
-const diaDe = ed => ed && (M.get(ed.id)?.day || ed.root.dataset.day);
+// En una nota o tarea abierta: donde está el cursor
 function usaAqui(ed, m) {
-  if (!ed || !m) return; ed.flush(); if (diaDe(ed)) { creaCon(m, '', { area: ed.root.dataset.area || S.mode }, diaDe(ed)); return toast('La plantilla quedó en una nota nueva'); } const e = M.get(ed.id), v = vaciaN(e), d = e?.due || hoy(), l = rellena(m, d); if (!l.length) return toast('Esa plantilla está vacía');
+  if (!ed || !m) return; ed.flush(); const e = M.get(ed.id), v = vaciaN(e), d = e?.due || e?.fe || hoy(), l = rellena(m, d); if (!l.length) return toast('Esa plantilla está vacía');
   pasoEd(`Plantilla «${m.name}» agregada`, ed.id, () => { ed.mete(l); if (v && M.has(ed.id)) { extras(ed.id, m, d); refrescar(new Set([ed.id])); } }); usada(m, e?.st); luego();
-}
-
-// Los apuntes de un día pasan a una nota con nombre, con sus imágenes y sus tareas
-function pasaNota(id) {
-  const e = M.get(id), n = uid(), { day: d, up, ...o } = e, [a, ...r] = e.blocks || [], t = a && /^h\d$/.test(a.t) && limpio(a.x).trim(), title = t || `Apuntes del ${campos('{fecha}', d)}`;
-  eds.forEach(x => x.id === id && eds.delete(x)); $('apu')?.replaceChildren();
-  paso(`«${title.slice(0, 40)}» está en Notas`, () => { put({ ...o, id: n, title, st: '', blocks: t ? r : e.blocks || [], at: Date.now() }); P(id, { blocks: [], imgs: [], imd: {} }); all(h => h.origin === id).forEach(h => P(h.id, { origin: n })); }); luego();
 }
 
 // Una sola vez: la plantilla Prédica que las versiones anteriores escribían en los apuntes del día. Vacía se quita; con algo escrito pasa a una nota
 function sacaPred() {
   const tx = b => norm(limpio(b.x || '')).trim(), DE = ['predica', 'apuntes', 'para poner en practica'], VA = ['', 'predicador:', 'pasaje:', ...DE], quita = [], pasan = [];
-  for (const e of all(e => e.day && e.blocks?.length)) {
+  for (const e of all(e => e.fe && e.blocks?.length)) {
     const l = e.blocks, i = l.findIndex(b => (/^h\d$/.test(b.t) && tx(b) === 'predica') || /^predicador:/.test(tx(b))); if (i < 0) continue;
     let j = i + 1; while (j < l.length && !(/^h[12]$/.test(l[j].t) && !DE.includes(tx(l[j])))) j++;
     const s = l.slice(i, j); if (!s.some(b => /^(predicador|pasaje):/.test(tx(b)))) continue;
@@ -64,7 +56,7 @@ function sacaPred() {
   }
   for (const [e, r] of quita) P(e.id, { blocks: r }, 1);
   if (pasan.length) paso(pasan.length === 1 ? 'La prédica de tus apuntes está ahora en Notas' : `${pasan.length} prédicas de tus apuntes están ahora en Notas`, () => { for (const [e, r, s] of pasan) {
-    const n = nueva({ st: '', area: e.area, title: campos('Prédica del {fecha}', e.day), blocks: tx(s[0]) === 'predica' ? s.slice(1) : s }); P(e.id, { blocks: r }, 1); s.forEach(b => b.ref && M.get(b.ref)?.origin === e.id && P(b.ref, { origin: n.id }, 1));
+    const n = nueva({ st: '', area: e.area, title: campos('Prédica del {fecha}', e.fe), blocks: tx(s[0]) === 'predica' ? s.slice(1) : s }); P(e.id, { blocks: r }, 1); s.forEach(b => b.ref && M.get(b.ref)?.origin === e.id && P(b.ref, { origin: n.id }, 1));
   } });
 }
 
@@ -72,7 +64,7 @@ function sacaPred() {
 const hojaM = m => `<span class="tp-h" aria-hidden="true" inert><span class="ed ver">${(m.blocks || []).slice(0, 9).map(b => soloB(b)).join('').replace(/ tabindex="0" role="region" aria-label="Tabla"/g, '')}</span></span>`;
 const carta = (m, a) => `<button class="tp" ${a}>${hojaM(m)}<b>${esc(m.name)}</b><small>${esc(m.des || (m.subs?.length ? `Con ${m.subs.length === 1 ? 'una subtarea' : m.subs.length + ' subtareas'}` : (m.blocks || []).map(b => b.t === 'tab' ? 'una tabla' : limpio(b.x || '').trim()).filter(Boolean).slice(0, 3).join(', ').slice(0, 70)))}</small></button>`;
 const cartas = (a, h = 'h3') => porGrupo().map(([n, l]) => `<${h}>${n}</${h}><div class="tps">${l.map(m => carta(m, a(m))).join('')}</div>`).join('');
-function eligeModelo(ed) { caja(`<div class="row cah"><h2 class="sp">Elige una plantilla</h2><button class="soft" data-a="bx">Cerrar</button></div>${diaDe(ed) ? '<p class="soft">Se abre en una nota nueva.</p>' : ''}${cartas(m => `data-a="tpon" data-id="${m.id}"`)}`, { cl: 'anc', pon: id => { cerrar(); usaAqui(ed, modelo(id)); } }); }
+function eligeModelo(ed) { caja(`<div class="row cah"><h2 class="sp">Elige una plantilla</h2><button class="soft" data-a="bx">Cerrar</button></div>${cartas(m => `data-a="tpon" data-id="${m.id}"`)}`, { cl: 'anc', pon: id => { cerrar(); usaAqui(ed, modelo(id)); } }); }
 function verModelo(id) {
   const m = modelo(id); if (!m) return; const x = m.subs?.length ? `<p class="soft">Crea también ${m.subs.length === 1 ? 'una subtarea' : m.subs.length + ' subtareas'}: ${esc(m.subs.join(', '))}.</p>` : '';
   caja(`<div class="row cah"><h2 class="sp">${esc(m.name)}</h2><button class="soft" data-a="bx">Cerrar</button></div><div class="tp-g">${m.title ? `<p class="ti">${esc(campos(m.title))}</p>` : ''}<div class="ed ver">${rellena(m).map(b => soloB(b)).join('')}</div></div>${x}<div class="row"><button class="pri" data-a="bop" data-i="0">Crear una nota</button><button class="sec" data-a="bop" data-i="1">Crear una tarea</button><button class="soft" data-a="bop" data-i="2">${m.base ? 'Personalizar' : 'Editar'}</button></div>`, { op: i => { cerrar(); if (i < 2) return creaCon(m, i ? 'next' : ''); go('plantilla-' + (m.base ? personaliza(m) : m.id)); } });
