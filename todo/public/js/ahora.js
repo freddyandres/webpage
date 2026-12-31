@@ -50,7 +50,7 @@ function pAhora() {
     else if (tengo) c = `<h2>Nada de ${dura(tengo)}</h2><p class="po"><span>Las tareas sin duración cuentan como media hora. Ábrelas y dales un tiempo.</span></p><div class="row"><button class="sol" data-a="tengo" data-v="${tengo}">Quitar el límite</button></div>`;
     else c = `<h2>${tareas(x => activa(x) && x.due === T).length ? 'Un respiro' : 'Todo al día'}</h2><p class="po"><span>${nb ? 'Buen momento para decidir qué hacer con lo que capturaste.' : 'Anota lo que tengas en la cabeza o adelanta algo de mañana.'}</span></p><div class="row">${nb ? `<button class="sol" data-a="aclarar">Aclarar la Bandeja</button>` : '<button class="sol" data-a="cap">Capturar</button>'}<button class="li" data-go="dia-${add(T, 1)}">Ver mañana</button></div>`;
   }
-  return `<section class="mo" data-h="${franja()}" aria-label="Qué hacer ahora"><p class="mo-t"><time>${hora(aHora(m))}</time><span>${lib}</span></p>${cielo(bl)}${c}<div class="tg" role="group" aria-label="Cuántos minutos tienes"><span>Tengo</span>${[5, 15, 30, 60].map(n => `<button data-a="tengo" data-v="${n}" aria-pressed="${tengo === n}">${n}</button>`).join('')}<span>min</span></div></section>`;
+  return `<section class="mo" data-h="${franja()}" aria-label="Qué hacer ahora"><p class="mo-t"><time>Ahora, ${hora(aHora(m))}</time><span>${lib}</span></p>${cielo(bl)}${c}<div class="tg" role="group" aria-label="Cuántos minutos tienes"><span>Tengo</span>${[5, 15, 30, 60].map(n => `<button data-a="tengo" data-v="${n}" aria-pressed="${tengo === n}">${n}</button>`).join('')}<span>min</span></div></section>`;
 }
 
 /* ---------- foco ---------- */

@@ -64,7 +64,7 @@ function recibir(r, env) {
     const id = o.id, a = Y.get(id), l = M.get(id); if (a?.n === n) continue;
     if (!l && o.del) { y({ id, n, d: 0 }); continue; }
     const u = l && (!a || a.d) ? unir(a?.b, l, o) : o, ig = firma(u) === firma(o);
-    M.set(id, ig ? o : u); y(ig ? { id, n, d: 0 } : { id, n, d: 1, b: o }); X.put(M.get(id)); toc.add(id); av.add(id);
+    if (l) anotaVer(l, u, 1); M.set(id, ig ? o : u); y(ig ? { id, n, d: 0 } : { id, n, d: 1, b: o }); X.put(M.get(id)); toc.add(id); av.add(id);
   }
   C = { ...C, id: '#', n: r.hasta, t: Date.now() }; Z.put(C); t.oncomplete = () => av.forEach(i => bc?.postMessage(i));
   if (r.mal.length) toast(`${esc(M.get(r.mal[0])?.title || 'Una nota')}: es muy grande para subirla. Queda en este dispositivo.`);
@@ -86,7 +86,7 @@ async function conectar() {
   if (C.u && C.u !== u.id) return elige(`Este dispositivo tiene datos de ${C.correo}${[...M.values()].some(o => deImgs(o).length) ? ', con imágenes que solo están aquí' : ''}`, [['b', `Quitarlos y usar ${u.correo}`], ['', 'Cancelar']], async v => { if (!v) return api('salir', {}); await limpiar(); si(); });
   return si();
 }
-const limpiar = () => new Promise(ok => { const t = db.transaction(['x', 'y'], 'readwrite'), X = t.objectStore('x'); for (const id of M.keys()) if (id !== 'ajustes') X.delete(id); t.objectStore('y').clear(); eds.clear(); M.clear(); M.set('ajustes', S); Y.clear(); C = { id: '#' }; t.oncomplete = () => { bc?.postMessage('!'); ir(); ok(); }; MINI.clear(); enImg('readwrite', (g, m) => { g.clear(); return m.clear(); }).catch(() => {}); });
+const limpiar = () => new Promise(ok => { const t = db.transaction(['x', 'y'], 'readwrite'), X = t.objectStore('x'); for (const id of M.keys()) if (id !== 'ajustes') X.delete(id); t.objectStore('y').clear(); eds.clear(); M.clear(); M.set('ajustes', S); Y.clear(); C = { id: '#' }; t.oncomplete = () => { bc?.postMessage('!'); ir(); ok(); }; MINI.clear(); enImg('readwrite', (g, m) => { g.clear(); return m.clear(); }).catch(() => {}); verU.clear(); enVer('readwrite', s => s.clear()).catch(() => {}); });
 const estadoNube = () => { if (!C.u) return 'Solo en este dispositivo'; if (C.exp) return 'Vuelve a entrar'; const n = sucias().length; return N.oc && n ? 'Sincronizando…' : N.err === 'sin' || !navigator.onLine ? 'Sin conexión' + (n ? `, ${n} por subir` : '') : n ? `${n} por subir` : 'Al día'; };
 function pCuenta() {
   if (C.u && !C.exp) return `<div class="card"><p><b>${esc(C.nombre || C.correo)}</b><br><span class="soft">${esc(C.correo)}</span></p><p>${estadoNube()}${C.t ? `<span class="soft">, última vez ${new Date(C.t).toLocaleString('es-CO', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</span>` : ''}</p>${N.err === 'serv' || N.err === 'red' ? '<p class="soft">No se pudo conectar. Tus cambios siguen aquí y se subirán solos.</p>' : ''}<div class="row"><button class="sec" data-a="sinc">Sincronizar ahora</button><button class="soft" data-a="salir">Cerrar sesión</button></div></div>${C.enl?.length ? `<h2>Notas compartidas</h2>${C.enl.map(e => `<div class="lnk"><span>${esc(M.get(e.id) ? notaNm(M.get(e.id)) : 'Nota')}</span><button class="soft" data-a="vere" data-id="${e.id}">Ver enlace</button></div>`).join('')}` : ''}`;

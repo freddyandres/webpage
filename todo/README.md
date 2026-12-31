@@ -5,13 +5,16 @@ Publicada en https://todo.bacania.com. Es HTML, CSS y JavaScript sin dependencia
 
 ## Qué hace
 
-- **Hoy:** propone una sola tarea según la hora, tu próximo compromiso, la prioridad y el tiempo que tienes. Desde ahí empiezas un bloque de foco.
+- **Hoy:** arriba propone una sola tarea según la hora, tu próximo compromiso, la prioridad y el tiempo que tienes. Debajo van las tareas del día en una sola lista, los hábitos, los apuntes y un versículo. Cada sección se puede ocultar, menos las tareas.
 - **Calendario:** día por horas, semana, mes y trimestre. Las tareas se arrastran a su hora y se estiran para cambiar su duración.
 - **Acomodar mi día:** les pone hora a las tareas de hoy en los espacios libres.
 - **Cerrar el día:** pasa lo pendiente a mañana y eliges con qué empezar.
 - **Imágenes:** las tareas, las notas y los apuntes del día llevan fotos de la cámara, la galería, pegadas o arrastradas. También se captura solo con una foto. Cada una se puede describir y la descripción sale en la búsqueda.
 - **Fechas:** al capturar se elige el día en un calendario. En las listas, deslizar a la izquierda (o el botón del calendario, o la tecla T) cambia la fecha sin abrir la tarea. «Reprogramar» mueve todas las vencidas a la vez.
 - **Cada tarea es una nota:** la nota va justo debajo del nombre y «Ampliar» la abre a página completa sin que deje de ser tarea. Lleva títulos, listas, casillas, citas, imágenes, dictado, **negrita**, _cursiva_, resaltado y enlaces.
+- **Tablas:** con `/tabla` o el botón Tabla. Tab pasa de celda y agrega filas, se ordenan por una columna y se pegan desde Excel, Google Sheets o una página web.
+- **Plantillas:** 13 incluidas (Reunión, Prédica, Presupuesto…) y las tuyas. Se eligen dentro de cualquier nota o tarea, o al capturar. Llenan solas la fecha, la semana, el mes y la hora.
+- **Historial de versiones:** muestra qué cambió y permite restaurar o copiar una versión anterior. Se guarda hasta 90 días, solo en el dispositivo y sin las imágenes. La copia `.json` lo incluye.
 - **Enlaces:** `[[` enlaza notas, tareas y proyectos, y cada página muestra quién la menciona. Si cambia el nombre, cambian los enlaces.
 - **Notas:** reúne las notas sueltas, lo escrito en las tareas y los apuntes de cada día.
 - **Sin conexión:** la app completa queda guardada en el dispositivo.
@@ -25,8 +28,10 @@ Las imágenes se reducen a 2,5 megapíxeles, pierden la ubicación y los demás 
 | Archivo | Contenido |
 | --- | --- |
 | `public/js/datos.js` | Almacenamiento (IndexedDB), fechas y utilidades |
-| `public/js/formato.js` | Negrita, enlaces y lo que se pega con formato. También lo usa la nota compartida |
+| `public/js/formato.js` | Negrita, enlaces, tablas y lo que se pega con formato. También lo usa la nota compartida |
 | `public/js/editor.js` | Editor por líneas, barra y enlaces entre páginas |
+| `public/js/versiones.js` | Historial de versiones: almacén propio, comparación y restaurar |
+| `public/js/plantillas.js` | Plantillas incluidas y propias |
 | `public/js/leer.js` | Entiende frases como «el lunes a las 3 pm 45 min #Proyecto !a» |
 | `public/js/ahora.js` | Elección de la tarea, foco, avisos, acomodar y cerrar el día |
 | `public/js/calendario.js` | Vistas del calendario, arrastre y archivo `.ics` |
@@ -35,6 +40,8 @@ Las imágenes se reducen a 2,5 megapíxeles, pierden la ubicación y los demás 
 | `public/js/nube.js` | Cuenta y sincronización |
 | `public/sw.js` | Uso sin conexión |
 | `api/noticias.js` | Titulares para Actualidad |
+
+Una tabla es una sola línea de la nota: `{t: 'tab', x, on}`, con las celdas separadas por tabulador, las filas por salto de línea y `on` si la primera fila son títulos.
 
 El texto de cada línea se guarda plano, con marcas de Markdown. `rica()` lo pinta sin quitarle un solo carácter: por eso las posiciones del cursor se cuentan igual con formato o sin él.
 

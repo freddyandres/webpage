@@ -34,7 +34,7 @@ function put(o, quiet) {
   const a = M.get(o.id), y = Y.get(o.id), nb = o.k !== 's';
   if (J && !J.has(o.id)) J.set(o.id, a);
   if (nb && a && a !== o && firma(a) === firma(o)) return a;
-  o.up = Math.max(Date.now(), (a?.up || 0) + 1); M.set(o.id, o);
+  if (a && a !== o) anotaVer(a, o); o.up = Math.max(Date.now(), (a?.up || 0) + 1); M.set(o.id, o);
   const t = db.transaction(['x', 'y'], 'readwrite'); t.objectStore('x').put(o);
   if (nb && y?.d !== 1) { const v = { id: o.id, n: y?.n || 0, d: 1, b: y ? y.b || a : null }; Y.set(o.id, v); t.objectStore('y').put(v); }
   t.onerror = t.onabort = () => toast('No se pudo guardar. Exporta una copia y revisa el espacio del dispositivo.');
