@@ -81,8 +81,8 @@ function guardaP(id) {
   }]], { ph: 'Nombre de la plantilla', v: (e.title || '').slice(0, 60) });
 }
 // En una nota vacía, tres para empezar: primero las que más usas
-function sugP(id) {
-  const e = M.get(id); if (!vaciaN(e)) return ''; const l = [...new Set([...((e?.st ? S.plt : S.plu) || []), ...mias().map(m => m.id), ...(e?.st ? ['b-pasos', 'b-reunion', 'b-segui'] : ['b-apuntes', 'b-reunion', 'b-predica'])])].map(modelo).filter(Boolean).slice(0, 3);
+function sugP(id, corta) {
+  const e = M.get(id); if (!vaciaN(e)) return ''; if (corta) return `<div class="chips sug"><button class="chip" data-a="tver" data-v="${id}">Usar una plantilla</button></div>`; const l = [...new Set([...((e?.st ? S.plt : S.plu) || []), ...mias().map(m => m.id), ...(e?.st ? ['b-pasos', 'b-reunion', 'b-segui'] : ['b-apuntes', 'b-reunion', 'b-predica'])])].map(modelo).filter(Boolean).slice(0, 3);
   return `<div class="chips sug"><span class="soft">Empieza con</span>${l.map(m => `<button class="chip" data-a="tusa" data-id="${m.id}" data-v="${id}">${esc(m.name)}</button>`).join('')}<button class="chip" data-a="tver" data-v="${id}">Ver plantillas</button></div>`;
 }
 const opP = () => `<option value="">Sin plantilla</option>${porGrupo().map(([n, l]) => `<optgroup label="${n}">${l.map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join('')}</optgroup>`).join('')}`;
