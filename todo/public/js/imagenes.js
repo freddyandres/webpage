@@ -87,7 +87,7 @@ function acerca(e) {
 }
 const pasaImg = d => { const c = VI.querySelector('.vi-c'), n = vi.n + d; if (n >= 0 && n < c.children.length) c.scrollTo({ left: n * c.clientWidth, behavior: quieto.matches ? 'auto' : 'smooth' }); };
 VI.addEventListener('input', e => { if (e.target.id === 'vd') ponDesc(vi.id, lim(vi.id)[vi.n], e.target.value.trim()); });
-VI.addEventListener('close', () => { for (const [u] of vi?.u.values() || []) URL.revokeObjectURL(u); vi = null; arriba().append(TO); VI.innerHTML = ''; });
+VI.addEventListener('close', () => { if (VI.open) return; for (const [u] of vi?.u.values() || []) URL.revokeObjectURL(u); vi = null; arriba().append(TO); VI.innerHTML = ''; });
 VI.addEventListener('keydown', e => { if (e.target.id === 'vd') { if (e.key === 'Enter') e.target.blur(); return; } const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d && !VI.querySelector('.z')) { e.preventDefault(); pasaImg(d); } });
 const imgA = {
   imas(b) { const s = b.closest('.tools')?.parentNode, e = s && ([...eds].find(e => e === act && s.contains(e.root)) || [...eds].find(e => s.contains(e.root))); pideImg(b.dataset.id || e?.id); }, iver: b => verImg(b.dataset.id, +b.dataset.i), icer: () => VI.close(), iant: () => pasaImg(-1), isig: () => pasaImg(1),

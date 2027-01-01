@@ -107,7 +107,7 @@ function ticFoco() {
   if (q <= 0 && !f.av && !f.pau) { f.av = 1; guS(); suena(); avisa('Se cumplió el tiempo', e.title); if ($('fi')) $('fi').textContent = 'Se cumplió el tiempo. Completa la tarea o suma cinco minutos.'; }
 }
 function suena() { try { const a = chispa, t = a.currentTime; [[660, 0], [880, .18]].forEach(([h, d]) => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = h; o.connect(g).connect(a.destination); g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(.16, t + d + .02); g.gain.exponentialRampToValueAtTime(.0001, t + d + .7); o.start(t + d); o.stop(t + d + .75); }); } catch {} navigator.vibrate?.([120, 80, 120]); }
-FO.addEventListener('close', () => { try { luz?.release(); } catch {} luz = null; arriba().append(TO); FO._h = ''; FO.innerHTML = ''; ticFoco(); titulo_(); luego(); });
+FO.addEventListener('close', () => { if (FO.open) return; try { luz?.release(); } catch {} luz = null; arriba().append(TO); FO._h = ''; FO.innerHTML = ''; ticFoco(); titulo_(); luego(); });
 
 /* ---------- avisos ---------- */
 // Funcionan mientras la app está abierta; con la app cerrada avisa el calendario del teléfono (ver «Llevar a mi calendario»)

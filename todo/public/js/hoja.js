@@ -51,7 +51,7 @@ const go = h => { if (location.hash === '#' + h) ir(); else location.hash = h; }
 /* ---------- hoja de tarea ---------- */
 let H = null, pila = [];
 function hoja(id, atras) {
-  const e = M.get(id); if (!e) return; renombra(); const pag = R[0] === 'nota' && R[1] === id; if ($('sheet').open) eds.forEach(x => $('sheet').contains(x.root) && (x.flush(), eds.delete(x))); if (!atras && H && $('sheet').open) pila.push(H); H = id; const av = $('sheet').contains(TO); document.body.append(TO);
+  const e = M.get(id); if (!e) return; renombra(); const pag = R[0] === 'nota' && R[1] === id; eds.forEach(x => $('sheet').contains(x.root) && (x.flush(), eds.delete(x))); if (!$('sheet').open) pila = []; else if (!atras && H) pila.push(H); H = id; const av = $('sheet').contains(TO); document.body.append(TO);
   $('sheet').innerHTML = `<div class="in"><div class="row"><button class="volver" data-a="hback">${pila.length ? '‹ ' + esc(M.get(pila.at(-1))?.title.slice(0, 26)) : 'Cerrar'}</button><span class="sp"></span><span class="gu soft sm">Se guarda solo</span><span data-h="ac" class="row"></span></div><textarea class="ti" rows="1" data-ti="${id}" aria-label="Tarea" placeholder="Tarea">${esc(e.title)}</textarea>${dirs(e.title)}${pag ? '' : `<div class="hno">${cb('Nota', `<button class="chip con" data-a="amplia" data-id="${id}">${ico('amp')}Ampliar</button>`)}${barra()}<div data-ed="${id}"></div><div data-h="pl"></div></div>`}<div data-h="im"></div><div data-h="pr"></div>${pag ? '' : `${cb('Subtareas')}<div data-h="su"></div>${fSub(id)}`}<div class="row" style="margin-top:18px"><span data-h="ic"></span><button class="sec" data-a="share" data-id="${id}">Compartir</button><button class="sec" data-a="masop" data-id="${id}">Más</button><button class="soft" data-a="del" data-id="${id}" style="color:var(--bad)">Borrar</button></div></div>`;
   if (!$('sheet').open) $('sheet').showModal(); if (av) $('sheet').append(TO); $('sheet').scrollTop = 0; montar($('sheet')); hojaPartes(); if (R[0] === 'explorar' && buscado) hallar = buscado; if (hallar) { muestra(hallar, $('sheet')); hallar = ''; }
 }
@@ -65,5 +65,6 @@ function hojaPartes() {
   };
   for (const n of $('sheet').querySelectorAll('[data-h]')) if (n._h !== o[n.dataset.h]) cambia(n, o[n.dataset.h]); if (sel) $(sel)?.focus();
 }
-$('sheet').addEventListener('close', () => { renombra(); eds.forEach(x => $('sheet').contains(x.root) && (x.flush(), eds.delete(x))); arriba().append(TO); H = null; pila = []; $('sheet').innerHTML = ''; luego(); });
+// El aviso de cierre llega un instante después: si ya se abrió otra tarea, no es para ella
+$('sheet').addEventListener('close', () => { if ($('sheet').open) return; renombra(); eds.forEach(x => $('sheet').contains(x.root) && (x.flush(), eds.delete(x))); arriba().append(TO); H = null; pila = []; $('sheet').innerHTML = ''; luego(); });
 $('box').addEventListener('close', () => { if (boxFn.borr != null) { S.borr = boxFn.borr; delete boxFn.borr; guS(); } if (rec) { rec.stop(); rec = null; } if ($('box').contains(TO)) arriba().append(TO); });
