@@ -1,7 +1,8 @@
 'use strict';
 /* ---------- qué hacer ahora ---------- */
 // Una tarea sin duración cuenta como media hora
-let tengo = 0, salta = new Set(), verH = 0;
+// animo: la energía que la persona dijo tener; como los minutos, dura hasta que la quite o cierre la app
+let tengo = 0, animo = '', salta = new Set(), verH = 0;
 const guS = () => put({ ...S }, 1);
 const dur = e => e.min || 30;
 const jor = () => { const a = aMin(S.ini || '08:00'), z = aMin(S.fin || '18:00'); return z > a ? [a, z] : [480, 1080]; };
@@ -12,9 +13,9 @@ function elegir() {
   const T = hoy(), m = ahoraM(), sg = sigueH(), hueco = sg ? aMin(sg.time) - m : 0, zona = laboral() ? 't' : 'p', l = [];
   for (const e of all(e => activa(e) && vis(e) && !hijos(e.id).some(abierta))) {
     // Una subtarea hereda la fecha, la prioridad y la marca de más importante de su tarea
-    const pa = e.parent && M.get(e.parent), due = e.due || pa?.due || '', p = e.p || pa?.p, t = due === T && e.time ? aMin(e.time) : -1;
+    const pa = e.parent && M.get(e.parent), due = e.due || pa?.due || '', p = e.p || pa?.p, t = due === T && e.time ? aMin(e.time) : -1, en = e.en || pa?.en || '', pide = ' bma'.indexOf(en || ' '), hay = ' bma'.indexOf(animo || ' ');
     if (due ? due > T : e.st !== 'next' || enLista(e)) continue;
-    if (t > m + 10 || (tengo && dur(e) > tengo)) continue;
+    if (t > m + 10 || (tengo && dur(e) > tengo) || (hay > 0 && pide > hay && t < 0)) continue;
     let s = 0, w = 'Es una siguiente acción';
     if (due === T) { s += 26; w = 'Es para hoy'; }
     if (due && due < T) { s += 34 + Math.min(diff(T, due), 10); w = 'Venció ' + (diff(T, due) === 1 ? 'ayer' : 'el ' + fmt(due, { day: 'numeric', month: 'long' })); }
@@ -22,6 +23,8 @@ function elegir() {
     s += { A: 40, B: 22, C: 6 }[p] || 0; if (p === 'A') w = due && due < T ? w : 'Es obligatoria';
     if (e.frog === T || pa?.frog === T) { s += 70; w = 'Es la más importante de hoy'; }
     if (t >= 0) { if (m < t + dur(e)) { s += 200; w = (t > m ? 'Es a las ' : 'Empezó a las ') + hora(e.time); } else w = 'Era a las ' + hora(e.time); }
+    // Lo que pide justo la energía que hay va primero; lo que no la dice queda después
+    if (animo && en === animo) { s += 60; if (e.frog !== T && p !== 'A' && !(due && due < T)) w = 'Va con tu energía de ahora'; }
     if (ar(e) === zona) s += 10;
     if (hueco && dur(e) > hueco && t < 0) s -= 60;
     l.push({ e, w, s });
@@ -42,19 +45,21 @@ let enAhora = '';
 const aLas = t => (/^1:/.test(hora(t)) ? 'la ' : 'las ') + hora(t);
 function pAhora() {
   const T = hoy(), r = elegir(), { e, sg } = r, f = S.foco && M.get(S.foco.id), nb = enBandeja().length, enf = f && abierta(f); enAhora = enf ? f.id : e?.id || '';
-  const lib = enf ? '' : tengo ? `Tienes ${dura(tengo)}` : sg ? (r.hueco < 60 ? `Te quedan ${dura(r.hueco)}, hasta ${aLas(sg.time)}` : `Libre hasta ${aLas(sg.time)}`) : '';
+  const lib = enf ? '' : tengo || animo ? [tengo && `Tienes ${dura(tengo)}`, animo && `${EN[animo]} energía`].filter(Boolean).join(', ') : sg ? (r.hueco < 60 ? `Te quedan ${dura(r.hueco)}, hasta ${aLas(sg.time)}` : `Libre hasta ${aLas(sg.time)}`) : '';
   let c;
   if (enf) c = `<h2>${esc(f.title)}</h2><p class="po">${S.foco.pau ? 'En pausa' : 'En curso'}</p><div class="row"><button class="sol" data-a="fvol">Volver al foco</button></div>`;
-  else if (e) c = `<h2><button data-a="abrir" data-id="${e.id}">${esc(e.title)}</button></h2><p class="po">${[r.w, e.min && dura(e.min), M.get(e.parent) && 'en ' + esc(M.get(e.parent).title), M.get(e.proj)?.name && !M.get(e.proj).del && esc(M.get(e.proj).name)].filter(Boolean).join(', ')}</p><div class="row"><button class="sol" data-a="foco" data-id="${e.id}">Empezar</button><button class="li" data-a="ok" data-id="${e.id}">Completar</button>${r.n > 1 ? `<button class="lt" data-a="otrat" data-id="${e.id}">Otra</button>` : ''}</div>`;
+  else if (e) c = `<h2><button data-a="abrir" data-id="${e.id}">${esc(e.title)}</button></h2><p class="po">${[r.w, e.min && dura(e.min), EN[e.en] && e.en !== animo && EN[e.en].toLowerCase() + ' energía', M.get(e.parent) && 'en ' + esc(M.get(e.parent).title), M.get(e.proj)?.name && !M.get(e.proj).del && esc(M.get(e.proj).name)].filter(Boolean).join(', ')}</p><div class="row"><button class="sol" data-a="foco" data-id="${e.id}">Empezar</button><button class="li" data-a="ok" data-id="${e.id}">Completar</button>${r.n > 1 ? `<button class="lt" data-a="otrat" data-id="${e.id}">Otra</button>` : ''}</div>`;
   else {
     const h = habs().find(h => !h.log?.[T]);
-    if (tengo) c = `<h2>Nada de ${dura(tengo)}</h2><p class="po">Las tareas sin duración cuentan como media hora.</p>`;
+    if (tengo) c = `<h2>Nada de ${dura(tengo)}${animo ? ` con ${EN[animo].toLowerCase()} energía` : ''}</h2><p class="po">Las tareas sin duración cuentan como media hora.</p>`;
+    else if (animo) c = `<h2>Nada para ${EN[animo].toLowerCase()} energía</h2><p class="po">Lo que queda hoy pide más. Descansa un momento o pásalo a otro día.</p>`;
     else if (h) c = `<h2>${esc(h.name)}</h2><p class="po">${h.mini ? 'La versión corta: ' + esc(h.mini) : 'Un hábito que falta hoy'}</p><div class="row"><button class="sol" data-a="hab" data-id="${h.id}" data-d="${T}">Hecho</button></div>`;
     else c = `<h2>${tareas(x => activa(x) && x.due === T).length ? 'Un respiro' : 'Todo al día'}</h2><p class="po">${nb ? 'Buen momento para ordenar la Bandeja.' : 'Anota lo que tengas en mente o adelanta algo de mañana.'}</p><div class="row">${nb ? `<button class="sol" data-a="aclarar">Aclarar la Bandeja</button>` : '<button class="sol" data-a="cap">Capturar</button>'}<button class="lt" data-go="dia-${add(T, 1)}">Ver mañana</button></div>`;
   }
-  return `<section class="mo" data-h="${franja()}" aria-label="Qué hacer ahora"><p class="mo-t"><b>Ahora</b>${sp(lib)}${tengo && !enf ? `<button data-a="tengo" data-v="${tengo}">Quitar</button>` : ''}</p>${c}</section>`;
+  return `<section class="mo" data-h="${franja()}" aria-label="Qué hacer ahora"><p class="mo-t"><b>Ahora</b>${sp(lib)}${(tengo || animo) && !enf ? '<button data-a="tengo">Quitar</button>' : ''}</p>${c}</section>`;
 }
 // Lo que se usa de vez en cuando va en un solo menú
+const energia = () => opciones('¿Cuánta energía tienes?', Object.entries(EN).map(([k, v]) => [v, () => { animo = k; salta.clear(); pintar(); }]));
 const minutos = () => opciones('¿Cuánto tiempo tienes?', [5, 15, 30, 60].map(n => [n === 60 ? 'Una hora' : n + ' minutos', () => { tengo = n; salta.clear(); pintar(); }]));
 // La más importante del día: una sola. «Ahora» la propone primero y queda señalada en la lista
 const impHoy = () => all(e => tarea(e) && vis(e) && e.frog === hoy())[0], paraImp = () => tareas(e => activa(e) && e.due && e.due <= hoy()).sort(ORD);
@@ -64,7 +69,7 @@ function eligeImp() {
 }
 function menuHoy() {
   const T = hoy(), l = tareas(e => e.due && e.due <= T && e.st !== 'some'), v = l.filter(e => e.due < T).length;
-  opciones('Opciones de Hoy', [l.length > 0 && [impHoy() ? 'Cambiar la más importante' : 'Elegir la más importante', eligeImp], (v || l.some(e => !e.time)) && ['Acomodar mi día', acomodar], conSec('ah') && ['Tengo poco tiempo', minutos], v && [v === 1 ? 'Reprogramar la vencida' : 'Reprogramar vencidas', () => A.reprog()], ['Cerrar el día', cerrarDia], ['Elegir qué secciones ver', secciones]]);
+  opciones('Opciones de Hoy', [l.length > 0 && [impHoy() ? 'Cambiar la más importante' : 'Elegir la más importante', eligeImp], (v || l.some(e => !e.time)) && ['Acomodar mi día', acomodar], conSec('ah') && ['Tengo poco tiempo', minutos], conSec('ah') && ['¿Cuánta energía tengo?', energia], v && [v === 1 ? 'Reprogramar la vencida' : 'Reprogramar vencidas', () => A.reprog()], ['Cerrar el día', cerrarDia], ['Elegir qué secciones ver', secciones]]);
 }
 
 /* ---------- foco ---------- */

@@ -29,7 +29,7 @@ const rellena = (m, d) => (m.blocks || []).map(b => ({ i: uid(), t: b.t, x: camp
 const usada = (m, st) => { const k = st ? 'plt' : 'plu'; S[k] = [m.id, ...(S[k] || []).filter(x => x !== m.id)].slice(0, 6); guS(); };
 // Lo que una plantilla trae además del texto: nombre, duración, etiquetas y subtareas
 function extras(id, m, d) {
-  const e = M.get(id), c = {}; if (!e.day && !(e.title || '').trim() && (m.title || e.st)) c.title = campos(m.title || m.name, d); if (e.st && m.min && !e.min) c.min = m.min; if (m.tags?.length) c.tags = [...new Set([...(e.tags || []), ...m.tags])]; if (Object.keys(c).length) P(id, c, 1);
+  const e = M.get(id), c = {}; if (!e.day && !(e.title || '').trim() && (m.title || e.st)) c.title = campos(m.title || m.name, d); if (e.st && m.min && !e.min) c.min = m.min; if (e.st && m.en && !e.en) c.en = m.en; if (m.tags?.length) c.tags = [...new Set([...(e.tags || []), ...m.tags])]; if (Object.keys(c).length) P(id, c, 1);
   if (!e.day) (m.subs || []).forEach((t, n) => nueva({ title: campos(t, d), st: 'next', parent: id, area: '', proj: e.proj || '', at: Date.now() + n }));
 }
 // Llena una nota o tarea que no está abierta en el editor; aquí se crean sus tareas
@@ -75,7 +75,7 @@ const nuevaP = () => preguntar('Nombre de la plantilla', [['Crear', v => go('pla
 function guardaP(id) {
   eds.forEach(e => e.flush()); const e = M.get(id); if (!e || (vaciaN(e) && !hijos(id).length)) return toast('Escribe algo antes de guardarla como plantilla');
   preguntar('Guardar como plantilla', [['Guardar', v => {
-    const o = { name: v, title: e.title || '', blocks: deHoy(e).blocks.map(({ ref, on, raw, ...b }) => ({ ...b, i: uid(), ...(b.t === 'tab' && on ? { on: true } : {}) })), subs: hijos(id).filter(h => !(e.blocks || []).some(b => b.ref === h.id)).map(h => h.title), min: e.min || 0, tags: e.tags || [] };
+    const o = { name: v, title: e.title || '', blocks: deHoy(e).blocks.map(({ ref, on, raw, ...b }) => ({ ...b, i: uid(), ...(b.t === 'tab' && on ? { on: true } : {}) })), subs: hijos(id).filter(h => !(e.blocks || []).some(b => b.ref === h.id)).map(h => h.title), min: e.min || 0, en: e.en || '', tags: e.tags || [] };
     const ya = mias().find(m => norm(m.name) === norm(v)), si = () => paso('Plantilla guardada. Está en Plantillas.', () => ya ? P(ya.id, { ...o, des: '' }) : put({ id: uid(), k: 'f', tp: 1, at: Date.now(), ...o }));
     ya ? preguntar(`Ya tienes una plantilla «${ya.name}»`, [['Reemplazarla', si], ['Cancelar', () => {}]]) : si();
   }]], { ph: 'Nombre de la plantilla', v: (e.title || '').slice(0, 60) });

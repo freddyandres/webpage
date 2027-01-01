@@ -16,6 +16,7 @@ Publicada en https://todo.bacania.com. Es HTML, CSS y JavaScript sin dependencia
 - **Tablas:** con `/tabla` o el botón Tabla. Tab pasa de celda y agrega filas, se ordenan por una columna y se pegan desde Excel, Google Sheets o una página web.
 - **Plantillas:** 13 incluidas (Reunión, Prédica, Presupuesto…) y las tuyas. Se eligen dentro de cualquier nota o tarea, o al capturar. Llenan solas la fecha, la semana, el mes y la hora.
 - **Historial de versiones:** muestra qué cambió y permite restaurar o copiar una versión anterior. Se guarda hasta 90 días, solo en el dispositivo y sin las imágenes. La copia `.json` lo incluye.
+- **Energía:** cada tarea puede pedir poca, media o mucha («poca energía» al escribirla). En Hoy se dice cuánta hay y «Ahora» propone lo que va con ella.
 - **Proyectos:** página propia (carpeta arriba en Hoy) con avance, próxima tarea, fecha límite, listas y grupos. Un proyecto termina; una lista no.
 - **Enlaces:** `[[` enlaza notas, tareas y proyectos, y cada página muestra quién la menciona. Si cambia el nombre, cambian los enlaces.
 - **La más importante:** una tarea por día, elegida desde Hoy; «Ahora» la propone primero.
