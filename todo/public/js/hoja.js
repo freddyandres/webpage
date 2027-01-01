@@ -45,7 +45,7 @@ function ir() { if (!db) return;
 function montar(n) { for (const e of n.querySelectorAll('[data-ed]')) { const { ed: id, day: d, area: a } = e.dataset; Editor(e, id, () => M.get(id) || { id, k: 'e', title: '', st: '', day: d, area: a, at: Date.now(), tags: [] }, M.get(id)?.k === 'f' ? 'Escribe lo que siempre se repite' : d ? 'Escribe tus apuntes del día' : M.get(id)?.st ? 'Escribe pasos, enlaces o acuerdos' : 'Escribe aquí'); } }
 // Lleva a la línea donde está lo que se buscó
 let hallar = '';
-function muestra(q, n) { q = norm(q); if (!q) return; const d = [...n.querySelectorAll('.bl')].find(d => [...d.querySelectorAll('.c')].some(c => norm(limpio(c.textContent)).includes(q))); if (!d) return; d.scrollIntoView({ block: 'center' }); d.classList.add('hal'); setTimeout(() => d.classList.remove('hal'), 2600); }
+function muestra(q, n) { q = norm(q); if (!q) return; const d = [...n.querySelectorAll('.bl')].find(d => [...d.querySelectorAll('.c')].some(c => norm(limpio(c.textContent)).includes(q))); if (!d) return; eds.forEach(e => e.root.contains(d) && e.despliega(d.dataset.i)); d.scrollIntoView({ block: 'center' }); d.classList.add('hal'); setTimeout(() => d.classList.remove('hal'), 2600); }
 const go = h => { if (location.hash === '#' + h) ir(); else location.hash = h; };
 
 /* ---------- hoja de tarea ---------- */

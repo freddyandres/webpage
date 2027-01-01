@@ -54,6 +54,12 @@ const secciones = () => caja(`<div class="row cah"><h2 class="sp">Secciones de H
 /* ---------- la nota del día ---------- */
 // Es una nota como cualquiera: «fe» dice de qué día es, y su título empieza siendo la fecha
 const notasDe = d => all(e => e.k === 'e' && !e.st && e.fe === d && vis(e)).sort((a, b) => a.at - b.at);
+const irN = e => e.day ? 'dia-' + e.day : 'nota-' + e.id;
+// Cada nota debajo de la que la contiene. Si esa no está en la lista, va suelta y dice dónde está
+function arbolN(l) {
+  const s = new Set(l.map(e => e.id)), hs = new Map(), r = [], vi = new Set(), de = e => !e.st && e.den !== e.id && s.has(e.den); for (const e of l) if (de(e)) hs.set(e.den, [...(hs.get(e.den) || []), e]);
+  const q = (e, n) => { if (vi.has(e.id)) return; vi.add(e.id); r.push([e, n]); (hs.get(e.id) || []).forEach(h => q(h, n + 1)); }; l.forEach(e => de(e) || q(e, 0)); l.forEach(e => q(e, 0)); return r;
+}
 const sinUso = e => e.fe && !e.st && e.title === largo(e.fe) && vaciaN(e) && !deImgs(e).length;
 function pNotaD(d) {
   const l = notasDe(d), n = d === hoy() ? 'Nota de hoy' : 'Nota del día';
@@ -98,7 +104,7 @@ const W = { ...Wcal, ...Wplan, ...Wrep, ...Wpom,
     // Todo lo escrito en un solo lugar: notas sueltas, lo anotado dentro de las tareas y la nota de cada día
     const T = [['', 'Todo'], ['n', 'Notas'], ['t', 'En tareas'], ['d', 'Días']], es = e => e.st ? 't' : e.fe ? 'd' : 'n';
     partes.f = () => `<div class="chips" style="margin:0 0 8px">${T.map(([v, t]) => `<button class="chip" data-a="nfil" data-v="${v}" aria-pressed="${nFil === v}">${t}</button>`).join('')}</div>`;
-    partes.x = () => { const l = all(e => e.k === 'e' && e.st !== 'drop' && vis(e) && !sinUso(e) && (!nFil || es(e) === nFil) && (e.st ? notaTx(e) : e.title || notaTx(e) || deImgs(e).length)).sort((a, b) => (b.pin || 0) - (a.pin || 0) || b.up - a.up); return l.length ? l.slice(0, 200).map(e => lnk(e.day ? 'dia-' + e.day : 'nota-' + e.id, (e.pin ? '★ ' : '') + notaNm(e), e.day ? 'Día' : e.st ? (e.st === 'done' ? 'Tarea hecha' : 'Tarea') : fmt(iso(new Date(e.up)), { day: 'numeric', month: 'short' }))).join('') : nFil === 't' ? vacio('Ninguna tarea tiene nota', 'Abre una tarea y escribe debajo del nombre. Con «Ampliar» la ves a página completa.') : vacio('Aún no hay notas', 'Aquí aparecen tus notas, lo que anotes en las tareas y la nota de cada día.'); };
+    partes.x = () => { const l = all(e => e.k === 'e' && e.st !== 'drop' && vis(e) && !sinUso(e) && (!nFil || es(e) === nFil) && (e.st ? notaTx(e) : e.title || notaTx(e) || deImgs(e).length)).sort((a, b) => (b.pin || 0) - (a.pin || 0) || b.up - a.up); return l.length ? arbolN(l).slice(0, 200).map(([e, n]) => { const pa = !n && !e.st && rutaN(e).at(-1), x = lnk(irN(e), (e.pin ? '★ ' : '') + notaNm(e), pa ? 'En ' + notaNm(pa) : e.day ? 'Día' : e.st ? (e.st === 'done' ? 'Tarea hecha' : 'Tarea') : fmt(iso(new Date(e.up)), { day: 'numeric', month: 'short' })); return n ? `<div class="sn" style="--n:${Math.min(n, 4)}">${x}</div>` : x; }).join('') : nFil === 't' ? vacio('Ninguna tarea tiene nota', 'Abre una tarea y escribe debajo del nombre. Con «Ampliar» la ves a página completa.') : vacio('Aún no hay notas', 'Aquí aparecen tus notas, lo que anotes en las tareas y la nota de cada día.'); };
     return cab('Notas') + '<div class="row" style="margin-bottom:12px"><button class="pri" data-a="nnota">Nueva nota</button><button class="sec" data-go="plantillas">Plantillas</button></div><div data-p="f"></div><div data-p="x"></div>';
   },
   nota(id) {
@@ -107,13 +113,15 @@ const W = { ...Wcal, ...Wplan, ...Wrep, ...Wpom,
     esT = !!e.st; const atras = cam.at(-1) || (esT ? 'dia-' + hoy() : 'notas');
     partes.ac = () => { const e = M.get(id); return e.st ? `${abierta(e) ? `<button class="pri" data-a="foco" data-id="${id}">${S.foco?.id === id ? 'Volver al foco' : 'Empezar'}</button>` : ''}<button class="sec" data-a="nok" data-id="${id}">${abierta(e) ? 'Completar' : 'Reabrir'}</button>` : ''; };
     partes.en = () => { const l = desdeDonde(M.get(id)); return l.length ? cb('La mencionan') + l.map(x => lnk(x.day ? 'dia-' + x.day : 'nota-' + x.id, notaNm(x), x.day ? 'Día' : x.st ? 'Tarea' : 'Nota')).join('') : ''; };
+    partes.ru = () => { const l = esT ? [] : rutaN(M.get(id)); return l.length ? `<nav class="ruta" aria-label="Dentro de">${l.map(x => `<button data-go="${irN(x)}">${esc(notaNm(x))}</button>`).join('<span aria-hidden="true">›</span>')}</nav>` : ''; };
+    partes.de = () => { const l = dentro(id); return (l.length ? cb('Notas dentro') + l.map(x => { const k = dentro(x.id).length; return lnk(irN(x), notaNm(x), k ? (k === 1 ? 'Una nota' : k + ' notas') : ''); }).join('') : '') + (esT && !l.length ? '' : `<button class="soft" data-a="ndentro" data-id="${id}" style="margin-top:8px">Agregar una nota dentro</button>`); };
     partes.su = () => { const l = hijos(id); return l.length ? (esT ? '' : cb('Subtareas')) + lista(l) : ''; };
     partes.m = () => {
       const e = M.get(id), T = hoy(), co = `<button class="chip" data-a="cproj" data-id="${id}">${esc(M.get(e.proj)?.name || 'Lista o proyecto')}</button><button class="chip" data-a="etq" data-id="${id}">${(e.tags || []).map(t => '@' + esc(t)).join(' ') || 'Etiquetas'}</button>${est(id, e.pin)}<button class="chip" data-a="masop" data-id="${id}">Más</button></div>`;
       return `<div class="chips" style="margin:6px 0 0">${e.st ? `<button class="chip con${abierta(e) && e.due && e.due < T ? ' late' : ''}" data-a="cuando" data-id="${id}">${ico('plan')}${e.due ? [cap(cerca(e.due)), e.time && hora(e.time), e.rep && repTx(e.rep)].filter(Boolean).join(', ') : e.st === 'some' ? 'Algún día' : 'Fecha'}</button><button class="chip" data-a="cpr" data-id="${id}">${PR[e.p] || 'Prioridad'}</button><button class="chip" data-a="cen" data-id="${id}">${EN[e.en] ? EN[e.en] + ' energía' : 'Energía'}</button>` : ''}${co}${notaTx(e) || e.title ? `<button class="soft edi" data-a="hist" data-id="${id}"><span>Editada ${editada(e)}</span> <u>Ver historial</u></button>` : ''}`;
     };
     partes.pl = () => sugP(id);
-    partes.im = () => tira(id, 'n'); return `<div class="row nca">${volver(atras, esc(nomR(atras)))}<span class="sp"></span><span class="gu soft sm">Se guarda solo</span><span data-p="ac" class="row"></span></div><h1 class="ocu">${esT ? 'Tarea' : 'Nota'}</h1><textarea class="ti gra" rows="1" data-ti="${id}" aria-label="${esT ? 'Tarea' : 'Título'}" placeholder="${esT ? 'Tarea' : 'Título'}">${esc(e.title)}</textarea>${dirs(e.title)}<div data-p="m"></div>${barra()}<div data-ed="${id}"></div><div data-p="pl"></div><div data-p="im"></div>${esT ? cb('Subtareas') : ''}<div data-p="su"></div>${esT ? fSub(id) : ''}<div data-p="en"></div>`;
+    partes.im = () => tira(id, 'n'); return `<div class="row nca">${volver(atras, esc(nomR(atras)))}<span class="sp"></span><span class="gu soft sm">Se guarda solo</span><span data-p="ac" class="row"></span></div><h1 class="ocu">${esT ? 'Tarea' : 'Nota'}</h1><div data-p="ru"></div><textarea class="ti gra" rows="1" data-ti="${id}" aria-label="${esT ? 'Tarea' : 'Título'}" placeholder="${esT ? 'Tarea' : 'Título'}">${esc(e.title)}</textarea>${dirs(e.title)}<div data-p="m"></div>${barra()}<div data-ed="${id}"></div><div data-p="pl"></div><div data-p="im"></div>${esT ? cb('Subtareas') : ''}<div data-p="su"></div>${esT ? fSub(id) : ''}<div data-p="de"></div><div data-p="en"></div>`;
   },
   explorar() {
     partes.x = () => {
@@ -169,6 +177,6 @@ const W = { ...Wcal, ...Wplan, ...Wrep, ...Wpom,
 };
 // Con quién se borró algo: su proyecto o su tarea, si se fueron en el mismo momento
 const junto = (a, b) => a?.del && b?.del && Math.abs(a.del - b.del) < 4000;
-const conQuien = e => [M.get(e.parent), M.get(e.proj)].find(x => junto(x, e));
-const conEl = o => o.del ? [...M.values()].filter(e => e.k === 'e' && e.id !== o.id && (e.parent === o.id || e.proj === o.id) && junto(o, e)) : [];
+const conQuien = e => [M.get(e.parent), M.get(e.den), M.get(e.proj)].find(x => junto(x, e));
+const conEl = o => o.del ? [...M.values()].filter(e => e.k === 'e' && e.id !== o.id && (e.parent === o.id || e.den === o.id || e.proj === o.id) && junto(o, e)) : [];
 async function noticias(f) { if (!f && S.news?.hora > Date.now() - 9e5) return; try { const r = await fetch('/api/noticias'); if (!r.ok) throw 0; const j = await r.json(); S.news = { temas: j.temas.map(t => ({ nombre: t.nombre, items: t.items.filter(i => /^https:\/\//.test(i.url)) })), hora: j.hora }; } catch { if (!S.news?.temas) S.news = { err: 1 }; } if (R[0] === 'actualidad') pintar(); }

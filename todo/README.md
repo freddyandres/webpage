@@ -22,6 +22,9 @@ Publicada en https://todo.bacania.com. Es HTML, CSS y JavaScript sin dependencia
 - **La más importante:** una tarea por día, elegida desde Hoy; «Ahora» la propone primero.
 - **Pomodoro:** trabajo y descansos con tiempos ajustables, con tarea o sin ella (`js/pomodoro.js`).
 - **Notas:** reúne las notas sueltas, lo escrito en las tareas y la nota de cada día.
+- **Mover líneas:** en computador, arrastra los puntos que salen a la izquierda o usa Alt con las flechas. En el celular, «Ordenar» en la barra. Tocar los puntos permite duplicar o borrar.
+- **Secciones plegables:** todo título pliega lo que tiene debajo, hasta otro igual o mayor, o hasta un separador. Plegar no cambia la nota, y la nota compartida sale completa.
+- **Notas dentro de notas:** «Nota dentro» en la barra, o «Poner dentro de otra nota» en Más. Al borrar una se van también las que contiene, y vuelven con ella. Compartir una nota no comparte las de adentro.
 - **Sin conexión:** la app completa queda guardada en el dispositivo.
 
 Sin red no funcionan el ingreso con Google, la sincronización, las notas compartidas ni los pasajes de la Biblia que no hayas abierto antes. Las noticias muestran las últimas que llegaron.

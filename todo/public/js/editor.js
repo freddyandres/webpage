@@ -27,26 +27,27 @@ function dictar(btn, on) {
 document.addEventListener('visibilitychange', () => { if (document.hidden) { rec?.stop(); rec = null; eds.forEach(e => e.flush()); } });
 
 /* ---------- editor por bloques ---------- */
-const BT = [['p', 'Texto'], ['todo', 'Tarea'], ['chk', 'Casilla de lista'], ['h1', 'Título'], ['h2', 'Subtítulo'], ['h3', 'Título pequeño'], ['ul', 'Lista'], ['ol', 'Lista numerada'], ['tab', 'Tabla'], ['q', 'Cita'], ['hr', 'Separador'], ['plan', 'Plantilla']];
+const BT = [['p', 'Texto'], ['todo', 'Tarea'], ['chk', 'Casilla de lista'], ['h1', 'Título'], ['h2', 'Subtítulo'], ['h3', 'Título pequeño'], ['pleg', 'Sección plegable'], ['ul', 'Lista'], ['ol', 'Lista numerada'], ['tab', 'Tabla'], ['q', 'Cita'], ['hr', 'Separador'], ['nota', 'Nota dentro de esta'], ['plan', 'Plantilla']];
+const NIV = { h1: 1, h2: 2, h3: 3 };
 const esTab = b => b?.t === 'tab';
 const eds = new Set(); let act = null;
 function Editor(root, id, mk, ph) {
   // Las casillas cuya tarea está borrada, o aún no baja de la nube, no se muestran pero se conservan en su lugar
   let oc = []; const lee = () => { oc = []; const r = []; for (const b of M.get(id)?.blocks || []) { if (b.ref && (!M.get(b.ref) || M.get(b.ref).del)) oc.push([b, r.at(-1)?.i]); else r.push({ ...b }); } return r; };
   // mold: se está editando una plantilla, así que sus casillas todavía no son tareas
-  const mold = M.get(id)?.k === 'f'; let bl = lee(), tm, pop, pi = 0, cur, dirty = 0;
+  const mold = M.get(id)?.k === 'f'; const tipos = mold ? BT.filter(x => x[0] !== 'nota') : BT; let bl = lee(), tm, pop, pi = 0, cur, dirty = 0;
   if (!bl.length) bl = [{ i: uid(), t: 'p', x: '' }];
   root.innerHTML = '<div class="ed"></div>'; const ed = root.firstChild, D = new Map();
   const at = i => bl.findIndex(b => b.i === i), ce = i => { const d = D.get(i); return d.cel?.isConnected && d.contains(d.cel) ? d.cel : d.querySelector('.c'); };
   const pos = () => { const s = getSelection(); if (!s.rangeCount) return 0; const r = s.getRangeAt(0).cloneRange(); r.selectNodeContents(ce(cur)); r.setEnd(s.focusNode, s.focusOffset); return r.toString().length; };
   // El texto de una línea puede estar repartido en varios nodos; las posiciones siempre se cuentan sobre el texto plano
   const cae = (c, p) => { const w = document.createTreeWalker(c, 4); let n, u; while ((n = w.nextNode())) { if (p != null) { if (p <= n.length) return [n, p]; p -= n.length; } u = n; } return u ? [u, u.length] : [c, 0]; };
-  const foco = (i, p, z = p) => { const c = ce(i), s = getSelection(), r = document.createRange(); c.focus(); r.setStart(...cae(c, p)); r.setEnd(...cae(c, z)); s.removeAllRanges(); s.addRange(r); cur = i; su = [p ?? c.textContent.length, z ?? c.textContent.length]; };
+  const foco = (i, p, z = p) => { if (ple.size) despliega(i); const c = ce(i), s = getSelection(), r = document.createRange(); c.focus(); r.setStart(...cae(c, p)); r.setEnd(...cae(c, z)); s.removeAllRanges(); s.addRange(r); cur = i; su = [p ?? c.textContent.length, z ?? c.textContent.length]; };
   // Fuera de la línea que se escribe, los enlaces no son editables: así se abren con un toque
   function viste(c, t, x) { if (t === 'todo' || t === 'hr' || !conMarca.test(x)) { c.textContent = x; return; } c.innerHTML = rica(x, aDonde); if (c !== document.activeElement) for (const a of c.querySelectorAll('a')) a.contentEditable = 'false'; }
   const pone = (i, x) => { const b = bl[at(i)]; viste(ce(i), b.t, x); b.x = esTab(b) ? txt(b) : x; };
   let su = [0, 0]; const prueba = document.createElement('div');
-  function pinta(b) {
+  function linea(b) {
     let d = D.get(b.i); if (!d) { d = document.createElement('div'); D.set(b.i, d); d.dataset.i = b.i; }
     const e = b.ref && M.get(b.ref), on = e ? e.st === 'done' : b.on && !esTab(b); d.className = 'bl' + (on ? ' done' : ''); d.dataset.t = b.t;
     if (esTab(b)) {
@@ -56,6 +57,48 @@ function Editor(root, id, mk, ph) {
     delete d.cel; d.innerHTML = `${b.t === 'todo' || b.t === 'chk' ? `<button class="ck ${e?.p ? 'p' + e.p : ''}" role="checkbox" aria-checked="${!!on}" aria-label="Completar"></button>` : ''}<div class="c" contenteditable="${b.t === 'hr' ? 'false' : 'plaintext-only'}" role="textbox" aria-label="${BT.find(x => x[0] === b.t)?.[1] || 'Texto'}" data-ph="${{ p: bl.length === 1 ? ph || 'Escribe, o usa / para insertar' : '', todo: 'Tarea', chk: 'Elemento', h1: 'Título', h2: 'Subtítulo', h3: 'Título pequeño' }[b.t] || ''}"></div>${b.t === 'todo' && !mold ? '<button class="go" aria-label="Abrir tarea">Abrir</button>' : ''}`;
     const c = d.querySelector('.c'); if (c.contentEditable !== 'plaintext-only' && b.t !== 'hr') c.contentEditable = 'true'; viste(c, b.t, e ? e.title : b.x); return d;
   }
+  const pinta = b => { const d = linea(b); d.insertAdjacentHTML('beforeend', `${NIV[b.t] ? '<button class="pg" hidden></button>' : ''}<button class="mv" tabindex="-1" aria-label="Mover esta línea" title="Arrastra para mover. Toca para ver opciones">${ico('mv')}</button>`); if (!pend) { pend = 1; queueMicrotask(secciones); } return d; };
+  /* secciones: bajo un título va todo hasta otro igual o mayor, o hasta un separador.
+     Plegar es una forma de ver y no un cambio de la nota: se guarda aparte, en los ajustes */
+  const ple = new Set(S.ple?.[id]); let pend = 0;
+  const finSec = n => { const v = NIV[bl[n].t]; do n++; while (n < bl.length && bl[n].t !== 'hr' && !(NIV[bl[n].t] <= v)); return n; };
+  const ocultas = () => { const s = new Set(); for (let n = 0; n < bl.length; n++) if (NIV[bl[n].t] && ple.has(bl[n].i)) { const z = finSec(n); while (++n < z) s.add(bl[n].i); n--; } return s; };
+  const aLaVista = (n, d) => { const s = ocultas(); do n += d; while (bl[n] && s.has(bl[n].i)); return bl[n]; };
+  function secciones() { pend = 0; const s = ocultas(); bl.forEach((b, n) => { const d = D.get(b.i), g = d.querySelector(':scope > .pg'); d.classList.toggle('ple', s.has(b.i)); if (!g) return; const k = finSec(n) - n - 1, c = ple.has(b.i); g.hidden = !k; g.dataset.n = c ? k : ''; g.setAttribute('aria-expanded', !c); g.setAttribute('aria-label', c ? `Mostrar la sección, ${k === 1 ? 'una línea' : k + ' líneas'}` : 'Plegar la sección'); }); }
+  function guardaPle() { const g = { ...S.ple }, l = [...ple].filter(i => at(i) >= 0); if (l.length) g[id] = l; else delete g[id]; S.ple = g; guS(); }
+  const pliega = i => { ple.delete(i) || ple.add(i); secciones(); guardaPle(); if (cur && ocultas().has(cur)) { document.activeElement?.blur(); cur = null; } };
+  function despliega(i) { const n = at(i); let si; bl.slice(0, n).forEach((b, k) => { if (ple.has(b.i) && NIV[b.t] && finSec(k) > n) si = ple.delete(b.i); }); if (si) { secciones(); guardaPle(); } }
+  // Mover o borrar una línea nunca deja otra escondida sin querer: si queda en una sección plegada, la abre
+  const sinEsconder = f => { const an = ocultas(); f(); for (const i of ocultas()) if (!an.has(i)) despliega(i); secciones(); guarda(); };
+  /* mover: un título plegado viaja con toda su sección */
+  const grupos_ = () => { const s = ocultas(), g = []; for (const b of bl) s.has(b.i) ? g.at(-1).push(b) : g.push([b]); return g; }, enG = i => grupos_().findIndex(x => x[0].i === i);
+  function coloca(i, n) {
+    const g = grupos_(), a = enG(i); if (a < 0 || n < 0 || n > g.length || n === a || n === a + 1) return;
+    sinEsconder(() => { const [q] = g.splice(a, 1); if (n > a) n--; const sig = g[n]?.[0]; g.splice(n, 0, q); bl = g.flat(); for (const b of q) ed.insertBefore(D.get(b.i), sig ? D.get(sig.i) : null); });
+  }
+  const mueve = d => { const i = cur, p = pos(), a = enG(i); coloca(i, d < 0 ? a - 1 : a + 2); foco(i, p); D.get(i).scrollIntoView({ block: 'nearest' }); };
+  function duplica(i) { const b = bl[at(i)], g = grupos_()[enG(i)], n = nuevo(b.t, txt(b), g.at(-1).i, !b.ref && b.on); dirty = 1; flush(); guarda(); D.get(n.i).scrollIntoView({ block: 'nearest' }); }
+  function borraL(i) {
+    const n = at(i), b = bl[n], sig = bl[n + 1]?.i; if (b.ref) { dirty = 1; flush(); return paso('Tarea a la papelera', () => P(b.ref, { del: Date.now() })); }
+    b.x = txt(b); sinEsconder(() => { if (bl.length === 1) nuevo('p', ''); quita(i); });
+    toast('Línea borrada', () => {
+      if (!eds.has(api)) { const l = [...(M.get(id)?.blocks || [])], k = l.findIndex(x => x.i === sig); l.splice(k < 0 ? l.length : k, 0, b); return P(id, { blocks: l }); }
+      const k = at(sig) < 0 ? bl.length : at(sig); bl.splice(k, 0, b); ed.insertBefore(pinta(b), bl[k + 1] ? D.get(bl[k + 1].i) : null); guarda();
+    });
+  }
+  function menuLinea(i) { const a = enG(i), n = grupos_().length; if (a < 0) return; opciones('Opciones de la línea', [a > 0 && ['Subir', () => coloca(i, a - 1)], a < n - 1 && ['Bajar', () => coloca(i, a + 2)], ['Duplicar', () => duplica(i)], ['Borrar', () => borraL(i), 1]]); }
+  let arr = null; const sinMarca = () => ed.querySelectorAll('.dst,.dsf').forEach(d => d.classList.remove('dst', 'dsf'));
+  function destino() {
+    const g = grupos_(), a = enG(arr.i), v = g.map((x, k) => [D.get(x[0].i), k]).filter(x => x[0].offsetHeight), q = v.find(([d]) => { const r = d.getBoundingClientRect(); return arr.v < r.top + r.height / 2; }); sinMarca(); arr.n = q ? q[1] : g.length;
+    if (arr.n !== a && arr.n !== a + 1) q ? q[0].classList.add('dst') : v.at(-1)[0].classList.add('dsf');
+  }
+  function rueda() { if (!arr?.on) return; const sc = root.closest('dialog') || document.scrollingElement, d = arr.v < 110 ? -9 : arr.v > innerHeight - 120 ? 9 : 0; if (d) { sc.scrollTop += d; destino(); } requestAnimationFrame(rueda); }
+  const suelta = si => { const z = arr; arr = null; if (!z) return; sinMarca(); ed.querySelectorAll('.arr').forEach(d => d.classList.remove('arr')); if (!si) return; if (!z.on) menuLinea(z.i); else coloca(z.i, z.n); };
+  ed.addEventListener('pointerdown', e => { const m = e.target.closest('.mv'); if (!m || e.button) return; e.preventDefault(); m.setPointerCapture(e.pointerId); arr = { i: m.parentNode.dataset.i, y: e.clientY, v: e.clientY }; });
+  ed.addEventListener('pointermove', e => { if (!arr) return; arr.v = e.clientY; if (!arr.on) { if (Math.abs(arr.v - arr.y) < 6) return; arr.on = 1; cierra(); D.get(arr.i).classList.add('arr'); rueda(); } destino(); });
+  // Sin esto el navegador toma el arrastre por un deslizamiento y a veces se traga el siguiente toque
+  ed.addEventListener('touchstart', e => { if (e.target.closest('.mv')) e.preventDefault(); }, { passive: false });
+  ed.addEventListener('pointerup', () => suelta(1)); ed.addEventListener('pointercancel', () => suelta());
   // lin: lo que se está escribiendo, sea una línea o la celda activa. txt: la línea entera, o toda la tabla
   const lin = b => ce(b.i).textContent.replace(/\n/g, ' '), celdas = d => [...d.querySelectorAll('tr')].map(r => [...r.querySelectorAll('.c')]), celda = (d, r, c) => { const g = celdas(d), f = g[Math.min(r, g.length - 1)]; return f[Math.min(c, f.length - 1)]; };
   const rc = d => [d.cel.closest('tr').rowIndex, d.cel.parentNode.cellIndex], txt = b => esTab(b) ? textoT(celdas(D.get(b.i)).map(r => r.map(c => c.textContent))) : lin(b);
@@ -78,12 +121,13 @@ function Editor(root, id, mk, ph) {
     put({ ...o, blocks: l }, 1); luego();
   }
   const nuevo = (t, x, tras, on) => { const b = { i: uid(), t, x, ...(on ? { on: true } : {}) }; const n = tras ? at(tras) + 1 : bl.length; bl.splice(n, 0, b); const d = pinta(b); tras ? D.get(tras).after(d) : ed.append(d); return b; };
-  const quita = i => { const b = bl[at(i)]; D.get(i).remove(); D.delete(i); bl.splice(at(i), 1); if (b.ref) paso('Tarea a la papelera', () => P(b.ref, { del: Date.now() })); };
+  const quita = i => { const b = bl[at(i)]; D.get(i).remove(); D.delete(i); bl.splice(at(i), 1); secciones(); if (b.ref) paso('Tarea a la papelera', () => P(b.ref, { del: Date.now() })); };
   function tipo(i, t) {
     const b = bl[at(i)]; if (!b) return; cierra();
+    if (t === 'nota') return api.dentro(); const pl = t === 'pleg'; if (pl) t = 'h2';
     if (t === 'plan') { foco(i); return eligeModelo(api); } if (t === 'tab') return ponTabla(i, Array.from({ length: 3 }, () => Array(ancho.matches ? 3 : 2).fill('')), true);
     if (b.ref && t !== 'todo') { P(b.ref, { del: Date.now() }); delete b.ref; }
-    b.t = b.t === t && t !== 'hr' ? 'p' : t; pinta(b); if (t === 'hr') { b.x = ''; foco(nuevo('p', '', i).i); } else foco(i); guarda();
+    b.t = b.t === t && t !== 'hr' && !pl ? 'p' : t; pinta(b); if (pl && finSec(at(i)) === at(i) + 1) nuevo('p', '', i); if (t === 'hr') { b.x = ''; foco(nuevo('p', '', i).i); } else foco(i); guarda();
   }
   function parte(p) {
     const b = bl[at(cur)], s = txt(b); b.x = s;
@@ -144,7 +188,7 @@ function Editor(root, id, mk, ph) {
     if (!cur || !D.has(cur)) return; const b = bl[at(cur)], s = lin(b), enT = esTab(b); guarda();
     if (!ev.isComposing && b.t !== 'todo' && (conMarca.test(s) || ce(cur).firstElementChild)) { prueba.innerHTML = rica(s, aDonde); if (prueba.innerHTML !== ce(cur).innerHTML) { const p = pos(); viste(ce(cur), b.t, s); foco(cur, p); } }
     const en = b.t !== 'todo' && s.slice(0, pos()).match(/\[\[([^[\]]{0,80})$/); if (en) return sugiere(en[1]);
-    const sm = !enT && s.match(/^\/([\p{L} ]*)$/u), q = sm && norm(sm[1]), vac = () => { b.x = ''; ce(b.i).textContent = ''; }; if (sm) return menu([...BT.filter(x => norm(x[1]).includes(q)).map(x => [x[1], () => { vac(); tipo(b.i, x[0]); }]), ...(q ? modelos().filter(m => norm(m.name).includes(q)).slice(0, 6).map(m => [`Plantilla ${m.name}`, () => { cierra(); vac(); foco(b.i); usaAqui(api, m); }]) : [])], D.get(cur), 1);
+    const sm = !enT && s.match(/^\/([\p{L} ]*)$/u), q = sm && norm(sm[1]), vac = () => { b.x = ''; ce(b.i).textContent = ''; }; if (sm) return menu([...tipos.filter(x => norm(x[1]).includes(q)).map(x => [x[1], () => { vac(); tipo(b.i, x[0]); }]), ...(q ? modelos().filter(m => norm(m.name).includes(q)).slice(0, 6).map(m => [`Plantilla ${m.name}`, () => { cierra(); vac(); foco(b.i); usaAqui(api, m); }]) : [])], D.get(cur), 1);
     const at0 = b.t === 'p' && [[/^# /, 'h1'], [/^## /, 'h2'], [/^### /, 'h3'], [/^[-*] /, 'ul'], [/^1[.)] /, 'ol'], [/^\[ ?\] /, 'todo'], [/^> /, 'q'], [/^---$/, 'hr']].find(x => x[0].test(s.replace(/\u00a0/g, ' ')));
     if (at0) { b.x = s.replace(/\u00a0/g, ' ').replace(at0[0], ''); return tipo(b.i, at0[1]); }
     if (!enT && /\d$/.test(s.slice(0, pos()))) versiculo(cur); else { vn++; cierra(); }
@@ -153,13 +197,14 @@ function Editor(root, id, mk, ph) {
   ed.addEventListener('keydown', e => {
     if (!cur || !D.has(cur) || e.isComposing) return; const n = at(cur), b = bl[n];
     if ((e.metaKey || e.ctrlKey) && !e.altKey) { const k = e.key.toLowerCase(), m = { b: '**', i: '_' }[k] || (e.shiftKey && k === 'h' && '=='); if (m) { e.preventDefault(); return marca(m); } if (k === 'k') { const [a, z] = rango(); if (z > a) { e.preventDefault(); e.stopPropagation(); return api.enlace(); } } }
+    if (e.altKey && !e.ctrlKey && !e.metaKey && /^Arrow(Up|Down)$/.test(e.key)) { e.preventDefault(); cierra(); return mueve(e.key === 'ArrowUp' ? -1 : 1); }
     if (pop) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); return cierra(); } if (e.key === 'Tab') { e.preventDefault(); return pop.ops[pi][1](); } if (/^Arrow(Up|Down)$/.test(e.key)) { e.preventDefault(); pop.children[pi].className = ''; pi = (pi + (e.key === 'ArrowDown' ? 1 : -1) + pop.ops.length) % pop.ops.length; pop.children[pi].className = 'on'; return pop.children[pi].scrollIntoView({ block: 'nearest' }); } }
     if (esTab(b)) return teclaT(e, b);
     if (e.key === 'Backspace' && getSelection().isCollapsed && pos() === 0) {
       if (b.t !== 'p') { e.preventDefault(); if (!txt(b) && b.ref) { delete b.x; const r = b.ref; delete b.ref; paso('Tarea a la papelera', () => P(r, { del: Date.now() })); b.x = ''; } else b.x = txt(b); return tipo(cur, 'p'); }
       if (n) { e.preventDefault(); const a = bl[n - 1], x = txt(b); if (a.t === 'hr') { quita(a.i); return guarda(); } if (esTab(a)) { if (!x) { quita(b.i); guarda(); } return va(a.i, 1); } const l = txt(a).length; pone(a.i, txt(a) + x); quita(b.i); foco(a.i, l); guarda(); }
     }
-    if (e.key === 'ArrowUp' && n && pos() === 0) { e.preventDefault(); va(bl[n - 1].i, 1); } if (e.key === 'ArrowDown' && n < bl.length - 1 && pos() === txt(b).length) { e.preventDefault(); va(bl[n + 1].i); }
+    const ot = e.key === 'ArrowUp' && pos() === 0 ? aLaVista(n, -1) : e.key === 'ArrowDown' && pos() === txt(b).length && aLaVista(n, 1); if (ot) { e.preventDefault(); va(ot.i, e.key === 'ArrowUp'); }
   });
   ed.addEventListener('paste', e => {
     const t = e.clipboardData.getData('text/plain'); e.preventDefault(); if (!t) return; const [a, z] = rango(), dir = /^https?:\/\/\S+$/.test(t.trim());
@@ -173,6 +218,8 @@ function Editor(root, id, mk, ph) {
   });
   ed.addEventListener('click', e => {
     const d = e.target.closest('.bl'), b = d && bl[at(d.dataset.i)];
+    // El toque con el dedo o el mouse ya se atendió al soltar; este clic es de teclado o de un lector de pantalla
+    if (e.target.closest('.pg')) return pliega(b.i); if (e.target.closest('.mv')) return e.detail ? null : menuLinea(b.i); if (ed.classList.contains('ord')) return;
     const a = e.target.closest('a'); if (a?.isContentEditable && a.closest('.c') === document.activeElement) return menu([['Abrir ' + (a.dataset.l ? `«${a.dataset.l}»` : a.host), () => { cierra(); a.dataset.l ? abreEnl(a.dataset.l) : window.open(a.href, '_blank', 'noopener'); }]], d);
     if (e.target.dataset.tb) { cur = b.i; d.cel = celda(d, 1e9, e.target.dataset.tb === 'c' ? 1e9 : 0); return tabla(e.target.dataset.tb); } if (esTab(b)) { const k = e.target.closest('td,th'); if (k && !e.target.closest('.c')) enCelda(b.i, k.parentNode.rowIndex, k.cellIndex); return; }
     if (!d) { if (e.target === ed) { const u = bl[bl.length - 1]; foco(txt(u) || u.t === 'hr' || esTab(u) ? nuevo('p', '').i : u.i); } return; }
@@ -184,7 +231,7 @@ function Editor(root, id, mk, ph) {
     const nb = lee(), f = ed.contains(document.activeElement); if (!nb.length) return; const c = cur, p = f && D.has(cur) ? pos() : 0, ids = new Set(nb.map(b => b.i)); let ant = null, re = 0;
     for (const b of bl) if (!ids.has(b.i)) { D.get(b.i)?.remove(); D.delete(b.i); }
     for (const b of nb) { const v = bl.find(x => x.i === b.i), d = D.get(b.i); if (!d || !v || v.t !== b.t || v.x !== b.x || v.ref !== b.ref || !!v.on !== !!b.on) { pinta(b); if (f && b.i === c) re = 1; } const n = D.get(b.i), q = ant ? ant.nextSibling : ed.firstChild; if (q !== n) ed.insertBefore(n, q); ant = n; }
-    bl = nb; if (!D.has(c)) { cur = null; if (f) foco(bl[bl.length - 1].i); } else if (re) foco(c, p);
+    bl = nb; secciones(); if (!D.has(c)) { cur = null; if (f) foco(bl[bl.length - 1].i); } else if (re) foco(c, p);
   }
   // Lo seleccionado en la línea actual, o donde quedó el cursor si el toque en la barra lo quitó
   const rango = () => { api.sel(); return [Math.min(...su), Math.max(...su)]; };
@@ -205,12 +252,13 @@ function Editor(root, id, mk, ph) {
   const api = {
     marca, sel: () => { const s = getSelection(), c = cur && D.has(cur) && ce(cur); if (!c || !s.rangeCount || !c.contains(s.anchorNode) || !c.contains(s.focusNode)) return; const o = (n, k) => { const r = document.createRange(); r.selectNodeContents(c); r.setEnd(n, k); return r.toString().length; }; su = [o(s.anchorNode, s.anchorOffset), o(s.focusNode, s.focusOffset)]; },
     enlace: () => { if (!cur || !D.has(cur)) foco(bl[bl.length - 1].i); const b = bl[at(cur)]; if (b.t === 'todo') return toast('El nombre de una tarea va sin enlaces. Ponlo en otra línea.'); const [a, z] = rango(), s = lin(b), i = cur; if (z > a) return preguntar('¿A qué dirección lleva?', [['Enlazar', v => { cur = i; enlaza(a, z, /^https?:/i.test(v) ? v : 'https://' + v); }]], { ph: 'https://', v: '' }); const e = a && !/\s/.test(s[a - 1]) ? ' ' : ''; cambio(s.slice(0, a) + e + '[[' + s.slice(a), a + e.length + 2); sugiere(''); },
-    mas: () => { if (!cur || !D.has(cur)) foco(bl[bl.length - 1].i); else foco(cur, ...su); menu(BT.map(x => [x[1], () => { cierra(); api.tipo(x[0]); }]), D.get(cur)); },
-    root, id, recarga, tabla, guarda: () => flush(), flush: () => flush(true), olvida: () => { clearTimeout(tm); dirty = 0; },
+    mas: () => { if (!cur || !D.has(cur)) foco(bl[bl.length - 1].i); else foco(cur, ...su); menu(tipos.map(x => [x[1], () => { cierra(); api.tipo(x[0]); }]), D.get(cur)); },
+    root, id, recarga, tabla, despliega, dentro: () => { flush(); if (!M.has(id)) put(mk(), 1); nuevaDentro(id); },
+    ordena: b => { const on = ed.classList.toggle('ord'); if (on) document.activeElement?.blur(); b.textContent = on ? 'Listo' : 'Ordenar'; b.setAttribute('aria-pressed', on); }, guarda: () => flush(), flush: () => flush(true), olvida: () => { clearTimeout(tm); dirty = 0; },
     // Pone varias líneas donde está el cursor. Las tareas que traiga se crean de una vez
     mete: l => { if (!cur || !D.has(cur)) cur = bl[bl.length - 1].i; const i = cur, b = bl[at(i)], vac = !esTab(b) && b.t !== 'hr' && !b.ref && !lin(b).trim(); let k = i; const n = l.map(x => (k = nuevo(x.t, x.x, k, x.on).i)); if (vac) quita(i); dirty = 1; flush(true); const v = n.find(j => bl[at(j)].t !== 'hr' && !esTab(bl[at(j)]) && /(^|[:*])\s*$/.test(txt(bl[at(j)]))); va(v || n[0], 1); },
     escribe: t => { if (!cur || !D.has(cur)) foco(bl[bl.length - 1].i); const [a, z] = rango(), s = lin(bl[at(cur)]); cambio(s.slice(0, a) + t + s.slice(z), a + t.length); },
-    tipo: t => { if (!cur || !D.has(cur)) foco(bl[bl.length - 1].i); if (t === 'plan') return tipo(cur, t); if (esTab(bl[at(cur)])) { cur = nuevo('p', '', cur).i; if (t === 'p') return foco(cur); return tipo(cur, t); } if (t === 'tab') return tipo(cur, t); if (txt(bl[at(cur)]) && t === 'todo') { if (bl[at(cur)].t === 'p') { bl[at(cur)].x = txt(bl[at(cur)]); return tipo(cur, t); } foco(nuevo(t, '', cur).i); return guarda(); } bl[at(cur)].x = txt(bl[at(cur)]); tipo(cur, t); },
+    tipo: t => { if (!cur || !D.has(cur)) foco(bl[bl.length - 1].i); if (t === 'plan' || t === 'nota') return tipo(cur, t); if (esTab(bl[at(cur)])) { cur = nuevo('p', '', cur).i; if (t === 'p') return foco(cur); return tipo(cur, t); } if (t === 'tab') return tipo(cur, t); if (txt(bl[at(cur)]) && t === 'todo') { if (bl[at(cur)].t === 'p') { bl[at(cur)].x = txt(bl[at(cur)]); return tipo(cur, t); } foco(nuevo(t, '', cur).i); return guarda(); } bl[at(cur)].x = txt(bl[at(cur)]); tipo(cur, t); },
     voz: s => {
       if (!cur || !D.has(cur)) foco(bl[bl.length - 1].i); const n = norm(s).replace(/[.,]$/, '');
       const enT = esTab(bl[at(cur)]); if (enT && /^(nueva linea|punto y aparte|siguiente celda)$/.test(n)) { if (n !== 'siguiente celda') return baja(); const [r, c] = rc(D.get(cur)), g = celdas(D.get(cur)); return c < g[0].length - 1 ? enCelda(cur, r, c + 1) : r < g.length - 1 ? enCelda(cur, r + 1, 0) : baja(); }
@@ -223,7 +271,7 @@ function Editor(root, id, mk, ph) {
 }
 const md = l => { const r = [[/^\s*[-*] \[( |x)?\] /i, 'todo'], [/^\s*#{3,} /, 'h3'], [/^\s*## /, 'h2'], [/^\s*# /, 'h1'], [/^\s*[-*•] /, 'ul'], [/^\s*\d+[.)] /, 'ol'], [/^\s*> /, 'q']].find(x => x[0].test(l)); return r ? [r[1], l.replace(r[0], '')] : ['p', l]; };
 // mold: en una plantilla no van imágenes ni otra plantilla
-const barra = mold => { const b = l => l.map(x => `<button data-a="blk" data-t="${x[0]}">${x[1]}</button>`).join(''); return `<div class="tools"><span class="tbo"><button data-a="tab" data-t="f">+ Fila</button><button data-a="tab" data-t="c">+ Columna</button><button data-a="tab" data-t="mas">Opciones de tabla</button></span><button data-a="bmas" aria-label="Insertar" title="Insertar">${ico('add')}</button>${b([['todo', '☐ Tarea'], ['ul', '• Lista'], ['chk', 'Casillas']])}<button data-a="mar" data-t="**" aria-label="Negrita" title="Negrita"><b>N</b></button><button data-a="mar" data-t="_" aria-label="Cursiva" title="Cursiva"><em>C</em></button><button data-a="mar" data-t="==" aria-label="Resaltar" title="Resaltar"><mark>R</mark></button><button data-a="enl">Enlace</button>${b([['h2', 'Título'], ['tab', 'Tabla'], ...(mold ? [] : [['plan', 'Plantilla']])])}${mold ? '' : '<button data-a="imas">Imagen</button>'}<button data-a="dic">Dictar</button>${b([['q', 'Cita']])}</div>`; };
+const barra = mold => { const b = l => l.map(x => `<button data-a="blk" data-t="${x[0]}">${x[1]}</button>`).join(''); return `<div class="tools"><span class="tbo"><button data-a="tab" data-t="f">+ Fila</button><button data-a="tab" data-t="c">+ Columna</button><button data-a="tab" data-t="mas">Opciones de tabla</button></span><button data-a="bmas" aria-label="Insertar" title="Insertar">${ico('add')}</button>${b([['todo', '☐ Tarea'], ['ul', '• Lista'], ['chk', 'Casillas']])}<button data-a="mar" data-t="**" aria-label="Negrita" title="Negrita"><b>N</b></button><button data-a="mar" data-t="_" aria-label="Cursiva" title="Cursiva"><em>C</em></button><button data-a="mar" data-t="==" aria-label="Resaltar" title="Resaltar"><mark>R</mark></button><button data-a="ord" aria-pressed="false">Ordenar</button><button data-a="enl">Enlace</button>${b([['h2', 'Título'], ['tab', 'Tabla'], ...(mold ? [] : [['plan', 'Plantilla']])])}${mold ? '' : '<button data-a="blk" data-t="nota">Nota dentro</button><button data-a="imas">Imagen</button>'}<button data-a="dic">Dictar</button>${b([['q', 'Cita']])}</div>`; };
 
 /* ---------- enlaces entre notas, tareas y proyectos ---------- */
 const enlazable = e => !e.del && ((e.k === 'e' && !e.day && e.title && e.st !== 'drop') || (e.k === 'p' && e.name));
