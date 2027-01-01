@@ -82,3 +82,17 @@ test/       pruebas automáticas (npm test)
 - Enlace de Instagram (mientras tanto se muestra «Próximamente»).
 - Dirección exacta del evento.
 - Límite de puestos, si se define.
+
+## Proyectos de este repositorio
+
+Cada uno es independiente: tiene su propio proyecto en Vercel, no comparte código con los demás y se publica solo cuando cambian sus archivos.
+
+| Carpeta | Proyecto | Vercel |
+| --- | --- | --- |
+| raíz (`api/`, `server/`, `public/`, `scripts/`, `test/`) | Unidos por una Patita | `unidos-por-una-patita` |
+| `bacania/` | Bacanía | `bacania` |
+| `todo/` | Todo | `todo-bacania` |
+| `camino-del-discipulo/` | El Camino del Discípulo | `elcaminodeldiscipulo` |
+| `revelacion/` | Revelación | `mirevelacion8nov` |
+
+Un proyecto nuevo va en su propia carpeta. Agrégala también a la regla *Ignored Build Step* de `unidos-por-una-patita`, que usa la raíz y debe ignorar las demás carpetas.
