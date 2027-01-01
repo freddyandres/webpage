@@ -17,11 +17,16 @@ async function ponVerso() {
   const k = VS[nDia(hoy()) % VS.length], [b, c, v, w] = k.split('/').map(Number), s = document.createElement('small'); e.textContent = VT[k]; s.className = 'soft'; s.textContent = `${LB[b - 1].n} ${c}:${v}${w ? '-' + w : ''} (RV1909)`; e.append(s);
 }
 const DEST = [['dia-', 'Hoy', 'sol'], ['bandeja', 'Bandeja', 'in'], null, ['cal', 'Calendario', 'plan'], ['explorar', 'Explorar', 'mas']];
-// cam: por dónde se llegó a una nota o a una tarea ampliada, para volver al mismo lugar
-let cam = [];
+// cam: por dónde se llegó a esta pantalla, sin contar Hoy, que es donde empieza todo. También queda en el
+// historial del navegador: así el botón de la app, el «atrás» del celular y recargar coinciden
+let cam = []; const ys = new Map(); history.scrollRestoration = 'manual';
+const esHoy = r => r[0] === 'dia' && r[1] === hoy();
+const atras = () => cam.findLast(h => { const [k, v] = parteR(h); return !['nota', 'proyecto'].includes(k) || (M.has(v) && !M.get(v).del); }) || 'dia-' + hoy();
+const regresa = () => { const h = atras(); history.state?.de === h ? history.back() : go(h); };
+const lugar = () => cam.findLast(h => !h.startsWith('nota-')) || 'dia-' + hoy();
 const parteR = h => { const i = h.indexOf('-'); return i < 0 ? [h] : [h.slice(0, i), h.slice(i + 1)]; };
-const nomR = h => { const [k, v] = parteR(h), e = M.get(v), c = t => t.length > 24 ? t.slice(0, 23).trim() + '…' : t; return k === 'dia' ? (v === hoy() ? 'Hoy' : cap(cerca(v))) : CAL.includes(k) ? 'Calendario' : k === 'nota' && e ? c(notaNm(e)) : k === 'proyecto' && e ? c(e.name) : k === 'etiqueta' ? c('@' + decodeURIComponent(v)) : { bandeja: 'Bandeja', proyectos: 'Proyectos', notas: 'Notas', plantillas: 'Plantillas', repiten: 'Se repiten', explorar: 'Explorar' }[k] || 'Volver'; };
-const donde = () => { const [k, v] = R[0] === 'nota' && cam.length ? parteR(cam[0]) : R; return k === 'dia' ? (v === hoy() ? 'dia-' : 'cal') : CAL.includes(k) ? 'cal' : k === 'bandeja' ? 'bandeja' : 'explorar'; };
+const nomR = h => { const [k, v] = parteR(h), e = M.get(v), c = t => t.length > 24 ? t.slice(0, 23).trim() + '…' : t; return k === 'dia' ? (v === hoy() ? 'Hoy' : cap(cerca(v))) : CAL.includes(k) ? 'Calendario' : k === 'nota' && e ? c(notaNm(e)) : k === 'proyecto' && e ? c(e.name) : k === 'etiqueta' ? c('@' + decodeURIComponent(v)) : { bandeja: 'Bandeja', proyectos: 'Proyectos', notas: 'Notas', plantillas: 'Plantillas', repiten: 'Se repiten', explorar: 'Explorar', habitos: 'Hábitos', pomodoro: 'Pomodoro', actualidad: 'Actualidad', papelera: 'Papelera', datos: 'Ajustes', lista: 'Lista' }[k] || 'Volver'; };
+const donde = () => { const [k, v] = R[0] === 'nota' ? parteR(lugar()) : R; return k === 'dia' ? (v === hoy() ? 'dia-' : 'cal') : CAL.includes(k) ? 'cal' : k === 'bandeja' ? 'bandeja' : 'explorar'; };
 const rutaCal = () => `${CAL.includes(S.cal) ? S.cal : ancho.matches ? 'semana' : 'horas'}-${hoy()}`;
 const ruta = k => k === 'dia-' ? k + hoy() : k === 'cal' ? rutaCal() : k;
 function lado() { if (!db) return;
@@ -29,7 +34,7 @@ function lado() { if (!db) return;
   if ($('nav')._h !== h) cambia($('nav'), h);
   if (ancho.matches) {
     const ps = proys(), fv = favs(), yo = R.filter(Boolean).join('-'), it = (g, t, i = '', x = '', on = g === yo) => `<button data-go="${esc(g)}" ${on ? 'aria-current="page"' : ''}>${i && ico(i)}<span class="un">${t}</span>${x ? `<span class="n">${x}</span>` : ''}</button>`, b = p => it('proyecto-' + p.id, esc(p.name));
-    const s = `<p class="lg"><img src="/icon.svg" alt="">Todo</p>${area()}<button class="pri" data-a="cap">${ico('add')}Capturar</button><button data-a="buscar">${ico('bus')}<span class="un">Buscar</span><span class="n"><kbd>/</kbd></span></button>` + it(ruta('dia-'), 'Hoy', 'sol', '', aq === 'dia-') + it('bandeja', 'Bandeja', 'in', n) + it(rutaCal(), 'Calendario', 'plan', '', aq === 'cal') + it('proyectos', 'Proyectos', 'carp') + it('notas', 'Notas', 'nota', '', R[0] === 'notas' || (R[0] === 'nota' && (!cam.length || cam[0] === 'notas'))) + it('explorar', 'Explorar', 'mas') + (fv.length ? '<h3>Favoritos</h3>' + fv.map(x => it(x[0], esc(x[1]))).join('') : '') + grupos().map(g => { const h = ps.filter(p => gde(p) === g.id); return h.length ? `<h3>${esc(g.name)}</h3>` + h.map(b).join('') : ''; }).join('') + '<h3>Listas y proyectos</h3>' + ps.filter(p => !gde(p)).map(b).join('') + '<button class="soft" data-a="nuevo">Crear lista o proyecto</button>' + (etiquetas().length ? '<h3>Etiquetas</h3>' + etiquetas().slice(0, 12).map(([t]) => it('etiqueta-' + encodeURIComponent(t), '@' + esc(t))).join('') : '') + '<span class="sp"></span>' + it('datos', 'Cuenta y ajustes');
+    const s = `<p class="lg"><img src="/icon.svg" alt="">Todo</p>${area()}<button class="pri" data-a="cap">${ico('add')}Capturar</button><button data-a="buscar">${ico('bus')}<span class="un">Buscar</span><span class="n"><kbd>/</kbd></span></button>` + it(ruta('dia-'), 'Hoy', 'sol', '', aq === 'dia-') + it('bandeja', 'Bandeja', 'in', n) + it(rutaCal(), 'Calendario', 'plan', '', aq === 'cal') + it('proyectos', 'Proyectos', 'carp') + it('notas', 'Notas', 'nota', '', R[0] === 'notas' || (R[0] === 'nota' && lugar() === 'notas')) + it('explorar', 'Explorar', 'mas') + (fv.length ? '<h3>Favoritos</h3>' + fv.map(x => it(x[0], esc(x[1]))).join('') : '') + grupos().map(g => { const h = ps.filter(p => gde(p) === g.id); return h.length ? `<h3>${esc(g.name)}</h3>` + h.map(b).join('') : ''; }).join('') + '<h3>Listas y proyectos</h3>' + ps.filter(p => !gde(p)).map(b).join('') + '<button class="soft" data-a="nuevo">Crear lista o proyecto</button>' + (etiquetas().length ? '<h3>Etiquetas</h3>' + etiquetas().slice(0, 12).map(([t]) => it('etiqueta-' + encodeURIComponent(t), '@' + esc(t))).join('') : '') + '<span class="sp"></span>' + it('datos', 'Cuenta y ajustes');
     if ($('side')._h !== s) cambia($('side'), s);
   }
 }
@@ -39,8 +44,12 @@ function ir() { if (!db) return;
   if (location.hash === '#cal') history.replaceState(null, '', '#' + rutaCal());
   const h = location.hash.slice(1); let r = parteR(h);
   if (!Object.hasOwn(W, r[0]) || (['dia', ...CAL].includes(r[0]) && !(/^\d{4}-\d\d-\d\d$/.test(r[1] || '') && iso(day(r[1])) === r[1]))) r = ['dia', hoy()];
-  const misma = R[0] === r[0], de = R.filter(Boolean).join('-'), a = r.filter(Boolean).join('-'); if (r[0] !== 'nota') cam = []; else if (cam.at(-1) === a) cam.pop(); else if (de && de !== a) cam.push(de); R = r; partes = {}; if (CAL.includes(r[0]) && S.cal !== r[0]) { S.cal = r[0]; guS(); }
-  V.innerHTML = W[r[0]](r[1]); montar(V); tic(); pintar(); aLaHora(); if (!misma || !CAL.includes(r[0])) scrollTo(0, 0); titulo_(); if (hallar) { muestra(hallar, V); hallar = ''; } if (h === 'cap') { history.replaceState(null, '', '#dia-' + hoy()); captura(); }
+  const misma = R[0] === r[0], de = R.filter(Boolean).join('-'), a = r.filter(Boolean).join('-'); const st = history.state?.cam, vino = de !== a && (st || cam.includes(a));
+  ys.set(de, scrollY);
+  // Cambiar de fecha dentro del calendario, o de un día a otro, no es entrar a otro lugar
+  if (st) cam = st; else { const paso = r[0] === 'dia' ? R[0] === 'dia' : CAL.includes(r[0]) && CAL.includes(R[0]); cam = esHoy(r) ? [] : cam.includes(a) ? cam.slice(0, cam.indexOf(a)) : de === a || paso || esHoy(R) ? cam : [...cam, de].slice(-30); history.replaceState({ cam, de }, ''); }
+  R = r; partes = {}; if (CAL.includes(r[0]) && S.cal !== r[0]) { S.cal = r[0]; guS(); }
+  const ht = W[r[0]](r[1]); V.innerHTML = (esHoy(r) || ht.includes('class="volver"') ? '' : volver()) + ht; montar(V); tic(); pintar(); aLaHora(); if (!misma || !CAL.includes(r[0])) scrollTo(0, vino && ys.get(a) || 0); titulo_(); if (hallar) { muestra(hallar, V); hallar = ''; } if (h === 'cap') { history.replaceState(null, '', '#dia-' + hoy()); captura(); }
 }
 function montar(n) { for (const e of n.querySelectorAll('[data-ed]')) { const { ed: id, day: d, area: a } = e.dataset; Editor(e, id, () => M.get(id) || { id, k: 'e', title: '', st: '', day: d, area: a, at: Date.now(), tags: [] }, M.get(id)?.k === 'f' ? 'Escribe lo que siempre se repite' : d ? 'Escribe tus apuntes del día' : M.get(id)?.st ? 'Escribe pasos, enlaces o acuerdos' : 'Escribe aquí'); } }
 // Lleva a la línea donde está lo que se buscó

@@ -36,7 +36,7 @@ const Wpom = { pomodoro() {
 <p class="soft" style="margin-top:12px">${!poHoy() ? 'Hoy aún no completas ninguno' : 'Hoy: ' + (poHoy() === 1 ? 'un pomodoro' : poHoy() + ' pomodoros')}${focHoy() ? `, ${dura(focHoy())} de concentración` : ''}.</p>
 <details class="pod"${poAb ? ' open' : ''}><summary>Cambiar los tiempos</summary><div class="g2">${[['Trabajo, minutos', 1, 180], ['Descanso, minutos', 1, 60], ['Descanso largo, minutos', 1, 120], ['Pomodoros antes del largo', 2, 12]].map(([t, a, z], i) => `<label><span class="lbl">${t}</span><input type="number" inputmode="numeric" min="${a}" max="${z}" data-poc="${i}" value="${c[i]}"></label>`).join('')}</div></details>`;
   };
-  return volver() + cab('Pomodoro', '', '<p class="soft">Trabaja en una sola cosa, descansa un poco y repite.</p>') + '<div data-p="x"></div><div data-p="y"></div>';
+  return cab('Pomodoro', '', '<p class="soft">Trabaja en una sola cosa, descansa un poco y repite.</p>') + '<div data-p="x"></div><div data-p="y"></div>';
 } }; let poAb = 0;
 document.addEventListener('toggle', e => { if (e.target.matches?.('.pod')) poAb = e.target.open; }, true);
 document.addEventListener('change', e => {

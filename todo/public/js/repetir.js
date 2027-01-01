@@ -212,6 +212,6 @@ const Wrep = {
       const l = tareas(e => e.rep), ya = new Set(l.map(e => norm(e.title))), id = IDEAS.filter(x => !ya.has(norm(x[0])));
       return [['d', 'Por días'], ['w', 'Por semanas'], ['m', 'Por meses'], ['y', 'Por años']].map(([u, n]) => { const g = l.filter(e => e.rep.u === u); return g.length ? cb(n) + lista(g) : ''; }).join('') + (l.length ? '' : '<p class="soft">Al completar una tarea que se repite, vuelve sola en su próxima fecha.</p>') + (id.length ? `${cb('Ideas para empezar')}<p class="soft sm">Toca una para ajustarla antes de guardar. También puedes escribir la repetición así, con tus palabras.</p>${id.map(([t, r]) => `<button class="lnk" data-a="idea" data-t="${esc(t + ' ' + r)}"><span>${esc(t)}</span><small>${esc(repTx({ ...leer(t + ' ' + r).rep, de: '' }))}</small></button>`).join('')}` : '');
     };
-    return volver() + cab('Se repiten') + `<div class="row"><button class="pri" data-a="crep">Crear tarea que se repite</button></div><div data-p="x"></div>`;
+    return cab('Se repiten') + `<div class="row"><button class="pri" data-a="crep">Crear tarea que se repite</button></div><div data-p="x"></div>`;
   }
 };

@@ -22,6 +22,7 @@ Publicada en https://todo.bacania.com. Es HTML, CSS y JavaScript sin dependencia
 - **La más importante:** una tarea por día, elegida desde Hoy; «Ahora» la propone primero.
 - **Pomodoro:** trabajo y descansos con tiempos ajustables, con tarea o sin ella (`js/pomodoro.js`).
 - **Notas:** reúne las notas sueltas, lo escrito en las tareas y la nota de cada día.
+- **Volver:** toda pantalla menos Hoy tiene arriba un botón que regresa por donde entraste, al mismo punto de la lista. Coincide con el «atrás» del celular o del navegador.
 - **Mover líneas:** en computador, arrastra los puntos que salen a la izquierda o usa Alt con las flechas. En el celular, «Ordenar» en la barra. Tocar los puntos permite duplicar o borrar.
 - **Secciones plegables:** todo título pliega lo que tiene debajo, hasta otro igual o mayor, o hasta un separador. Plegar no cambia la nota, y la nota compartida sale completa.
 - **Notas dentro de notas:** «Nota dentro» en la barra, o «Poner dentro de otra nota» en Más. Al borrar una se van también las que contiene, y vuelven con ella. Compartir una nota no comparte las de adentro.
