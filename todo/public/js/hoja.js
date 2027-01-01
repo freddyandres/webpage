@@ -7,7 +7,7 @@ function cambia(e, h) {
   const n = document.activeElement, on = n && n !== e && e.contains(n) && n.matches('button'), k = on && llave(n), kv = on && n.matches(':focus-visible'); e.innerHTML = e._h = h; ponMinis(e); if (!on) return;
   const b = [...e.querySelectorAll('button')]; (b.find(x => llave(x) === k) || (kv && b[0]))?.focus?.({ preventScroll: true });
 }
-function pintar() {
+function pintar() { if (!db) return;
   if (arr?.on || des?.on) return; if (R[0] === 'nota' && M.get(R[1]) && !M.get(R[1]).del && !!M.get(R[1]).st !== esT) return ir();
   for (const e of V.querySelectorAll('[data-p]')) { const h = partes[e.dataset.p]?.() ?? ''; if (e._h !== h) { cambia(e, h); if (e.dataset.p === 'fr' && h) ponVerso(); } }
   eds.forEach(e => e.root.isConnected ? e.sync() : eds.delete(e)); lado(); if ($('sheet').open) hojaPartes(); if (FO.open && $('fn')) pintaFoco(); if (VI.open) pintaVisor();
@@ -24,7 +24,7 @@ const nomR = h => { const [k, v] = parteR(h), e = M.get(v), c = t => t.length > 
 const donde = () => { const [k, v] = R[0] === 'nota' && cam.length ? parteR(cam[0]) : R; return k === 'dia' ? (v === hoy() ? 'dia-' : 'cal') : CAL.includes(k) ? 'cal' : k === 'bandeja' ? 'bandeja' : 'explorar'; };
 const rutaCal = () => `${CAL.includes(S.cal) ? S.cal : ancho.matches ? 'semana' : 'horas'}-${hoy()}`;
 const ruta = k => k === 'dia-' ? k + hoy() : k === 'cal' ? rutaCal() : k;
-function lado() {
+function lado() { if (!db) return;
   const n = enBandeja().length, aq = donde(), h = DEST.map(x => x ? `<button data-go="${ruta(x[0])}" ${x[0] === aq ? 'aria-current="page"' : ''}>${ico(x[2])}${x[1]}${x[2] === 'in' && n ? ` ${n}` : ''}</button>` : `<button class="add" data-a="cap" aria-label="Capturar">${ico('add')}</button>`).join('');
   if ($('nav')._h !== h) cambia($('nav'), h);
   if (ancho.matches) {
@@ -34,7 +34,7 @@ function lado() {
   }
 }
 const titulo_ = () => { document.title = (V.querySelector('h1')?.textContent || V.querySelector('.ti')?.value || 'Nota') + ' · Todo'; };
-function ir() {
+function ir() { if (!db) return;
   renombra(); eds.forEach(e => e.flush()); eds.clear(); act = null; if (rec) { rec.stop(); rec = null; }
   if (location.hash === '#cal') history.replaceState(null, '', '#' + rutaCal());
   const h = location.hash.slice(1); let r = parteR(h);
