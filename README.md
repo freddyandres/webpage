@@ -96,3 +96,5 @@ Cada uno es independiente: tiene su propio proyecto en Vercel, no comparte códi
 | `revelacion/` | Revelación | `mirevelacion8nov` |
 
 Un proyecto nuevo va en su propia carpeta. Agrégala también a la regla *Ignored Build Step* de `unidos-por-una-patita`, que usa la raíz y debe ignorar las demás carpetas.
+
+La rama de trabajo `claude/inspiring-maxwell-p6d49x` no genera vistas previas: está apagada en `git.deploymentEnabled` del `vercel.json` de cada sitio, para no gastar el límite diario de Vercel. `main` publica como siempre.

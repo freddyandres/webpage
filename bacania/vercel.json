@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": { "deploymentEnabled": { "claude/inspiring-maxwell-p6d49x": false } },
   "framework": null,
   "buildCommand": "",
   "installCommand": "",
