@@ -12,7 +12,7 @@ function leer(txt, op = {}) {
   const dw = (w, de = T) => { const n = (DIA.indexOf(w) - day(de).getDay() + 7) % 7; return add(de, n || 7); };
   tk(/ !([a-e])(?= )/, m => { o.p = m[1].toUpperCase(); }) || tk(/,? prioridad ([a-e])(?=[ ,.])/, m => { o.p = m[1].toUpperCase(); });
   const en = m => { o.en = { baja: 'b', poca: 'b', media: 'm', alta: 'a', mucha: 'a' }[m[1]]; };
-  tk(/,? (?:con |de )?(poca|media|mucha) energia(?=[ ,.])/, en) || tk(/,? (?:con |de )?energia (baja|media|alta)(?=[ ,.])/, en);
+  tk(/,? (?:con |de )?(poca|media|mucha) energia(?=[ ,.])/, en) || tk(/,? (?:con |de )?energia (baja|media|alta)(?=[ ,.])/, en) || tk(/(?:,| con) (baja|alta) energia(?=[ ,.])/, en);
   while (tk(/ @([\p{L}\d_-]+)(?=[ ,.])/u, (m, r) => { o.tags.push(tagOf(r.trim())); }));
   for (const p of all(p => p.k === 'p').sort((a, b) => b.name.length - a.name.length)) { const n = norm(p.name), x = nn(), i = [` #${n} `, ` proyecto ${n} `, ` proyecto ${n},`].find(k => x.includes(k)); if (i) { const j = x.indexOf(i); s = s.slice(0, j) + ' ' + s.slice(j + i.length - 1); o.proj = p.id; break; } }
   if (!o.proj) tk(/ #([\p{L}\d_-]+)(?=[ ,.])/u, (m, r) => { o.np = r.trim().slice(1); });
