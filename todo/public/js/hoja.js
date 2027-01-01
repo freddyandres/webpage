@@ -10,7 +10,7 @@ function cambia(e, h) {
 function pintar() { if (!db) return;
   if (arr?.on || des?.on) return; if (R[0] === 'nota' && M.get(R[1]) && !M.get(R[1]).del && !!M.get(R[1]).st !== esT) return ir();
   for (const e of V.querySelectorAll('[data-p]')) { const h = partes[e.dataset.p]?.() ?? ''; if (e._h !== h) { cambia(e, h); if (e.dataset.p === 'fr' && h) ponVerso(); } }
-  eds.forEach(e => e.root.isConnected ? e.sync() : eds.delete(e)); lado(); if ($('sheet').open) hojaPartes(); if (FO.open && $('fn')) pintaFoco(); if (VI.open) pintaVisor();
+  eds.forEach(e => e.root.isConnected ? e.sync() : (e.flush(), eds.delete(e))); lado(); if ($('sheet').open) hojaPartes(); if (FO.open && $('fn')) pintaFoco(); if (VI.open) pintaVisor();
 }
 async function ponVerso() {
   const e = $('vs'); if (!e) return; if (S.vt && S.mode === 't') return e.remove();

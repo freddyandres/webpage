@@ -69,7 +69,8 @@ function Editor(root, id, mk, ph) {
   }
   const guarda = () => { dirty = 1; clearTimeout(tm); tm = setTimeout(flush, 350); };
   function flush(fin) {
-    clearTimeout(tm); if (!dirty && !(fin && bl.some(b => b.raw))) return; dirty = 0;
+    // Un editor ya cerrado guardó al cerrarse: si escribiera después, pisaría cambios más nuevos
+    clearTimeout(tm); if (!eds.has(api)) return; if (!dirty && !(fin && bl.some(b => b.raw))) return; dirty = 0;
     for (const b of bl) if (b.t !== 'hr' && D.has(b.i)) { b.x = txt(b); if (b.t === 'todo') tareaDe(b, fin && (fin === true || fin === b.i)); }
     if (!M.has(id) && !bl.some(b => b.x.trim() || b.ref)) return;
     const o = M.get(id) || mk(), l = bl.map(({ raw, ...b }) => ({ ...b }));
