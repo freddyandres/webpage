@@ -73,7 +73,7 @@ function recibir(r, env) {
 function refrescar(l) {
   eds.forEach(e => l.has(e.id) && e.recarga());
   for (const t of document.querySelectorAll('[data-ti],[data-pn]')) { const o = M.get(t.dataset.ti || t.dataset.pn), v = o && (o.name ?? o.title ?? ''); if (l.has(o?.id) && t !== document.activeElement && t.value !== v) t.value = v; }
-  if (l.has(R[1]) && M.get(R[1])?.del) go(R[0] === 'nota' ? 'notas' : 'explorar'); luego();
+  if (l.has(R[1]) && M.get(R[1])?.del) go({ nota: 'notas', proyecto: 'proyectos' }[R[0]] || 'explorar'); luego();
 }
 setInterval(() => { if (!document.hidden) nube(); }, 25e3);
 addEventListener('online', nube); addEventListener('focus', () => { if (Date.now() - (C.t || 0) > 5e3) nube(); }); document.addEventListener('visibilitychange', () => { if (document.hidden ? sucias().length : 1) nube(); });

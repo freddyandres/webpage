@@ -45,7 +45,7 @@ function pAhora() {
   const lib = enf ? '' : tengo ? `Tienes ${dura(tengo)}` : sg ? (r.hueco < 60 ? `Te quedan ${dura(r.hueco)}, hasta ${aLas(sg.time)}` : `Libre hasta ${aLas(sg.time)}`) : '';
   let c;
   if (enf) c = `<h2>${esc(f.title)}</h2><p class="po">${S.foco.pau ? 'En pausa' : 'En curso'}</p><div class="row"><button class="sol" data-a="fvol">Volver al foco</button></div>`;
-  else if (e) c = `<h2><button data-a="abrir" data-id="${e.id}">${esc(e.title)}</button></h2><p class="po">${[r.w, e.min && dura(e.min), M.get(e.parent) && 'en ' + esc(M.get(e.parent).title)].filter(Boolean).join(', ')}</p><div class="row"><button class="sol" data-a="foco" data-id="${e.id}">Empezar</button><button class="li" data-a="ok" data-id="${e.id}">Completar</button>${r.n > 1 ? `<button class="lt" data-a="otrat" data-id="${e.id}">Otra</button>` : ''}</div>`;
+  else if (e) c = `<h2><button data-a="abrir" data-id="${e.id}">${esc(e.title)}</button></h2><p class="po">${[r.w, e.min && dura(e.min), M.get(e.parent) && 'en ' + esc(M.get(e.parent).title), M.get(e.proj)?.name && !M.get(e.proj).del && esc(M.get(e.proj).name)].filter(Boolean).join(', ')}</p><div class="row"><button class="sol" data-a="foco" data-id="${e.id}">Empezar</button><button class="li" data-a="ok" data-id="${e.id}">Completar</button>${r.n > 1 ? `<button class="lt" data-a="otrat" data-id="${e.id}">Otra</button>` : ''}</div>`;
   else {
     const h = habs().find(h => !h.log?.[T]);
     if (tengo) c = `<h2>Nada de ${dura(tengo)}</h2><p class="po">Las tareas sin duración cuentan como media hora.</p>`;
