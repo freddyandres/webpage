@@ -69,7 +69,7 @@ function eligeImp() {
 }
 function menuHoy() {
   const T = hoy(), l = tareas(e => e.due && e.due <= T && e.st !== 'some'), v = l.filter(e => e.due < T).length;
-  opciones('Opciones de Hoy', [l.length > 0 && [impHoy() ? 'Cambiar la más importante' : 'Elegir la más importante', eligeImp], (v || l.some(e => !e.time)) && ['Acomodar mi día', acomodar], conSec('ah') && ['Tengo poco tiempo', minutos], conSec('ah') && ['¿Cuánta energía tengo?', energia], v && [v === 1 ? 'Reprogramar la vencida' : 'Reprogramar vencidas', () => A.reprog()], ['Cerrar el día', cerrarDia], ['Elegir qué secciones ver', secciones]]);
+  opciones('Opciones de Hoy', [l.length > 0 && [impHoy() ? 'Cambiar la más importante' : 'Elegir la más importante', eligeImp], (v || l.some(e => !e.time)) && ['Acomodar mi día', acomodar], conSec('ah') && ['Tengo poco tiempo', minutos], conSec('ah') && ['¿Cuánta energía tengo?', energia], v && [v === 1 ? 'Reprogramar la vencida' : 'Reprogramar vencidas', () => A.reprog()], ['Ver mis planes', () => go('planes')], ['Cerrar el día', cerrarDia], ['Elegir qué secciones ver', secciones]]);
 }
 
 /* ---------- foco ---------- */

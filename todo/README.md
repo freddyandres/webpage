@@ -3,6 +3,8 @@
 Tareas, notas, hábitos y calendario en una sola app que responde una pregunta: ¿qué hago ahora?
 Publicada en https://todo.bacania.com. Es HTML, CSS y JavaScript sin dependencias.
 
+La guía de uso está en [docs/guia.md](docs/guia.md).
+
 ## Qué hace
 
 - **Hoy:** arriba propone una sola tarea según la hora, tu próximo compromiso y la prioridad; desde ahí empiezas un bloque de foco. Debajo va el resto del día en una lista de un renglón por tarea, sin repetir la de arriba, y luego los hábitos, la nota de hoy, un versículo y una frase. Lo ocasional (acomodar, cerrar el día, «Tengo poco tiempo» y elegir secciones) está en el menú de los tres puntos.
@@ -26,6 +28,7 @@ Publicada en https://todo.bacania.com. Es HTML, CSS y JavaScript sin dependencia
 - **Mover líneas:** en computador, arrastra los puntos que salen a la izquierda o usa Alt con las flechas. En el celular, «Ordenar» en la barra. Tocar los puntos permite duplicar o borrar.
 - **Secciones plegables:** todo título pliega lo que tiene debajo, hasta otro igual o mayor, o hasta un separador. Plegar no cambia la nota, y la nota compartida sale completa.
 - **Notas dentro de notas:** «Nota dentro» en la barra, o «Poner dentro de otra nota» en Más. Al borrar una se van también las que contiene, y vuelven con ella. Compartir una nota no comparte las de adentro.
+- **Planes:** objetivos del año, metas de semestre y prioridades del mes, con cierres de mes, trimestre y año. Ver `docs/planes.md`.
 - **Sin conexión:** la app completa queda guardada en el dispositivo.
 
 Sin red no funcionan el ingreso con Google, la sincronización, las notas compartidas ni los pasajes de la Biblia que no hayas abierto antes. Las noticias muestran las últimas que llegaron.
@@ -47,6 +50,7 @@ Las imágenes se reducen a 2,5 megapíxeles, pierden la ubicación y los demás 
 | `public/js/repetir.js` | Tareas que se repiten: la regla, cómo se dice, cómo se entiende y cómo se elige |
 | `public/js/ahora.js` | Elección de la tarea, foco, avisos, acomodar y cerrar el día |
 | `public/js/calendario.js` | Vistas del calendario, arrastre y archivo `.ics` |
+| `public/js/planes.js` | Metas por año, semestre y mes, y sus cierres |
 | `public/js/pantallas.js`, `hoja.js`, `cuadros.js` | Las demás pantallas, la hoja de tarea y los cuadros |
 | `public/js/imagenes.js` | Imágenes: almacén propio, miniaturas y visor |
 | `public/js/nube.js` | Cuenta y sincronización |

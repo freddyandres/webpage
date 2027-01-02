@@ -99,10 +99,10 @@ const hhmm = v => /^([01]\d|2[0-3]):[0-5]\d$/.test(v), AJ_OK = {
   sinsec: v => Array.isArray(v) && v.every(x => /^\w{2}$/.test(x)), poc: v => Array.isArray(v) && v.length === 4 && v.every(x => Number.isInteger(x) && x > 0 && x < 241), cal: v => CAL.includes(v)
 };
 const ajustesDe = o => Object.fromEntries(Object.entries(Object(o)).filter(([k, v]) => Object.hasOwn(AJ_OK, k) && AJ_OK[k](v)));
-const KS = ['e', 'p', 'h', 'g', 'f', 'o'], deCopia = j => j.datos.filter(o => o && typeof o.id === 'string' && /^[\w-]+$/.test(o.id) && KS.includes(o.k));
+const KS = ['e', 'p', 'h', 'g', 'f'], deCopia = j => j.datos.filter(o => o && typeof o.id === 'string' && /^[\w-]+$/.test(o.id) && KS.includes(o.k));
 // «12 tareas, 3 notas y 1 proyecto»
 function cuentaC(l, im) {
-  const v = l.filter(o => !o.del), n = f => v.filter(f).length, t = [[n(o => o.k === 'e' && o.st), 'tarea', 'tareas'], [n(o => o.k === 'e' && !o.st), 'nota', 'notas'], [n(o => o.k === 'p' && !o.l), 'proyecto', 'proyectos'], [n(o => o.k === 'p' && o.l), 'lista', 'listas'], [n(o => o.k === 'h'), 'hábito', 'hábitos'], [n(o => o.k === 'o'), 'objetivo', 'objetivos'], [n(o => o.k === 'f' && o.tp), 'plantilla', 'plantillas'], [im, 'imagen', 'imágenes'], [l.length - v.length, 'elemento en la papelera', 'elementos en la papelera']].filter(x => x[0]).map(x => `${x[0]} ${x[0] === 1 ? x[1] : x[2]}`);
+  const v = l.filter(o => !o.del), n = f => v.filter(f).length, t = [[n(o => o.k === 'e' && o.st), 'tarea', 'tareas'], [n(o => o.k === 'e' && !o.st), 'nota', 'notas'], [n(o => o.k === 'p' && !o.l), 'proyecto', 'proyectos'], [n(o => o.k === 'p' && o.l), 'lista', 'listas'], [n(o => o.k === 'h'), 'hábito', 'hábitos'], [n(o => o.ob), 'objetivo', 'objetivos'], [n(o => o.k === 'f' && o.tp), 'plantilla', 'plantillas'], [im, 'imagen', 'imágenes'], [l.length - v.length, 'elemento en la papelera', 'elementos en la papelera']].filter(x => x[0]).map(x => `${x[0]} ${x[0] === 1 ? x[1] : x[2]}`);
   return t.length > 1 ? t.slice(0, -1).join(', ') + ' y ' + t.at(-1) : t[0] || 'nada todavía';
 }
 async function expJ() {
@@ -126,7 +126,7 @@ async function traeCopia(j, { bo, aj }) {
   let n = 0; if (Array.isArray(j.imgs)) await traeImgs(j.imgs);
   for (const o of deCopia(j)) {
     const a = M.get(o.id), re = bo && a?.del && !o.del; if (a && !re && (o.up || 0) <= (a.up || 0)) continue;
-    put({ ...o, ...(re ? { del: 0 } : {}), ...(o.k === 'e' ? { title: String(o.title ?? '') } : o.k === 'f' ? {} : { name: String(o.name ?? '') }), tags: Array.isArray(o.tags) ? o.tags.map(String) : [], ...(o.imgs ? { imgs: deImgs(o), imd: Object.fromEntries(Object.entries(Object(o.imd)).filter(x => esImg(x[0])).map(x => [x[0], String(x[1])])) } : {}) }, 1); n++;
+    put({ ...o, ...(re ? { del: 0 } : {}), ...(o.k === 'e' ? { title: String(o.title ?? '') } : o.k === 'f' && !o.ob ? {} : { name: String(o.name ?? '') }), tags: Array.isArray(o.tags) ? o.tags.map(String) : [], ...(o.imgs ? { imgs: deImgs(o), imd: Object.fromEntries(Object.entries(Object(o.imd)).filter(x => esImg(x[0])).map(x => [x[0], String(x[1])])) } : {}) }, 1); n++;
   }
   if (Array.isArray(j.ver)) await traeVer(j.ver).catch(() => {}); if (aj) { Object.assign(S, ajustesDe(j.ajustes)); guS(); } return n;
 }
@@ -146,12 +146,13 @@ function compartir(id) { eds.forEach(e => e.flush()); if (!M.has(id)) return toa
 async function comoTexto(id, con) { const e = M.get(id), t = texto(e), files = con ? await archivos(id) : []; if (navigator.share) try { return await navigator.share({ title: e.title || 'Nota', text: t, ...(files.length ? { files } : {}) }); } catch (x) { if (x.name === 'AbortError') return; } try { await navigator.clipboard.writeText(t); toast('Copiada. Pégala donde quieras.'); } catch { bajar('nota.md', t, 'text/markdown'); } }
 
 /* ---------- buscar, ir y crear ---------- */
-const IRA = [['Hoy', 'dia-'], ['Bandeja', 'bandeja'], ['Calendario', 'cal'], ['Proyectos', 'proyectos'], ['Notas', 'notas'], ['Plantillas', 'plantillas'], ['Hábitos', 'habitos'], ['Pomodoro', 'pomodoro'], ['Se repiten', 'repiten'], ['Importantes', 'lista-imp'], ['Siguientes acciones', 'lista-next'], ['En espera', 'lista-wait'], ['Algún día', 'lista-some'], ['Hechas', 'lista-done'], ['Actualidad', 'actualidad'], ['Papelera', 'papelera'], ['Cuenta y ajustes', 'datos']];
+const IRA = [['Hoy', 'dia-'], ['Bandeja', 'bandeja'], ['Calendario', 'cal'], ['Planes', 'planes'], ['Proyectos', 'proyectos'], ['Notas', 'notas'], ['Plantillas', 'plantillas'], ['Hábitos', 'habitos'], ['Pomodoro', 'pomodoro'], ['Se repiten', 'repiten'], ['Importantes', 'lista-imp'], ['Siguientes acciones', 'lista-next'], ['En espera', 'lista-wait'], ['Algún día', 'lista-some'], ['Hechas', 'lista-done'], ['Actualidad', 'actualidad'], ['Papelera', 'papelera'], ['Cuenta y ajustes', 'datos']];
 function buscador() { caja('<h2 class="oc">Buscar</h2><input id="pq" type="text" autofocus role="combobox" aria-expanded="true" aria-controls="pl" aria-autocomplete="list" aria-label="Buscar tareas, notas y listas, o crear una tarea" placeholder="Buscar, ir a una lista o crear una tarea" autocomplete="off" enterkeyhint="go"><div class="res" id="pl" role="listbox" aria-label="Resultados"></div>', { n: 0 }); pBusca(); }
 function pBusca() {
   const t = $('pq').value.trim(), q = norm(t), si = s => norm(s).includes(q), l = [], op = (n, d, f) => l.push([n, d, f]);
   for (const [n, h] of IRA) if (si(n)) op(n, 'Ir', () => go(ruta(h)));
   if (q) {
+    for (const o of objs(o => si(o.name)).slice(0, 4)) op(o.name, cap(perN(o.per)), () => go('objetivo-' + o.id));
     for (const p of all(p => p.k === 'p' && si(p.name)).slice(0, 6)) op(p.name, p.l ? 'Lista' : 'Proyecto', () => go('proyecto-' + p.id));
     for (const e of all(e => tarea(e) && e.st !== 'drop' && si(e.title + ' ' + (e.tags || []).join(' ') + ' ' + imTx(e) + ' ' + notaTx(e))).sort((a, b) => (a.st === 'done') - (b.st === 'done') || orden(a, b)).slice(0, 14)) op(e.title, e.st === 'done' ? 'Hecha' : e.due ? cerca(e.due) : ES[e.st], () => { hallar = t; hoja(e.id); });
     for (const e of all(e => e.k === 'e' && !e.st && si((e.title || '') + ' ' + notaTx(e) + ' ' + imTx(e))).slice(0, 8)) op(notaNm(e), 'Nota', () => { hallar = t; go(e.day ? 'dia-' + e.day : 'nota-' + e.id); });
