@@ -32,6 +32,8 @@ Sin red no funcionan el ingreso con Google, la sincronización, las notas compar
 
 Las imágenes se reducen a 2,5 megapíxeles, pierden la ubicación y los demás datos de la cámara, y quedan solo en el dispositivo: todavía no se sincronizan. La copia `.json` sí las incluye.
 
+**Exportar e importar:** en Cuenta y ajustes, «Tus datos». La copia `.json` lleva tareas, notas, proyectos, hábitos, plantillas, papelera, imágenes, versiones y los ajustes de `AJ_OK`; nunca la cuenta ni los borradores. Al importar se ve qué trae, se suma a lo que hay y, si un elemento existe en los dos lados, gana el más reciente.
+
 ## Archivos
 
 | Archivo | Contenido |
