@@ -8,8 +8,9 @@ La guía de uso está en [docs/guia.md](docs/guia.md).
 ## Qué hace
 
 - **Hoy:** arriba propone una sola tarea según la hora, tu próximo compromiso y la prioridad; desde ahí empiezas un bloque de foco. Debajo va el resto del día en una lista de un renglón por tarea, sin repetir la de arriba, y luego los hábitos, la nota de hoy, un versículo y una frase. Lo ocasional (acomodar, cerrar el día, «Tengo poco tiempo» y elegir secciones) está en el menú de los tres puntos.
+- **Prioridades principales:** hasta tres por día, en Hoy. Van primero en la sugerencia y al acomodar el día.
 - **Calendario:** día por horas, semana, mes y trimestre. Las tareas se arrastran a su hora y se estiran para cambiar su duración.
-- **Acomodar mi día:** les pone hora a las tareas de hoy en los espacios libres.
+- **Acomodar mi día (timebox):** eliges qué tareas entran, cuánto dura cada una y cuánto descanso dejas; la app les pone hora en los espacios libres. Al terminar compara lo planeado con lo que marcó el reloj.
 - **Cerrar el día:** pasa lo pendiente a mañana y eliges con qué empezar.
 - **Imágenes:** las tareas y las notas llevan fotos de la cámara, la galería, pegadas o arrastradas. También se captura solo con una foto. Cada una se puede describir y la descripción sale en la búsqueda.
 - **Fechas:** al capturar se elige el día en un calendario. En las listas, deslizar a la izquierda (o el botón del calendario, o la tecla T) cambia la fecha sin abrir la tarea. «Reprogramar» mueve todas las vencidas a la vez.
@@ -50,7 +51,8 @@ Las imágenes se reducen a 2,5 megapíxeles, pierden la ubicación y los demás 
 | `public/js/plantillas.js` | Plantillas incluidas y propias |
 | `public/js/leer.js` | Entiende frases como «el lunes a las 3 pm 45 min #Proyecto !a» |
 | `public/js/repetir.js` | Tareas que se repiten: la regla, cómo se dice, cómo se entiende y cómo se elige |
-| `public/js/ahora.js` | Elección de la tarea, foco, avisos, acomodar y cerrar el día |
+| `public/js/ahora.js` | Elección de la tarea, foco, avisos y cerrar el día |
+| `public/js/timebox.js` | Acomodar el día en bloques y comparar lo planeado con lo real |
 | `public/js/calendario.js` | Vistas del calendario, arrastre y archivo `.ics` |
 | `public/js/planes.js` | Metas por año, semestre y mes, y sus cierres |
 | `public/js/pantallas.js`, `hoja.js`, `cuadros.js` | Las demás pantallas, la hoja de tarea y los cuadros |

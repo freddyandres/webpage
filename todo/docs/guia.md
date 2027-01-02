@@ -18,7 +18,8 @@ Si no pones fecha ni proyecto, queda en la **Bandeja**. Con «Aclarar» decides 
 Responde una sola pregunta: qué hago ahora.
 
 - **Ahora:** una tarea elegida según la hora, tu próximo compromiso y la prioridad.
-- **Tareas:** todo lo del día en una lista.
+- **Prioridades principales:** hasta tres cosas que harían bueno el día. Escríbelas ahí mismo o toca «Elegir» para sacarlas de tus tareas. La primera queda como la más importante. «Ahora» y «Acomodar mi día» las ponen adelante, y al día siguiente se empieza de nuevo.
+- **Tareas:** el resto del día en una lista.
 - **Hábitos, Nota de hoy y Motivación.**
 
 En los tres puntos eliges la tarea más importante, dices cuánto tiempo o energía tienes, acomodas el día y ocultas secciones.
@@ -33,12 +34,15 @@ Día, semana, mes y trimestre. En día y semana arrastras una tarea para ponerle
 
 ## Dar un tiempo fijo a cada tarea (timebox)
 
-1. Ponle duración a cada tarea: «Informe 45 min».
-2. En Hoy, tres puntos, «Acomodar mi día». Cada una queda en un espacio libre, con la más importante primero.
-3. Ajusta arrastrando en el calendario.
-4. Al llegar la hora, toca «Empezar». El reloj cuenta el tiempo que le diste, y puedes sumar 5 minutos.
+1. En Hoy, tres puntos, «Acomodar mi día». También está en el calendario de hoy.
+2. Quita la marca de lo que no entra hoy y ajusta cuánto dura cada tarea. Las horas se recalculan al instante, con la más importante primero.
+3. Elige el descanso entre tareas: ninguno, 5, 10 o 15 minutos. Queda guardado para la próxima vez.
+4. Toca «Poner las horas». Después puedes ajustar arrastrando en el calendario.
+5. Al llegar la hora, toca «Empezar». El reloj cuenta el tiempo que le diste, y puedes sumar 5 minutos.
 
-Lo que no cabe se queda sin hora, para que decidas si lo pasas o lo acortas.
+Lo que no cabe se marca en rojo y se queda sin hora, para que lo acortes o lo pases a otro día.
+
+**Planeado y real.** Si una tarea tiene duración y usaste el reloj o el Pomodoro, al completarla queda guardado cuánto planeaste y cuánto tomó. Lo ves al terminar el foco y en «Cerrar el día». Con cinco tareas medidas, «Acomodar mi día» te dice si sueles tardar más de lo que planeas. Las tareas hechas sin reloj no cuentan.
 
 ## Proyectos y listas
 

@@ -95,7 +95,7 @@ const texto = e => { const { b } = aMd(e), h = hijos(e.id).map(x => aMd(x).t(x))
 function bajar(n, t, tp) { const a = document.createElement('a'); a.href = URL.createObjectURL(t instanceof Blob ? t : new Blob([t], { type: tp })); a.download = n; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3e4); }
 // Ajustes que viajan en la copia, con lo que se acepta en cada uno. Lo de la cuenta y lo del momento (foco, borradores) no sale
 const hhmm = v => /^([01]\d|2[0-3]):[0-5]\d$/.test(v), AJ_OK = {
-  mode: v => ['', 't', 'p'].includes(v), ini: hhmm, fin: hhmm, avi: v => ['', '0', '5', '10', '15'].includes(String(v)), vt: v => typeof v === 'boolean',
+  des: v => [0, 5, 10, 15].includes(v), mode: v => ['', 't', 'p'].includes(v), ini: hhmm, fin: hhmm, avi: v => ['', '0', '5', '10', '15'].includes(String(v)), vt: v => typeof v === 'boolean',
   sinsec: v => Array.isArray(v) && v.every(x => /^\w{2}$/.test(x)), poc: v => Array.isArray(v) && v.length === 4 && v.every(x => Number.isInteger(x) && x > 0 && x < 241), cal: v => CAL.includes(v)
 };
 const ajustesDe = o => Object.fromEntries(Object.entries(Object(o)).filter(([k, v]) => Object.hasOwn(AJ_OK, k) && AJ_OK[k](v)));

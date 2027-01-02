@@ -175,7 +175,7 @@ function ponRep(id, r) {
 // Pasa a la fecha d y deja todo listo para esa vez. hecha: queda en el registro
 function avanza(id, d, hecha) {
   const e = M.get(id), n = e.due ? diff(d, e.due) : 0, bl = e.blocks, rep = { ...e.rep, de: d }; if (hecha && rep.veces) rep.veces--;
-  P(id, { due: d, frog: '', rep, ...(hecha ? { hist: [...(e.hist || []), [e.due, Date.now()]].slice(-400) } : {}), ...(bl ? { blocks: bl.map(b => b.t === 'chk' && b.on ? { ...b, on: false } : b) } : {}) }); eds.forEach(x => x.id === id && x.recarga());
+  P(id, { due: d, frog: '', top: '', rep, ...(hecha ? { hist: [...(e.hist || []), [e.due, Date.now()]].slice(-400) } : {}), ...(bl ? { blocks: bl.map(b => b.t === 'chk' && b.on ? { ...b, on: false } : b) } : {}) }); eds.forEach(x => x.id === id && x.recarga());
   for (const h of hijos(id)) P(h.id, { st: 'next', doneAt: 0, due: h.due && add(h.due, n) });
 }
 function saltar(id) { const e = M.get(id), d = e?.rep && vuelve(e); if (!d) return; eds.forEach(x => x.id === id && x.flush()); if ($('box').open) cerrar(); paso(`Esta vez no. Vuelve ${elDia(d)}`, () => avanza(id, d)); }

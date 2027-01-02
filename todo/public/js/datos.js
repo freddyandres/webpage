@@ -73,8 +73,8 @@ function completar(id) {
   const e = M.get(id);
   if (e.st === 'done') { P(id, { st: 'next', doneAt: 0 }); return; }
   eds.forEach(x => x.id === id && x.flush());
-  const v = e.rep ? vuelve(e) : '';
-  paso(!e.rep ? 'Completada' : v ? `Completada. Vuelve ${elDia(v)}` : 'Completada. Era la última vez', () => v ? avanza(id, v, 1) : P(id, { st: 'done', doneAt: Date.now() }));
+  cortaReloj(id); const v = e.rep ? vuelve(M.get(id)) : '', md = mide(M.get(id));
+  paso(!e.rep ? 'Completada' : v ? `Completada. Vuelve ${elDia(v)}` : 'Completada. Era la última vez', () => { P(id, md); v ? avanza(id, v, 1) : P(id, { st: 'done', doneAt: Date.now() }); });
   const p = e.parent && M.get(e.parent);
   if (p && abierta(p) && hijos(p.id).every(h => h.st === 'done')) preguntar(`¿Terminó también «${p.title}»?`, [['Sí, completarla', () => completar(p.id)], ['Todavía no', () => {}]]);
 }

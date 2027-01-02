@@ -22,9 +22,10 @@ function elegir() {
     if (e.foc) { s += 8; w = 'Ya la empezaste'; }
     s += { A: 40, B: 22, C: 6 }[p] || 0; if (p === 'A') w = due && due < T ? w : 'Es obligatoria';
     if (e.frog === T || pa?.frog === T) { s += 70; w = 'Es la más importante de hoy'; }
+    else if (e.top === T || pa?.top === T) { s += 50; w = 'Es prioridad de hoy'; }
     if (t >= 0) { if (m < t + dur(e)) { s += 200; w = (t > m ? 'Es a las ' : 'Empezó a las ') + hora(e.time); } else w = 'Era a las ' + hora(e.time); }
     // Lo que pide justo la energía que hay va primero; lo que no la dice queda después
-    if (animo && en === animo) { s += 60; if (e.frog !== T && p !== 'A' && !(due && due < T)) w = 'Va con tu energía de ahora'; }
+    if (animo && en === animo) { s += 60; if (e.frog !== T && e.top !== T && p !== 'A' && !(due && due < T)) w = 'Va con tu energía de ahora'; }
     if (ar(e) === zona) s += 10;
     if (hueco && dur(e) > hueco && t < 0) s -= 60;
     l.push({ e, w, s });
@@ -64,9 +65,27 @@ const minutos = () => opciones('¿Cuánto tiempo tienes?', [5, 15, 30, 60].map(n
 // La más importante del día: una sola. «Ahora» la propone primero y queda señalada en la lista
 const impHoy = () => all(e => tarea(e) && vis(e) && e.frog === hoy())[0], paraImp = () => tareas(e => activa(e) && e.due && e.due <= hoy()).sort(ORD);
 function eligeImp() {
-  const T = hoy(), y = impHoy(), l = paraImp(); if (!l.length) return toast('Primero agrega una tarea para hoy'); const quita = () => all(x => x.frog === T && vis(x)).forEach(x => P(x.id, { frog: '' }));
-  opciones('¿Cuál es la más importante hoy?', [...l.slice(0, 15).map(e => [(e === y ? '✓ ' : '') + e.title, () => paso('Es la más importante de hoy', () => { quita(); P(e.id, { frog: T, due: T, st: e.st === 'in' ? 'next' : e.st }); salta.clear(); })]), y && ['Quitar la marca', () => paso('Marca quitada', quita)]]);
+  const T = hoy(), y = impHoy(), l = paraImp(); if (!l.length) return toast('Primero agrega una tarea para hoy'); const quita = cede => all(x => x.frog === T && vis(x)).forEach(x => P(x.id, { frog: '', ...(cede ? { top: '' } : {}) })), llenas = prios().length >= PMAX;
+  opciones('¿Cuál es la más importante hoy?', [...l.slice(0, 15).map(e => [(e === y ? '✓ ' : '') + e.title, () => paso('Es la más importante de hoy', () => { quita(llenas && e !== y && !esPrio(e)); P(e.id, { frog: T, top: T, due: T, st: e.st === 'in' ? 'next' : e.st }); salta.clear(); })]), y && ['Quitar la marca', () => paso('Marca quitada', () => quita())]]);
 }
+// Prioridades principales: hasta tres por día. e.top es el día; la más importante (frog) es la primera de ellas
+const PMAX = 3, esPrio = e => e.top === hoy() || e.frog === hoy(), rango = e => e.frog === hoy() ? 2 : e.top === hoy() ? 1 : 0;
+const prios = () => all(e => tarea(e) && vis(e) && esPrio(e) && (e.st === 'done' ? iso(new Date(e.doneAt || 0)) === hoy() : activa(e) && e.due && e.due <= hoy())).sort((a, b) => rango(b) - rango(a) || ORD(a, b));
+function pPrio() {
+  const l = prios(), T = hoy(), f = $('ppf'), h = l.filter(e => e.st === 'done').length; if (f) { f.hidden = l.length >= PMAX; f.dataset.x = JSON.stringify({ due: T, top: T, ...(impHoy() ? {} : { frog: T }) }); }
+  return cb('Prioridades principales', `<button class="soft" data-a="eprio">${l.length ? 'Cambiar' : 'Elegir'}</button>`) + (l.length ? lista(l, T, 1) + (h === l.length ? '<p class="soft pp-n">Cumpliste tus prioridades de hoy.</p>' : '') : '<p class="soft pp-n">Hasta tres cosas que harían bueno este día.</p>');
+}
+function eligePrio() {
+  const T = hoy(), y = prios(), l = [...y, ...tareas(e => activa(e) && !esPrio(e) && (!e.due || e.due <= T)).sort((a, b) => !!b.due - !!a.due || ORD(a, b))].slice(0, 40); if (!l.length) return $('ppf')?.elements.t.focus();
+  caja(`<h2>Prioridades principales</h2><p class="soft">Elige hasta tres. Pasan a ser de hoy.</p><div class="tbl">${l.map(e => `<div class="tb"><label><input type="checkbox" data-pp="${e.id}"${y.includes(e) ? ' checked' : ''}><span><b>${esc(e.title)}</b><small>${e.due ? (e.due < T ? 'Vencida' : 'Hoy') : 'Sin fecha'}</small></span></label></div>`).join('')}</div><div class="row"><button class="pri" data-a="bop" data-i="0">Guardar</button><button class="soft" data-a="bx">Cancelar</button></div>`, {
+    sel: y.map(e => e.id), tope() { $('box').querySelectorAll('[data-pp]').forEach(i => { i.disabled = !i.checked && boxFn.sel.length >= PMAX; }); },
+    op() {
+      const s = boxFn.sel.filter(i => M.get(i) && !M.get(i).del); cerrar(); if (s.join() === y.map(e => e.id).join()) return;
+      paso('Prioridades guardadas', () => { y.filter(e => !s.includes(e.id)).forEach(e => P(e.id, { top: '', frog: '' })); const una = s.some(i => M.get(i).frog === T) ? '' : s.find(i => M.get(i).st !== 'done'); s.forEach(i => { const e = M.get(i); P(i, { top: T, ...(i === una ? { frog: T } : {}), ...(e.st === 'done' ? {} : { due: T, st: e.st === 'in' ? 'next' : e.st }) }); }); salta.clear(); });
+    }
+  }); boxFn.tope();
+}
+document.addEventListener('change', e => { const i = e.target.dataset.pp, f = boxFn; if (!i || !f?.tope) return; f.sel = e.target.checked ? [...f.sel, i] : f.sel.filter(x => x !== i); f.tope(); });
 function menuHoy() {
   const T = hoy(), l = tareas(e => e.due && e.due <= T && e.st !== 'some'), v = l.filter(e => e.due < T).length;
   opciones('Opciones de Hoy', [l.length > 0 && [impHoy() ? 'Cambiar la más importante' : 'Elegir la más importante', eligeImp], (v || l.some(e => !e.time)) && ['Acomodar mi día', acomodar], conSec('ah') && ['Tengo poco tiempo', minutos], conSec('ah') && ['¿Cuánta energía tengo?', energia], v && [v === 1 ? 'Reprogramar la vencida' : 'Reprogramar vencidas', () => A.reprog()], ['Ver mis planes', () => go('planes')], ['Cerrar el día', cerrarDia], ['Elegir qué secciones ver', secciones]]);
@@ -94,7 +113,7 @@ function pintaFoco(fin) {
   if (!FO.open) return; let c;
   if (fin) {
     const r = elegir();
-    c = `<div class="fo" data-h="${franja()}"><div class="row"><button class="li" data-a="fsal">Volver a hoy</button></div><div class="fo-c"><p>Completaste «${esc(fin.t)}»${fin.n ? ` en ${dura(fin.n)} de foco` : ''}.${focHoy() > fin.n ? ` Hoy llevas ${dura(focHoy())}.` : ''}</p>${r.e ? `<h1>${esc(r.e.title)}</h1><p>Es lo que sigue. ${r.w}${r.e.min ? ', dura ' + dura(r.e.min) : ''}.${fin.n >= 45 ? ' Antes, levántate cinco minutos.' : ''}</p><div class="row" style="margin-top:22px"><button class="sol" data-a="foco" data-id="${r.e.id}">Empezar</button></div>` : '<h1>No queda nada para este momento</h1><p>Descansa. Te lo ganaste.</p>'}</div></div>`;
+    c = `<div class="fo" data-h="${franja()}"><div class="row"><button class="li" data-a="fsal">Volver a hoy</button></div><div class="fo-c"><p>Completaste «${esc(fin.t)}»${fin.n ? ` en ${dura(fin.n)} de foco` : ''}.${fin.r ? ` ${compara(fin.r[1], fin.r[2])}.` : ''}${focHoy() > fin.n ? ` Hoy llevas ${dura(focHoy())}.` : ''}</p>${r.e ? `<h1>${esc(r.e.title)}</h1><p>Es lo que sigue. ${r.w}${r.e.min ? ', dura ' + dura(r.e.min) : ''}.${fin.n >= 45 ? ' Antes, levántate cinco minutos.' : ''}</p><div class="row" style="margin-top:22px"><button class="sol" data-a="foco" data-id="${r.e.id}">Empezar</button></div>` : '<h1>No queda nada para este momento</h1><p>Descansa. Te lo ganaste.</p>'}</div></div>`;
   } else {
     const e = M.get(S.foco?.id); if (!e) return FO.close(); const h = hijos(e.id);
     c = `<div class="fo" data-h="${franja()}"><div class="row" style="justify-content:space-between"><button class="li" data-a="fsal">Minimizar</button><button class="li" data-a="fdej">Dejarla por ahora</button></div><div class="fo-c">${cielo()}<p class="fo-n" id="fn" role="timer"></p><h1>${esc(e.title)}</h1>${tira(e.id, 'v')}${h.length ? lista(h) : ''}<div class="row"><button class="sol" data-a="fok">Completar</button><button class="li" data-a="fpau">${S.foco.pau ? 'Seguir' : 'Pausar'}</button><button class="li" data-a="fmas">5 min más</button><button class="li" data-a="fnota">${notaTx(e) ? 'Ver la nota' : 'Tomar nota'}</button></div></div><form class="fo-i" data-f="foco"><input name="t" aria-label="Anotar algo en la Bandeja sin salir del foco" placeholder="Anota una distracción" autocomplete="off" enterkeyhint="done"><button class="li">Guardar</button><p id="fi" role="status"></p></form></div>`;
@@ -123,25 +142,11 @@ function revisaAvisos() {
   for (const e of all(e => activa(e) && e.due === T && e.time)) { const f = aMin(e.time) - +S.avi, k = e.id + T + e.time; if (m >= f && m - f < 3 && !avisadas.has(k)) { avisadas.add(k); const t = +S.avi && m < aMin(e.time) ? `En ${dura(aMin(e.time) - m)}` : 'Es la hora'; toast(`${t}: ${e.title}`, () => hoja(e.id), 'Abrir'); suena(); avisa(t, e.title); } }
 }
 
-/* ---------- acomodar y cerrar el día ---------- */
-const sinHora = () => tareas(e => activa(e) && e.due && (e.due < hoy() || (e.due === hoy() && !e.time)));
-function acomodar() {
-  const T = hoy(), [a, z] = jor(), t0 = Math.ceil((ahoraM() + 1) / 15) * 15, fin = t0 < z ? z : 1320, hab = new Date().getDay() % 6 > 0;
-  const oc = all(e => activa(e) && e.due === T && e.time).map(e => [aMin(e.time), aMin(e.time) + dur(e)]), l = sinHora().sort((x, y) => (y.frog === T) - (x.frog === T) || ORD(x, y)), van = [];
-  if (!l.length) return toast('No hay tareas de hoy sin hora');
-  for (const e of l) {
-    // Entre semana, lo personal que toma más de un cuarto de hora va después de la jornada
-    const tarde = hab && ar(e) === 'p' && S.mode !== 'p' && dur(e) > 15 && t0 < z, hasta = tarde ? 1320 : fin;
-    for (let s = Math.max(tarde ? z : a, t0); s + dur(e) <= hasta; s += 15) if (oc.every(([x, y]) => s + dur(e) <= x || s >= y)) { oc.push([s, s + dur(e)]); van.push([e.id, aHora(s)]); break; }
-  }
-  const no = l.length - van.length; if (!van.length) return toast('Hoy no queda espacio. Pasa algo a mañana o acorta una tarea.');
-  paso(`${van.length === 1 ? 'Una tarea quedó con hora' : van.length + ' tareas quedaron con hora'}${no ? `. ${no === 1 ? 'Una no cabe' : no + ' no caben'} hoy` : ''}`, () => van.forEach(([id, time]) => P(id, { due: T, time, st: M.get(id).st === 'in' ? 'next' : M.get(id).st })));
-  if (R[0] !== 'horas') go('horas-' + T);
-}
+/* ---------- cerrar el día ---------- */
 const hechasHoy = () => all(e => tarea(e) && vis(e) && e.k === 'e' && ((e.st === 'done' && e.doneAt && iso(new Date(e.doneAt)) === hoy()) || e.hist?.some(h => iso(new Date(h[1])) === hoy()))).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
 function cerrarDia() {
   const T = hoy(), M1 = add(T, 1), q = tareas(e => activa(e) && e.due && e.due <= T), man = () => [...q.filter(e => boxFn.sel.has(e.id)), ...tareas(e => activa(e) && e.due === M1)], h = hechasHoy().length, f = focHoy();
-  caja(`<h2>Cerrar el día</h2><p>${h ? `Hiciste ${h === 1 ? 'una tarea' : h + ' tareas'}${f ? ` y ${dura(f)} de foco` : ''}.` : f ? `Trabajaste ${dura(f)} con foco.` : 'Hoy no completaste tareas. Mañana empieza con una sola.'}</p>${q.length ? `<span class="lbl">Pasan a mañana. Quita las que no.</span><div class="chips">${q.map(e => `<button class="chip" data-a="csel" data-id="${e.id}" aria-pressed="true">${esc(e.title)}</button>`).join('')}</div>` : ''}<div id="cm"></div><div class="row" style="margin-top:20px"><button class="pri" data-a="bop" data-i="0">Cerrar el día</button><button class="soft" data-a="bx">Todavía no</button></div>`, {
+  caja(`<h2>Cerrar el día</h2><p>${h ? `Hiciste ${h === 1 ? 'una tarea' : h + ' tareas'}${f ? ` y ${dura(f)} de foco` : ''}.` : f ? `Trabajaste ${dura(f)} con foco.` : 'Hoy no completaste tareas. Mañana empieza con una sola.'}</p>${resMed()}${q.length ? `<span class="lbl">Pasan a mañana. Quita las que no.</span><div class="chips">${q.map(e => `<button class="chip" data-a="csel" data-id="${e.id}" aria-pressed="true">${esc(e.title)}</button>`).join('')}</div>` : ''}<div id="cm"></div><div class="row" style="margin-top:20px"><button class="pri" data-a="bop" data-i="0">Cerrar el día</button><button class="soft" data-a="bx">Todavía no</button></div>`, {
     sel: new Set(q.map(e => e.id)), pri: '', man() { const l = man().slice(0, 8); if (!l.some(e => e.id === boxFn.pri)) boxFn.pri = (l.find(e => e.frog === M1) || {}).id || ''; $('cm').innerHTML = l.length ? `<span class="lbl">¿Con cuál empiezas mañana?</span><div class="chips">${l.map(e => `<button class="chip" data-a="cpri" data-id="${e.id}" aria-pressed="${e.id === boxFn.pri}">${esc(e.title)}</button>`).join('')}</div>` : ''; },
     op() { const { sel, pri } = boxFn; cerrar(); if (S.foco) sumaFoco(); S.cie = T; guS(); if (sel.size || pri) paso(sel.size ? (sel.size === 1 ? 'Una tarea pasó a mañana' : sel.size + ' tareas pasaron a mañana') : 'Mañana ya tiene su primera tarea', () => { sel.forEach(id => P(id, { due: M1, frog: '', time: M.get(id).due === T ? M.get(id).time || '' : '' })); if (pri) { all(x => x.frog === M1 && x.id !== pri).forEach(x => P(x.id, { frog: '' })); P(pri, { frog: M1 }); } }); else toast('Día cerrado'); }
   }); boxFn.man();
