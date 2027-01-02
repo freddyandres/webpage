@@ -44,6 +44,16 @@ Lo que no cabe se marca en rojo y se queda sin hora, para que lo acortes o lo pa
 
 **Planeado y real.** Si una tarea tiene duración y usaste el reloj o el Pomodoro, al completarla queda guardado cuánto planeaste y cuánto tomó. Lo ves al terminar el foco y en «Cerrar el día». Con cinco tareas medidas, «Acomodar mi día» te dice si sueles tardar más de lo que planeas. Las tareas hechas sin reloj no cuentan.
 
+## Notificaciones
+
+En «Cuenta y ajustes», Avisos, toca «Activar notificaciones». En iPhone primero hay que instalar la app: en Safari, Compartir, «Agregar a inicio», y abrirla desde ese ícono.
+
+- **Tareas con hora:** a la hora, o 5, 10 o 15 minutos antes.
+- **Plan del día:** cuántas tareas hay y con cuál empezar.
+- **Cerrar el día:** qué tareas y hábitos quedan.
+
+Cada uno se apaga o cambia de hora por separado, y «Enviar una de prueba» confirma que llegan. Por ahora solo salen mientras Todo está abierta. Para que el teléfono avise con la app cerrada, abre la tarea y toca «Llevar a mi calendario».
+
 ## Proyectos y listas
 
 Un proyecto termina y muestra avance; una lista, como Mercado, no termina. Se crean en Proyectos o escribiendo `#` al capturar.

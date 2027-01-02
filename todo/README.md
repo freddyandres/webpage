@@ -51,7 +51,8 @@ Las imágenes se reducen a 2,5 megapíxeles, pierden la ubicación y los demás 
 | `public/js/plantillas.js` | Plantillas incluidas y propias |
 | `public/js/leer.js` | Entiende frases como «el lunes a las 3 pm 45 min #Proyecto !a» |
 | `public/js/repetir.js` | Tareas que se repiten: la regla, cómo se dice, cómo se entiende y cómo se elige |
-| `public/js/ahora.js` | Elección de la tarea, foco, avisos y cerrar el día |
+| `public/js/ahora.js` | Elección de la tarea, foco y cerrar el día |
+| `public/js/avisos.js` | Notificaciones: permiso, hora de las tareas, plan del día y cierre |
 | `public/js/timebox.js` | Acomodar el día en bloques y comparar lo planeado con lo real |
 | `public/js/calendario.js` | Vistas del calendario, arrastre y archivo `.ics` |
 | `public/js/planes.js` | Metas por año, semestre y mes, y sus cierres |

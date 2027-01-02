@@ -88,7 +88,7 @@ function eligePrio() {
 document.addEventListener('change', e => { const i = e.target.dataset.pp, f = boxFn; if (!i || !f?.tope) return; f.sel = e.target.checked ? [...f.sel, i] : f.sel.filter(x => x !== i); f.tope(); });
 function menuHoy() {
   const T = hoy(), l = tareas(e => e.due && e.due <= T && e.st !== 'some'), v = l.filter(e => e.due < T).length;
-  opciones('Opciones de Hoy', [l.length > 0 && [impHoy() ? 'Cambiar la más importante' : 'Elegir la más importante', eligeImp], (v || l.some(e => !e.time)) && ['Acomodar mi día', acomodar], conSec('ah') && ['Tengo poco tiempo', minutos], conSec('ah') && ['¿Cuánta energía tengo?', energia], v && [v === 1 ? 'Reprogramar la vencida' : 'Reprogramar vencidas', () => A.reprog()], ['Ver mis planes', () => go('planes')], ['Cerrar el día', cerrarDia], ['Elegir qué secciones ver', secciones]]);
+  opciones('Opciones de Hoy', [l.length > 0 && [impHoy() ? 'Cambiar la más importante' : 'Elegir la más importante', eligeImp], (v || l.some(e => !e.time)) && ['Acomodar mi día', acomodar], conSec('ah') && ['Tengo poco tiempo', minutos], conSec('ah') && ['¿Cuánta energía tengo?', energia], v && [v === 1 ? 'Reprogramar la vencida' : 'Reprogramar vencidas', () => A.reprog()], puedeA() === 'default' && ['Activar notificaciones', activaAvisos], ['Ver mis planes', () => go('planes')], ['Cerrar el día', cerrarDia], ['Elegir qué secciones ver', secciones]]);
 }
 
 /* ---------- foco ---------- */
@@ -132,15 +132,6 @@ function ticFoco() {
 }
 function suena() { try { const a = chispa, t = a.currentTime; [[660, 0], [880, .18]].forEach(([h, d]) => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = h; o.connect(g).connect(a.destination); g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(.16, t + d + .02); g.gain.exponentialRampToValueAtTime(.0001, t + d + .7); o.start(t + d); o.stop(t + d + .75); }); } catch {} navigator.vibrate?.([120, 80, 120]); }
 FO.addEventListener('close', () => { if (FO.open) return; try { luz?.release(); } catch {} luz = null; arriba().append(TO); FO._h = ''; FO.innerHTML = ''; ticFoco(); titulo_(); luego(); });
-
-/* ---------- avisos ---------- */
-// Funcionan mientras la app está abierta; con la app cerrada avisa el calendario del teléfono (ver «Llevar a mi calendario»)
-const avisadas = new Set();
-async function avisa(t, b) { if (!('Notification' in window) || Notification.permission !== 'granted') return; try { const r = await navigator.serviceWorker?.getRegistration(); r ? await r.showNotification(t, { body: b, icon: '/icon.png', tag: 'todo' }) : new Notification(t, { body: b, icon: '/icon.png' }); } catch {} }
-function revisaAvisos() {
-  if (S.avi == null || S.avi === '') return; const T = hoy(), m = ahoraM();
-  for (const e of all(e => activa(e) && e.due === T && e.time)) { const f = aMin(e.time) - +S.avi, k = e.id + T + e.time; if (m >= f && m - f < 3 && !avisadas.has(k)) { avisadas.add(k); const t = +S.avi && m < aMin(e.time) ? `En ${dura(aMin(e.time) - m)}` : 'Es la hora'; toast(`${t}: ${e.title}`, () => hoja(e.id), 'Abrir'); suena(); avisa(t, e.title); } }
-}
 
 /* ---------- cerrar el día ---------- */
 const hechasHoy = () => all(e => tarea(e) && vis(e) && e.k === 'e' && ((e.st === 'done' && e.doneAt && iso(new Date(e.doneAt)) === hoy()) || e.hist?.some(h => iso(new Date(h[1])) === hoy()))).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
