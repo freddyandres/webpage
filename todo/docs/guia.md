@@ -52,6 +52,15 @@ Títulos que se pliegan, casillas, tablas, imágenes, enlaces con `[[`, notas de
 
 Hasta cinco hábitos a la vez. Pomodoro alterna trabajo y descanso, con los minutos que elijas.
 
+## Tu cuenta
+
+En Explorar, «Cuenta y ajustes», «Crear mi cuenta»: escribes tu nombre y una contraseña. La app te da un **código de recuperación**; guárdalo fuera del dispositivo, porque es la única forma de entrar si olvidas la contraseña.
+
+- Con «Mantener la sesión abierta» la app no vuelve a pedir la contraseña hasta que cierres sesión.
+- Tras cinco intentos fallidos hay que esperar antes de seguir.
+- La cuenta es de este dispositivo: no lleva tus datos a otros. Para eso, exporta una copia e impórtala allá.
+- La contraseña impide abrir la app, pero no cifra los datos guardados en el equipo.
+
 ## Tus datos
 
 En Explorar, «Cuenta y ajustes»:

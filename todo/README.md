@@ -35,6 +35,8 @@ Sin red no funcionan el ingreso con Google, la sincronización, las notas compar
 
 Las imágenes se reducen a 2,5 megapíxeles, pierden la ubicación y los demás datos de la cámara, y quedan solo en el dispositivo: todavía no se sincronizan. La copia `.json` sí las incluye.
 
+**Cuenta en el dispositivo:** opcional. `entradaYo()` corre antes de leer los datos, y mientras no se entra `db` queda sin valor, así que nada se carga ni se pinta. De la contraseña y del código solo se guarda la huella (PBKDF2, 600.000 vueltas). Impide abrir la app, pero no cifra IndexedDB. Con el ingreso de Google pasará a ser un bloqueo del dispositivo.
+
 **Exportar e importar:** en Cuenta y ajustes, «Tus datos». La copia `.json` lleva tareas, notas, proyectos, hábitos, plantillas, papelera, imágenes, versiones y los ajustes de `AJ_OK`; nunca la cuenta ni los borradores. Al importar se ve qué trae, se suma a lo que hay y, si un elemento existe en los dos lados, gana el más reciente.
 
 ## Archivos
@@ -53,6 +55,7 @@ Las imágenes se reducen a 2,5 megapíxeles, pierden la ubicación y los demás 
 | `public/js/planes.js` | Metas por año, semestre y mes, y sus cierres |
 | `public/js/pantallas.js`, `hoja.js`, `cuadros.js` | Las demás pantallas, la hoja de tarea y los cuadros |
 | `public/js/imagenes.js` | Imágenes: almacén propio, miniaturas y visor |
+| `public/js/cuenta.js` | Cuenta con contraseña en este dispositivo: pantalla de entrada, recuperación y bloqueo |
 | `public/js/nube.js` | Cuenta y sincronización |
 | `public/sw.js` | Uso sin conexión |
 | `api/noticias.js` | Titulares para Actualidad |
